@@ -3,16 +3,18 @@ id: ux-genui-errors-validation
 title: Erreurs et validation dans une UI générée
 tags: [genui, a2ui, validation, errors, ux]
 status: verified
-updated: 2026-10-28
-sources: [https://a2ui.org/specification/v0.9.1-a2ui/, https://developer.apple.com/tutorials/data/design/human-interface-guidelines/generative-ai.json, https://pair.withgoogle.com/chapter/errors-failing/]
-links: [genui-error-reporting, ux-ai-human-in-the-loop, ux-genui-streaming-loading, ux-ai-trust-feedback]
+updated: 2026-12-04
+sources: [https://a2ui.org/specification/v0.9.1-a2ui/, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://developer.apple.com/tutorials/data/design/human-interface-guidelines/generative-ai.json, https://pair.withgoogle.com/chapter/errors-failing/]
+links: [genui-error-reporting, genui-migration-to-a2ui-packages, ux-ai-human-in-the-loop, ux-genui-streaming-loading, ux-ai-trust-feedback]
 ---
 # Deux niveaux d'erreur : la machine corrige la machine, l'humain reçoit un message clair
 
 ## Erreurs du LLM : boucle silencieuse
 - Les messages de l'agent sont validés par le client **ou par le système qui agit pour lui**. La validation peut donc avoir lieu côté orchestrateur.
 - En cas d'échec, un message `error` part avec le code `VALIDATION_FAILED`, le `surfaceId`, un JSON Pointer vers le champ fautif et un champ `message`. Le LLM se corrige au tour suivant (boucle prompt, generate, validate).
-- Implémentation genui : [[genui-error-reporting]].
+- Implémentation Flutter (`a2ui_core` 0.10.0 : validation synchrone, message invalide rejeté entier, erreurs sur `processor.model.onError`) : [[genui-error-reporting]].
+
+Ligne Flutter relue le 2026-12-04 (code d'`a2ui_core`) ; spec v0.9.1, Apple et PAIR : relevé du 2026-10-27, non vérifié le 2026-12-04.
 
 ## Erreurs de saisie : `checks`
 - En A2UI v0.9.1, un bouton peut définir des `checks`. Si l'un d'eux échoue, le bouton est **désactivé automatiquement**.
@@ -34,4 +36,4 @@ links: [genui-error-reporting, ux-ai-human-in-the-loop, ux-genui-streaming-loadi
 
 ## ⚠️ Pièges
 - Les noms de champs exacts du message `error` (`path`, `message`) viennent d'un résumé et non d'une citation mot pour mot. Les vérifier dans la spec avant de les coder.
-- **Non vérifié :** les noms des callbacks d'erreur de `Conversation` dans genui 0.10.4 (au 2026-10-27).
+- Les erreurs du renderer passent par `SurfaceGroupModel.onError` (`EventSource<A2uiRendererError>`, `lib/src/core/surface_group_model.dart`) ; `genui` et sa `Conversation` sont arrêtés ([[genui-migration-to-a2ui-packages]]).

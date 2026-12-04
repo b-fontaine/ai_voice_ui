@@ -3,14 +3,14 @@ id: test-coverage-ci
 title: Coverage et CI — flutter test --coverage, very_good test
 tags: [coverage, ci, very_good_cli, lcov]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/very_good_cli, https://cli.vgv.dev/docs/commands/test]  # + `flutter test --help` (Flutter 3.47.8)
+updated: 2026-12-04
+sources: [https://pub.dev/packages/very_good_cli, https://pub.dev/packages/very_good_cli/changelog, https://cli.vgv.dev/docs/commands/test]  # + `flutter test --help` (Flutter 3.50.1)
 links: [test-very-good-analysis, test-golden-alchemist, test-integration-test, proj-sk-patterns]
 ---
 # Mesurer et imposer la couverture en CI
 
-- **Flutter seul :** `flutter test --coverage` écrit `coverage/lcov.info` (défaut de `--coverage-path`, confirmé par `flutter test --help` en Flutter 3.47.8). Aussi : `--branch-coverage`, `--merge-coverage`. Rapport HTML : `genhtml coverage/lcov.info -o coverage/html` (paquet `lcov`).
-- **very_good_cli 1.5.0** (publiée le 2026-09-08) :
+- **Flutter seul :** `flutter test --coverage` écrit `coverage/lcov.info` (défaut de `--coverage-path`, confirmé par `flutter test --help` en Flutter 3.50.1, le 2026-12-04). Aussi : `--branch-coverage`, `--merge-coverage`, `--coverage-package=<regexp>` (par défaut, le paquet courant seul). Rapport HTML : `genhtml coverage/lcov.info -o coverage/html` (paquet `lcov`).
+- **very_good_cli 1.7.0** (publiée le 2026-11-16, Dart ^3.13 ; options relues dans `lib/src/commands/test/test.dart`) :
   ```bash
   dart pub global activate very_good_cli
   very_good test -r --coverage --min-coverage 90 \
@@ -23,7 +23,9 @@ links: [test-very-good-analysis, test-golden-alchemist, test-integration-test, p
 - `--exclude-coverage` : globs séparés par des espaces.
 - `--[no-]optimization` : activé par défaut, désactivé automatiquement avec `--platform` ; un fichier s'en exclut avec le tag `skip_very_good_optimization`.
 - `--collect-coverage-from` : `imports` (défaut) ou `all`.
-- `-r` : packages imbriqués (monorepo des agents).
+- `-r` : packages imbriqués ; `--workspace` (1.7.0) : chaque membre d'un workspace pub.
+- `--exclude-optimization <glob>` (répétable) : fichiers exécutés hors du lot optimisé.
+- `--total-shards n --shard-index i` (1.6.0, base 1, exige l'optimisation) : répartir la suite sur plusieurs runners CI.
 - `-t` / `-x` : tags inclus et exclus.
 - `-j` : concurrence (4 par défaut).
 - `--update-goldens`.

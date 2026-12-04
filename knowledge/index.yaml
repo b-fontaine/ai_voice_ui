@@ -1,7 +1,7 @@
 # Index racine de la base de connaissances (zettelkasten). Lire en premier.
 # Procédure : tasks → ids ; sinon keywords → domaine → index du domaine → notes ; suivre links sur 1 niveau.
 version: 1
-updated: 2026-10-29
+updated: 2026-12-04
 conventions: _conventions.md
 tags_index: tags.yaml
 lint: python3 -I knowledge/_tools/kb_lint.py
@@ -15,13 +15,13 @@ domains:
   - name: realtime-voice
     prefixes: [rt-]
     index: realtime-voice/index.yaml
-    description: "Agents vocaux voice-to-voice temps réel (OpenAI GPT-Live/Realtime, Gemini Live) dans Flutter via flutter_webrtc ou firebase_ai"
-    keywords: [voix, voice, temps réel, realtime, gpt-live, gpt-live-1, openai, gemini live, live api, firebase_ai, webrtc, flutter_webrtc, sdp, ice, audio, micro, microphone, écho, echo cancellation, AEC, barge-in, interruption, VAD, transcription, délégation, delegation, sideband, jeton éphémère, ephemeral token, latence, latency, session]
+    description: "Agents vocaux voice-to-voice temps réel (OpenAI GPT-Live gpt-live-1.1 / Realtime, Gemini Live 4) dans Flutter via flutter_webrtc ou firebase_ai ; relu le 2026-12-04"
+    keywords: [voix, voice, temps réel, realtime, gpt-live, gpt-live-1, gpt-live-1.1, standby, veille, wake_policy, decisions, openai, gemini live, live api, firebase_ai, webrtc, flutter_webrtc, sdp, ice, audio, micro, microphone, écho, echo cancellation, AEC, barge-in, interruption, VAD, transcription, délégation, delegation, sideband, jeton éphémère, ephemeral token, latence, latency, session]
   - name: genui
     prefixes: [genui-]
     index: genui/index.yaml
-    description: "GenUI (package genui / genui_a2a 0.10.x) et protocole A2UI : catalogues, surfaces, data binding, actions, intégrations LLM, tests, migrations"
-    keywords: [genui, a2ui, ui générative, generative ui, catalogue, catalog, CatalogItem, surface, SurfaceController, Conversation, data model, binding, PromptBuilder, createSurface, updateComponents, action utilisateur, user action, genui_a2a, migration]
+    description: "UI générative A2UI : paquets a2ui_core 0.10 / a2ui_flutter 0.6 / a2ui_agent 0.6 (genui et genui_a2a arrêtés, en historique), protocole A2UI v1.0 courante et v0.9 : catalogues, surfaces, data binding, actions, intégrations LLM, tests, migrations"
+    keywords: [genui, a2ui, a2ui_core, a2ui_flutter, a2ui_agent, MessageProcessor, A2uiSurface, ComponentImplementation, v1.0, v0.9, ui générative, generative ui, catalogue, catalog, CatalogItem, surface, SurfaceController, Conversation, data model, binding, PromptBuilder, createSurface, updateComponents, action utilisateur, user action, genui_a2a, migration]
   - name: flutter-architecture
     prefixes: [arch-]
     index: flutter-architecture/index.yaml
@@ -30,7 +30,7 @@ domains:
   - name: flutter-di-state
     prefixes: [di-, bloc-]
     index: flutter-di-state/index.yaml
-    description: "DI (get_it 9.3 + injectable 3.0) et gestion d'état Bloc uniquement (bloc 9.2 / flutter_bloc 9.1)"
+    description: "DI (get_it 9.3 + injectable 3.0) et gestion d'état Bloc uniquement (bloc 9.2.2 / flutter_bloc 9.1.2), règles d'équipe plus strictes que les docs officielles"
     keywords: [injection de dépendances, dependency injection, DI, get_it, injectable, scope, singleton, environment, micro-package, service locator, bloc, flutter_bloc, cubit, état, state, event, sealed, freezed, transformer, bloc_concurrency, restartable, emit.forEach, BlocObserver, BlocProvider, BlocSelector]
   - name: testing
     prefixes: [test-]
@@ -40,12 +40,12 @@ domains:
   - name: performance
     prefixes: [perf-]
     index: performance/index.yaml
-    description: "Performance Flutter 3.47 : web/Wasm, Impeller, rebuilds, profiling, desktop, audio temps réel"
+    description: "Performance Flutter 3.50.1 (Dart 3.14) : web/Wasm, Impeller, rebuilds, profiling, desktop, audio temps réel"
     keywords: [performance, perf, jank, rebuild, repaint, RepaintBoundary, saveLayer, profiling, DevTools, web, wasm, skwasm, canvaskit, COOP, COEP, multi-view, impeller, shader, desktop, isolate, audio, buffer, visualiseur, visualizer, 60 Hz, taille, bundle size]
   - name: agent-protocols
     prefixes: [proto-]
     index: agent-protocols/index.yaml
-    description: "Protocoles d'agents et transports : MCP, A2A, AG-UI, A2UI (renvoi), WebRTC/WebSocket/WebTransport, SDK Dart"
+    description: "Protocoles d'agents et transports : MCP (révision 2026-07-28), A2A v1.0.1, AG-UI 1.0, A2UI (renvoi), WebRTC/WebSocket/WebTransport, SDK Dart"
     keywords: [protocole, protocol, MCP, model context protocol, outil MCP, tool, resource, prompt, elicitation, A2A, agent-to-agent, agent card, task, AG-UI, ag_ui, A2UI, transport, websocket, SSE, webtransport, oauth, autorisation, authorization, mcp_dart, dart_mcp]
   - name: decisions
     prefixes: [adr-]
@@ -56,7 +56,7 @@ domains:
     prefixes: [ma-]
     index: multi-agent/index.yaml
     description: "Orchestration multi-agents d'une app voix : architecture de référence, placement des agents, patterns, stack backend, latence, sécurité, observabilité, évaluations"
-    keywords: [multi-agents, multi-agent, orchestrateur, backend, go, golang, rust, stack backend, sidecar, orchestrator, architecture cible, handoff, agent-as-tool, ADK, Agents SDK, workflow, routeur, router, bus d'événements, event bus, sécurité, security, prompt injection, guardrails, opentelemetry, observabilité, observability, évaluation, evals, versions]
+    keywords: [multi-agents, multi-agent, bonnes pratiques, best practices, openai-go, openai-go v4, orchestrateur, backend, go, golang, rust, stack backend, sidecar, orchestrator, architecture cible, handoff, agent-as-tool, ADK, Agents SDK, workflow, routeur, router, bus d'événements, event bus, sécurité, security, prompt injection, guardrails, opentelemetry, observabilité, observability, évaluation, evals, versions]
   - name: design-system
     prefixes: [ds-]
     index: design-system/index.yaml
@@ -74,10 +74,10 @@ entrypoints:
   - {id: ma-target-architecture, why: "Patron : voix → délégation unique → orchestrateur → GenUI / MCP / A2A"}
   - {id: ma-where-to-run-agents, why: "Recommandation : quoi tourne côté client, quoi côté backend"}
   - {id: proto-protocol-map, why: "Quel protocole pour quoi (MCP, A2A, AG-UI, A2UI, WebRTC)"}
-  - {id: rt-gpt-live-overview, why: "Fiche du modèle vocal OpenAI gpt-live-1"}
+  - {id: rt-gpt-live-overview, why: "Fiche du modèle vocal OpenAI gpt-live-1.1 (gpt-live-1 déprécié le 2026-12-01)"}
   - {id: rt-provider-abstraction, why: "Port VoiceSession commun aux fournisseurs voix"}
   - {id: rt-ephemeral-keys, why: "Aucune clé longue durée côté client : mécanismes par fournisseur"}
-  - {id: genui-architecture, why: "SurfaceController, Transport, Conversation : le moteur genui 0.10"}
+  - {id: genui-architecture, why: "MessageProcessor, SurfaceGroupModel, A2uiSurface : le moteur a2ui_core / a2ui_flutter"}
   - {id: genui-voice-bridge, why: "Patron : l'agent vocal délègue l'UI à un agent GenUI"}
   - {id: arch-recommended-structure, why: "Gabarit d'arborescence pour une app Flutter multi-agents (Clean + FSD)"}
   - {id: adr-0003-backend-go, why: "Registre des ADR : lire decisions/ avant tout choix technologique"}
@@ -104,10 +104,14 @@ tasks:
     notes: [test-bloc-test, test-bloc-mockbloc-whenlisten, test-mocktail-essentials, test-mocktail-vs-mockito, test-fake-async-streams, test-realtime-fake-runner, test-mock-boundaries-only, di-testing]
   - task: "Ajouter un composant au catalogue GenUI"
     notes: [genui-custom-catalog-item, genui-catalog-ids, genui-data-model, genui-user-actions, genui-a2ui-security, genui-prompt-builder, genui-error-reporting, genui-test-catalog-items]
-  - task: "Brancher genui sur un LLM ou sur l'agent vocal"
-    notes: [genui-overview, genui-architecture, genui-voice-bridge, genui-custom-llm-adapter, genui-firebase-ai, genui-a2a-connector, genui-conversation-events, genui-multiple-surfaces, genui-a2ui-messages, genui-test-surface-controller, proj-avw-genui-bridge]
-  - task: "Migrer du code genui 0.6/0.7/0.9 vers 0.10"
-    notes: [genui-migration-from-0-7, genui-migration-0-10, genui-overview, genui-a2ui-overview, proj-avw-genui-bridge, ma-package-versions]
+  - task: "Brancher le moteur A2UI (a2ui_core / a2ui_flutter) sur un LLM, un agent A2A ou l'agent vocal"
+    notes: [genui-overview, genui-architecture, genui-voice-bridge, genui-custom-llm-adapter, genui-prompt-builder, genui-a2a-connector, genui-a2ui-transports, genui-multiple-surfaces, genui-a2ui-messages, genui-test-surface-controller, ma-best-practices-review-2026-12, genui-firebase-ai, proj-avw-genui-bridge]
+  - task: "Migrer genui vers a2ui_core / a2ui_flutter"
+    notes: [genui-migration-to-a2ui-packages, genui-overview, genui-architecture, genui-catalog-ids, genui-custom-catalog-item, genui-data-model, genui-error-reporting, genui-multiple-surfaces, genui-test-surface-controller, genui-test-catalog-items, bloc-no-non-serializable-state, ma-best-practices-review-2026-12, ma-package-versions, genui-migration-0-10]
+  - task: "Passer un fil A2UI de v0.9 à v1.0"
+    notes: [genui-a2ui-v09-to-v10, genui-a2ui-v1-rc, genui-a2ui-overview, genui-a2ui-messages, genui-a2ui-client-messages, genui-a2ui-transports, genui-a2ui-security, genui-catalog-ids, ma-openai-responses-structured-request, proto-a2ui-pointer]
+  - task: "Monter openai-go v3 → v4 / changer de modèle GPT-Live"
+    notes: [ma-openai-go-v4-migration, ma-backend-sdk-go, rt-gpt-live-overview, rt-gpt-live-session-config, rt-gpt-live-delegation, rt-gpt-live-decisions, rt-gpt-live-standby, rt-gpt-live-sideband, rt-gpt-live-lifecycle, ma-package-versions]
   - task: "Brancher un outil MCP"
     notes: [proto-mcp-overview, proto-mcp-primitives, proto-mcp-transports, proto-mcp-authorization, proto-mcp-elicitation, proto-mcp-deprecations, proto-mcp-dart-sdks, ma-mcp-security, ma-prompt-injection-tools, rt-tool-calling-voice]
   - task: "Intégrer un agent distant A2A"
@@ -133,9 +137,9 @@ tasks:
   - task: "Vérifier une version de package"
     notes: [ma-package-versions, bloc-packages-versions, di-setup-versions, perf-audio-packages, genui-overview, proto-rtc-flutter-packages, proto-a2a-dart-sdk, proto-mcp-dart-sdks]
   - task: "Monter le SDK Flutter/Dart ou Go et les dépendances (montée de socle)"
-    notes: [ma-package-versions, ds-material-ui-decoupling, test-flutter-teardown-invariants, di-setup-versions, test-bdd-widget-test, test-bloc-test, bloc-packages-versions, ds-widgetbook-versions, adr-0008-ds-widgetbook-4-beta, proto-rtc-flutter-packages, ma-backend-sdk-go, proto-a2a-go-v2-9-changes, arch-pub-workspaces]
+    notes: [ma-package-versions, arch-flutter-3-50-upgrade, ds-material-ui-decoupling, test-flutter-teardown-invariants, di-setup-versions, test-bdd-widget-test, test-bloc-test, bloc-packages-versions, ds-widgetbook-versions, adr-0008-ds-widgetbook-4-beta, proto-rtc-flutter-packages, ma-backend-sdk-go, proto-a2a-go-v2-9-changes, arch-pub-workspaces]
   - task: "Prendre, contester ou consulter une décision technologique / d'architecture"
-    notes: [adr-0001-initial-constraints, adr-0002-orchestrator-backend, adr-0003-backend-go, adr-0004-ds-visual-base-m3, adr-0005-ds-tokens-style-dictionary, adr-0006-ds-no-widgetbook-cloud, adr-0007-ds-design-tool-claude-design, adr-0008-ds-widgetbook-4-beta, ma-backend-stack-options]
+    notes: [adr-0001-initial-constraints, adr-0002-orchestrator-backend, adr-0003-backend-go, adr-0004-ds-visual-base-m3, adr-0005-ds-tokens-style-dictionary, adr-0006-ds-no-widgetbook-cloud, adr-0007-ds-design-tool-claude-design, adr-0008-ds-widgetbook-4-beta, ma-backend-stack-options, ma-best-practices-review-2026-12]
   - task: "Créer ou faire évoluer le design system (package, thème, tokens)"
     notes: [adr-0004-ds-visual-base-m3, adr-0005-ds-tokens-style-dictionary, adr-0007-ds-design-tool-claude-design, ds-claude-design-workflow, ds-claude-design-tokens, ds-package-structure, ds-atomic-design, ds-component-api, ds-tokens-dtcg-format, ds-tokens-dtcg-theming, ds-tokens-style-dictionary, ds-tokens-figma-sources, ds-tokens-theme-extension, ds-color-m3-roles, ds-color-from-seed, ds-color-harmony, ds-color-dark-contrast, ds-typography, ds-spacing-shape-elevation, ds-motion, ds-material-ui-decoupling, ds-governance-versioning, ds-variable-fonts-embedded]
   - task: "Ajouter un composant au design system et à son Widgetbook"

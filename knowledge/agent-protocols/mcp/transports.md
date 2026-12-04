@@ -3,8 +3,8 @@ id: proto-mcp-transports
 title: MCP — transports stdio et Streamable HTTP (2026-07-28)
 tags: [mcp, transport, stdio, streamable-http, sse]
 status: verified
-updated: 2026-10-26
-sources: [https://modelcontextprotocol.io/specification/2026-07-28/basic/transports, https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http]
+updated: 2026-12-04
+sources: [https://modelcontextprotocol.io/specification/2026-07-28/basic/transports, https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http, https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning, https://modelcontextprotocol.io/specification/2026-07-28/changelog]
 links: [proto-mcp-overview, proto-mcp-authorization, proto-mcp-dart-sdks]
 ---
 # Transports MCP : stdio et Streamable HTTP
@@ -29,8 +29,12 @@ links: [proto-mcp-overview, proto-mcp-authorization, proto-mcp-dart-sdks]
   - un serveur local écoute sur 127.0.0.1 ;
   - il est conseillé d'envoyer `X-Accel-Buffering: no` pour les flux SSE derrière nginx.
 
-## Rétrocompatibilité
-- Un client moderne tente d'abord une requête moderne. Sur une réponse 400 sans erreur JSON-RPC reconnue, il se replie sur `initialize`.
+## Rétrocompatibilité (page « Versioning », relue le 2026-12-04)
+- Un client « dual-era » détecte l'ère du serveur et la met en cache (processus en stdio, origine en HTTP).
+- **HTTP** : tenter une requête moderne ; un `4xx` (en pratique `400`) sans erreur moderne reconnue → repli sur `initialize`, voire sur l'ancien HTTP+SSE.
+- **stdio** : sonder par `server/discover` ; toute erreur non moderne ou un délai dépassé → repli sur `initialize`.
+- Une erreur moderne reconnue (`UnsupportedProtocolVersionError`) signale un serveur moderne : réessayer avec une version de `supported`, sans repli.
+- Un client d'avant 2026-07-28 face à un serveur seulement moderne échoue (pas de « fall-forward »).
 - L'ancien transport HTTP+SSE (2024-11-05) est **Deprecated**.
 
 ⚠️ **Pièges**

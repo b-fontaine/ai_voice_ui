@@ -7,6 +7,8 @@ updated: 2026-10-28
 sources: [https://github.com/flutter/genui/blob/main/docs/usage/migration/migration_0.7.0_to_0.8.0.md, https://github.com/flutter/genui/blob/main/packages/genui/CHANGELOG.md]
 links: [proj-avw-genui-bridge, genui-architecture, genui-custom-llm-adapter, genui-firebase-ai, genui-migration-0-10, genui-a2ui-messages]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : [genui-migration-to-a2ui-packages].
+
 # `ContentGenerator` a disparu en 0.8 : on écrit son propre client LLM et on pousse le texte dans `A2uiTransportAdapter`
 
 Point de départ : `ai_voice_widget` (proj-avw-genui-bridge) utilise l'API 0.6/0.7.

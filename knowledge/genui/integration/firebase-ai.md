@@ -7,6 +7,8 @@ updated: 2026-10-26
 sources: [https://docs.flutter.dev/ai/genui/get-started, https://pub.dev/packages/firebase_ai, https://github.com/flutter/genui/tree/main/packages/genui/skills/integrate-genui-firebase]
 links: [genui-architecture, genui-prompt-builder, genui-custom-llm-adapter, genui-a2a-connector, proj-avw-risks, rt-gemini-firebase-ai-dart]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : [genui-custom-llm-adapter] (SDK du modèle + `a2ui_agent`, voie que le guide de migration `dart_genui_to_1_0.md` donne pour `genui_firebase_ai`) ; aucun exemple officiel `firebase_ai` + `a2ui_*`.
+> `firebase_ai` relevé le 2026-12-04 : 5.2.0 (pub.dev, 2026-11-16), Flutter ≥ 3.44.0, plateformes Android, iOS, macOS et web (ni Linux ni Windows) ; `FirebaseAI.vertexAI()` n'existe plus (`agentPlatform()`, renommé en 3.15.0) ; `TextPart` existe aussi dans `a2ui_agent`, et `startChat` est l'extension `StartChatExtension`, à nommer dans un `show`.
 # Firebase AI Logic : la voie « client seul », sans serveur
 
 C'est la voie officielle n°1 pour un LLM appelé depuis l'app Flutter. `firebase_ai` est en **5.1.0** (pub.dev, 2026-10-23). Il n'y a plus de `FirebaseAiContentGenerator` : on écrit soi-même `onSend`.

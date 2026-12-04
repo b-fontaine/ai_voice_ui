@@ -3,15 +3,15 @@ id: ma-openai-responses-structured-response
 title: API Responses OpenAI, sortie structurée — lecture de la réponse (2026-10-30)
 tags: [openai, responses-api, structured-outputs, json-schema, backend, go, reasoning]
 status: verified
-updated: 2026-10-30
-sources: [https://developers.openai.com/api/reference/resources/responses/methods/create, https://developers.openai.com/api/docs/guides/structured-outputs, https://developers.openai.com/api/docs/guides/reasoning]
-links: [ma-openai-responses-structured-request, ma-backend-sdk-go]
+updated: 2026-12-04
+sources: [https://developers.openai.com/api/reference/resources/responses/methods/create, https://developers.openai.com/api/docs/guides/structured-outputs, https://developers.openai.com/api/docs/guides/reasoning, https://pkg.go.dev/github.com/openai/openai-go/v4@v4.2.0/responses]
+links: [ma-openai-responses-structured-request, ma-backend-sdk-go, ma-openai-go-v4-migration]
 ---
 # Responses API : lire une réponse JSON structurée (vérifié le 2026-10-30)
 
 **Où lire le JSON :** `output` est un tableau d'items. Chercher l'item `type: "message"` (`role: "assistant"`), puis dans `content[]` l'élément `type: "output_text"` dont le champ `text` est la chaîne JSON à décoder. `output` peut aussi contenir des items `reasoning` (à ignorer) avant le message : ne pas lire `output[0]` à l'aveugle.
 
-**`output_text` n'est pas un champ du JSON brut :** la doc le décrit comme une propriété de commodité des SDK Python et JavaScript. Depuis `net/http`, parcourir `output[].content[]`.
+**`output_text` n'est pas un champ du JSON brut :** la doc le décrit comme une propriété de commodité des SDK Python et JavaScript. Depuis `net/http`, parcourir `output[].content[]`. `openai-go` a aussi `Response.OutputText()` (`responses/response_helpers.go`, relu en v4.2.0 le 2026-12-04) ; v4 ne change pas la lecture d'une réponse structurée, seulement le type de sortie de la compaction ([[ma-openai-go-v4-migration]]).
 
 **`status` de la réponse :** `completed`, `failed`, `in_progress`, `cancelled`, `queued` ou `incomplete`. Sans `background`, on attend `completed` ou `incomplete`.
 - `incomplete` : `incomplete_details.reason` vaut `max_output_tokens` (borne atteinte, JSON tronqué ou absent) ou `content_filter` (génération arrêtée). Ne jamais décoder le texte d'une réponse `incomplete`.

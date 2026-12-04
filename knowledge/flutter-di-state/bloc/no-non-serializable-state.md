@@ -3,16 +3,17 @@ id: bloc-no-non-serializable-state
 title: Ce qui ne doit PAS entrer dans l'état d'un Bloc
 tags: [bloc, state, genui, a2ui, audio, anti-pattern]
 status: opinion
-updated: 2026-10-26
-sources: []
-links: [proj-avw-genui-bridge, bloc-emit-foreach, bloc-state-modeling, bloc-providers-selector, di-get-it-scopes, genui-voice-bridge, ma-flutter-event-bus, perf-audio-visualizer-60hz]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/a2ui_core/versions/0.10.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0]
+links: [genui-architecture, genui-migration-to-a2ui-packages, proj-avw-genui-bridge, bloc-emit-foreach, bloc-state-modeling, bloc-providers-selector, di-get-it-scopes, genui-voice-bridge, ma-flutter-event-bus, perf-audio-visualizer-60hz]
 ---
 # Garder hors de l'état les objets vivants et non sérialisables
 
 L'état d'un Bloc est un **instantané immuable et comparable** (une valeur). Un objet vivant n'a pas sa place dans l'état : il a une identité, des listeners, des ressources natives ou un état interne mutable.
 
 **À exclure de l'état :**
-- **Objets GenUI / A2UI** : `GenUiConversation`, `A2uiMessageProcessor`, host de `GenUiSurface`, catalogues. C'est la décision d'ai_voice_widget (proj-avw-genui-bridge) : non sérialisables, mutables en interne.
+- **Objets A2UI** (`a2ui_core` 0.10.0 / `a2ui_flutter` 0.6.0, types relus dans le code le 2026-12-04) : `MessageProcessor`, `SurfaceGroupModel` (`processor.model`), `SurfaceModel`, `DataModel`, les `Subscription` de leurs écouteurs, `CatalogImplementation` / `ComponentImplementation`. Mutables, à `dispose()`, non sérialisables ([[genui-architecture]]).
+- Même règle avec l'ancien `genui` 0.10 (`SurfaceController`, `Conversation`, catalogues) ; ai_voice_widget l'appliquait déjà (proj-avw-genui-bridge). Correspondances : [[genui-migration-to-a2ui-packages]].
 - `RTCPeerConnection`, `MediaStream`, sockets Live, `StreamController`, `AudioRecorder`, handles `flutter_soloud`.
 - Buffers audio PCM, frames FFT brutes, `BuildContext`, `Widget`, `AnimationController`.
 
@@ -21,7 +22,7 @@ L'état d'un Bloc est un **instantané immuable et comparable** (une valeur). Un
 - L'état ne porte que des **références sérialisables** :
   - `surfaceIds: List<String>`, `status`, `isAiSpeaking`, `level`
   - la dernière erreur, la transcription sous forme de texte.
-- L'UI rend la surface avec `GenUiSurface(host: service.host, surfaceId: id)`. Le Bloc dit **quoi** afficher, le service détient **comment**.
+- L'UI rend la surface avec `A2uiSurface(surface: service.surface(id))`, où le service lit `processor.model.getSurface(id)`. Le Bloc dit **quoi** afficher, le service détient **comment**.
 
 ```dart
 @freezed
@@ -29,7 +30,7 @@ abstract class AssistantState with _$AssistantState {
   const factory AssistantState({
     @Default(AssistantStatus.idle) AssistantStatus status,
     @Default(<String>[]) List<String> surfaceIds,  // ✅ ids
-    // ❌ GenUiConversation conversation,
+    // ❌ MessageProcessor processor,  SurfaceModel surface,
   }) = _AssistantState;
 }
 ```

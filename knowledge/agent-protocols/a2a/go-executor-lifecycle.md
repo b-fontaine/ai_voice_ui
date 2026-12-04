@@ -5,7 +5,7 @@ tags: [a2a, go, executor, cancel, streaming, client]
 status: verified
 updated: 2026-12-04
 sources: [https://github.com/a2aproject/a2a-go, https://github.com/a2aproject/a2a-go/releases/tag/v2.8.0, https://github.com/a2aproject/a2a-go/releases/tag/v2.9.0]
-links: [proto-a2a-go-v03-compat, proto-a2a-go-v2-9-changes, proto-a2a-task-lifecycle, proto-a2a-streaming-push, ma-backend-sdk-go]
+links: [proto-a2a-go-v03-compat, proto-a2a-go-v2-9-changes, proto-a2a-task-lifecycle, proto-a2a-streaming-push, ma-backend-sdk-go, genui-a2ui-v09-to-v10]
 ---
 # a2a-go v2.7.0 : annulation et flux, ce qui surprend
 
@@ -24,4 +24,4 @@ Vérifié le 2026-10-29 (code lu et tests en processus, `github.com/a2aproject/a
 - Libérer le client (`Destroy`) après chaque tâche.
 - **Depuis 2.8.0 / 2.9.0** (2026-12-04) : `CancelTask` n'échoue plus si l'exécution a fini d'abord ; un type d'événement de flux inconnu est ignoré au lieu de terminer le flux en erreur ; une erreur HTTP sans corps JSON-RPC devient un `*a2a.Error` ([[proto-a2a-go-v2-9-changes]]). Un flux qui se termine sans état final reste à traiter côté client.
 
-**Convention A2UI sur A2A** : un message A2UI v0.9 par part `data` d'un `status-update` `working` ; le résumé factuel dans un artefact texte ; fin par `completed`.
+**Convention A2UI sur A2A** : un message A2UI v0.9 par part `data` d'un `status-update` `working` ; le résumé factuel dans un artefact texte ; fin par `completed`. A2UI v1.0 et son extension A2A : [genui-a2ui-v09-to-v10].

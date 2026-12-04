@@ -1,33 +1,38 @@
 ---
 id: genui-error-reporting
-title: Erreurs de validation renvoyées au LLM (auto-correction)
-tags: [genui, a2ui, validation, errors]
+title: Erreurs du moteur A2UI — onError, codes, renvoi à l'agent
+tags: [genui, a2ui, a2ui_core, validation, errors]
 status: verified
-updated: 2026-10-29
-sources: [https://github.com/google/A2UI/blob/main/specification/v0_9_1/docs/a2ui_protocol.md, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/engine/surface_controller.dart]
-links: [genui-user-actions, genui-a2ui-client-messages, genui-prompt-builder, proj-avw-genui-bridge, ux-genui-errors-validation]
+updated: 2026-12-04
+sources: [https://github.com/google/A2UI/blob/main/specification/v0_9_1/docs/a2ui_protocol.md, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-user-actions, genui-a2ui-client-messages, genui-architecture, genui-migration-to-a2ui-packages, proj-avw-genui-bridge, ux-genui-errors-validation]
 ---
-# genui renvoie les erreurs au LLM pour qu'il se corrige (boucle prompt, génération, validation)
+# Toutes les erreurs du moteur arrivent sur `processor.model.onError` ; l'app décide de les renvoyer à l'agent
 
-A2UI décrit une boucle en trois temps : prompt, génération, validation. Quand un message ne respecte pas le schéma du catalogue, le client renvoie un `error` standard, et le LLM corrige au tour suivant.
+A2UI décrit une boucle prompt → génération → validation : quand un message est invalide, le client renvoie un `error` standard et l'agent corrige au tour suivant.
 
 ```json
 {"version": "v0.9", "error": {"code": "VALIDATION_FAILED", "surfaceId": "main",
   "path": "/components/0/text", "message": "Expected stringOrPath, got integer"}}
 ```
 
-Dans genui 0.10.x :
-- `SurfaceController.reportError` (appelé aussi par `itemContext.reportError` et `SurfaceContext.reportError`) émet un `ChatMessage` qui contient cet `error` sur `onSubmit`.
-- `Conversation` le renvoie donc **automatiquement** au LLM, comme une action.
-- Une exception levée dans un `widgetBuilder` affiche un `FallbackWidget` et appelle `reportError`. L'erreur part donc aussi au LLM.
-- Codes : `VALIDATION_FAILED` (`A2uiValidationException`), `FUNCTION_EXECUTION_FAILED` (`A2uiFunctionException`), sinon `INTERNAL_ERROR`.
-
-Mesuré sur genui 0.10.4 / a2ui_core 0.1.1 (2026-10-29, `SurfaceController.handleMessage` n'échoue jamais ; écouter `onSubmit` et chercher la clé `error`) :
-- **signalés :** composant hors catalogue (`VALIDATION_FAILED … Unknown component type`), composant sans `id`, `createSurface` en double ;
-- **silencieux :** `updateComponents`, `updateDataModel` ou `deleteSurface` sur une surface inexistante (le message est mis en tampon), `text: 5` ;
-- `A2uiMessage.fromJson` impose `version: "v0.9"` mais lève un `TypeError` (pas une `A2uiValidationError`) sur un corps incomplet, par exemple `createSurface` sans `catalogId`.
+Dans `a2ui_core` 0.10.0 / `a2ui_flutter` 0.6.0 :
+- `processor.model.onError` émet des `A2uiRendererError` (`code`, `surfaceId`, `message`, `path`) : erreurs des messages refusés par `processMessages` **et** erreurs que chaque surface signale au rendu (chaque `surface.onError` y est relayé).
+- Rien ne part seul : l'app construit `ErrorMessage(version:, error:)` et l'envoie. Écouter ce seul canal ; un second écouteur sur `surface.onError` envoie chaque erreur deux fois.
+- Codes de message refusé : `VALIDATION_FAILED` (avec chemin), `SCHEMA_VALIDATION_FAILED`, `CATALOG_NOT_FOUND`, `INTEGRITY_ERROR`, `RECURSION_LIMIT_EXCEEDED`, `STATE_ERROR`, `DATA_ERROR`. Codes de rendu : `UNKNOWN_COMPONENT_TYPE`, `CYCLIC_REFERENCE`, `INVALID_ACTION`, `EXECUTION_ERROR`, `EXPRESSION_ERROR`.
+- La validation du schéma est **synchrone et préalable** : un composant invalide fait rejeter tout le message, la surface ne change pas.
+- Un composant absent, de type inconnu ou cyclique **ne rend rien** et ne prend pas de place (`NodeView` rend `SizedBox.shrink()` hors état `resolved`) ; type inconnu et cycle sont signalés sur `surface.onError` (`lib/src/resolution/node_resolver.dart`).
+- `AgentToRendererMessage.fromJson` lève `A2uiValidationError` sur une version non prise en charge, un champ inconnu ou un champ requis absent.
 
 ⚠️ Pièges
-- Sans écouteur sur `onSubmit`, un rejeu invalide passe pour réussi : un outil de capture ou de test doit compter ces erreurs.
-- Risque de boucle : LLM invalide, puis erreur, puis LLM invalide. Plafonner le nombre de tours de correction dans `onSend` (ai_voice_widget limitait à 20 cycles, cf. proj-avw-genui-bridge). Recommandation : 2 ou 3 au plus (opinion).
-- Pour un agent vocal, ne pas faire lire ces erreurs à l'utilisateur : les filtrer avant tout retour au canal voix (opinion).
+- Sans `reportErrorsOnly: true`, `processMessages` lève aussi l'erreur : un `catch` qui la renvoie l'envoie deux fois.
+- Une exception levée dans un `builder` n'est **pas** attrapée (erreur de build Flutter, l'agent n'est pas prévenu) : attraper dans le builder et signaler par `A2uiSurface.of(context).dispatchError(...)` (guide de migration).
+- Les exceptions des écouteurs sont journalisées (`a2ui.EventNotifier`, niveau `severe`) puis avalées : surveiller le journal (`Logger.root.onRecord`).
+- Une app sans agent à prévenir journalise quand même `code` et `message` : sinon un message refusé laisse une surface vide sans trace.
+- Risque de boucle : agent invalide, erreur, agent invalide. Plafonner les tours de correction à 2 ou 3 (opinion ; ai_voice_widget allait jusqu'à 20, cf. proj-avw-genui-bridge).
+- Pour un agent vocal, filtrer ces erreurs avant tout retour au canal voix (opinion).
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- `SurfaceController.reportError` émettait l'`error` sur `onSubmit` dans un `ChatMessage`, que `Conversation` renvoyait seul au LLM ; codes `VALIDATION_FAILED`, `FUNCTION_EXECUTION_FAILED`, `INTERNAL_ERROR`.
+- `handleMessage` n'échouait jamais ; validation asynchrone après application ; un type inconnu affichait `FallbackWidget`.
+- Mesuré le 2026-10-29 : `updateComponents`/`updateDataModel`/`deleteSurface` sur surface inexistante étaient silencieux (mis en tampon).

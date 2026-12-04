@@ -3,15 +3,15 @@ id: ux-desktop-platform-kits
 title: Kits UI par OS (fluent_ui, macos_ui) contre DS maison + conventions
 tags: [desktop, fluent-ui, macos-ui, design-system, ux]
 status: verified
-updated: 2026-10-28
-sources: [https://pub.dev/packages/fluent_ui, https://pub.dev/packages/macos_ui/versions, https://fluent2.microsoft.design/layout, https://learn.microsoft.com/en-us/windows/apps/design/basics/content-basics]
+updated: 2026-12-04
+sources: [https://pub.dev/api/packages/fluent_ui, https://pub.dev/api/packages/macos_ui, https://pub.dev/packages/fluent_ui, https://pub.dev/packages/macos_ui/versions, https://fluent2.microsoft.design/layout, https://learn.microsoft.com/en-us/windows/apps/design/basics/content-basics]
 links: [ds-material-ui-decoupling, ux-desktop-shortcuts, ux-desktop-menus, ds-spacing-shape-elevation]
 ---
 # Pas de kit UI par OS : un DS maison qui respecte les conventions de chaque plateforme (opinion)
 
-## État des kits (pub.dev, au 2026-10-27)
-- **fluent_ui 4.17.0** : publiée le 2026-10-19 par bdlukaa.dev (éditeur vérifié). Requiert Dart ≥ 3.8.0 et Flutter ≥ 3.32.0. **Un seul mainteneur actif.**
-- **macos_ui 2.2.2** : publiée le 2025-10-19, donc environ **12 mois sans release**. Requiert Dart ≥ 3.9.2 et Flutter ≥ 3.35.0. Seule préversion : 2.0.0-beta.11, plus ancienne (environ 3 ans).
+## État des kits (API pub.dev, au 2026-12-04)
+- **fluent_ui 4.18.1** : publiée le 2026-11-25 par bdlukaa.dev. Requiert Dart ≥ 3.8.0 et Flutter ≥ 3.32.0. **Un seul mainteneur actif** (relevé du 2026-10-27, non vérifié le 2026-12-04).
+- **macos_ui 2.2.2** (éditeur macosui.dev) : publiée le 2025-10-19, donc plus de **13 mois sans release**. Requiert Dart ≥ 3.9.2 et Flutter ≥ 3.35.0. Seule préversion : 2.0.0-beta.11, plus ancienne (environ 3 ans).
 
 ## Repères Fluent utiles sans adopter le kit
 - Fluent 2 : échelle d'espacement sur une base de **4 px**. Exceptions : 2, 6 et 10 (size20, size60, size100), qui tiennent compte du padding des icônes.

@@ -1,29 +1,44 @@
 ---
 id: genui-prompt-builder
-title: PromptBuilder — prompt système généré depuis le catalogue
-tags: [genui, prompt, llm, tokens]
+title: Prompt système A2UI généré depuis le catalogue (a2ui_agent, promptSnippet)
+tags: [genui, a2ui, a2ui_agent, prompt, llm, tokens]
 status: verified
-updated: 2026-10-26
-sources: [https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/facade/prompt_builder.dart, https://github.com/flutter/genui/blob/main/docs/usage/migration/migration_0.7.0_to_0.8.0.md]
-links: [genui-architecture, genui-multiple-surfaces, genui-custom-catalog-item, genui-custom-llm-adapter]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/a2ui_agent/versions/0.6.0, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-architecture, genui-custom-llm-adapter, genui-custom-catalog-item, genui-multiple-surfaces, genui-migration-to-a2ui-packages, genui-voice-bridge]
 ---
-# Le prompt système porte le schéma A2UI et les règles du catalogue
+# Le prompt système porte le format de réponse, le catalogue et les exemples : `promptSnippet`
 
-A2UI v0.9 est « prompt first » : le LLM ne produit du JSON valide que si le prompt système contient le schéma des messages, celui du catalogue et les règles de base. `PromptBuilder` génère tout cela.
+Un modèle n'écrit de l'A2UI valide que si son prompt système décrit le format de réponse, les composants et fonctions du catalogue, et des exemples. Dans `a2ui_agent` 0.6.0, `A2uiRequestProcessor.promptSnippet` génère ce bloc ; l'app place son rôle et ses consignes autour.
 
 ```dart
-final pb = PromptBuilder.chat(
-  catalog: catalog,
-  systemPromptFragments: ['Tu es l’agent UI. Utilise RiddleCard pour…'],
-);
-final systemInstruction = pb.systemPromptJoined();
+final agent = A2uiGenerator(
+  catalogs: [CatalogConfig(catalog,
+      transformers: [ComponentPruningTransformer(['Column', 'Text', 'RiddleCard'])])],
+  examples: [exampleTurn],                       // tours few-shot, validés contre le catalogue
+  inferenceFormatFactory: const DirectJsonFormatFactory(
+    allowedMessages: ['createSurface', 'updateComponents']), // ex-SurfaceOperations.createOnly
+).createProcessor(A2uiRendererCapabilities.forCatalogIds([catalog.id])); // v0.9 par défaut
+final systemPrompt = '$appInstructions\n${agent.promptSnippet}';
 ```
 
-- `PromptBuilder.chat(...)` autorise seulement **`SurfaceOperations.createOnly(dataModel: false)`** : chaque tour crée une nouvelle surface et ne met pas à jour les surfaces existantes.
-- `PromptBuilder.custom(catalog:, allowedOperations:, technicalPossibilities:, clientDataModel:)` règle les opérations : `createOnly`, `updateOnly`, `createAndUpdate` ou `all({required bool dataModel})`.
-- Les fragments utilitaires sont des méthodes statiques : `PromptBuilder.acknowledgeUser()`, `requireAtLeastOneSubmitElement()`, `currentDate()`, `uiGenerationRestriction()`.
+- **Négociation :** `createProcessor(capabilities)` garde les catalogues que le rendu déclare, dans la version la plus récente qu'ils ont en commun ; les capacités sont obligatoires.
+- **Formats :** Express (notation compacte, par défaut, blocs `<a2ui>`) ou direct JSON (`DirectJsonFormatFactory`, tableau JSON entre balises `<a2ui-json>`). La réponse se lit avec le parseur du **même** processeur ([genui-custom-llm-adapter]).
+- `allowedMessages` limite les types de messages décrits au modèle. Chat (chaque tour crée) ou canvas (les tours mettent à jour) se règle aussi par le `RendererState` passé au parseur.
+- `CatalogConfig(transformers:)` : `ComponentPruningTransformer` et `FunctionPruningTransformer` restreignent le catalogue, donc le prompt.
+- Les `instructions` du catalogue et les descriptions des schémas entrent dans le prompt : les écrire pour le modèle ([genui-custom-catalog-item]).
+- `SkillGenerator` (0.6.0) produit aussi des paquets `SKILL.md` à partir du format et des catalogues.
+
+**Taille mesurée le 2026-12-04** (`a2ui_agent` 0.6.0, catalogue de base seul, sans exemple) : Express 20 613 caractères en v0.9 et 23 514 en v1.0 ; direct JSON 40 638 en v0.9 et 43 982 en v1.0. Limiter `allowedMessages` à `createSurface` + `updateComponents` ne retire que 4 à 8 %. À 4 caractères par token (estimation), cela fait 5 000 à 11 000 tokens.
 
 ⚠️ Pièges
-- La doc prévient : `PromptBuilder.chat()` peut produire **3 000 à 5 000+ tokens**. C'est trop pour un petit modèle et coûteux sur chaque tour d'un modèle temps réel.
-- Le CHANGELOG 0.10.0 annonce le passage à `createChat`/`createCustom` asynchrones, mais le code `main` (oct. 2026) expose toujours `chat`/`custom` synchrones. Il faut vérifier sur la version épinglée.
-- Un widget custom n'est utilisé que si le prompt le mentionne explicitement (one-shot ou few-shot).
+- Le catalogue de base v0.9 n'a pas d'`instructions` : les règles que `genui` ajoutait au prompt disparaissent. Écrire celles de l'app si l'agent en a besoin (guide de migration).
+- Des consignes de format écrites à la main (« JSON entre balises Markdown », « un objet par ligne ») contredisent `<a2ui-json>` : les retirer. Une option qui impose une réponse JSON unique (`response_format: json_object`) ne laisse pas de place aux balises.
+- Le prompt `genui` en mode chat interdisait de modifier les surfaces des tours précédents : garder cette phrase dans l'app si elle s'applique encore (guide).
+- Un tour de modèle vocal temps réel ne doit pas porter ce bloc, trop long (opinion, [genui-voice-bridge]).
+- Un widget du catalogue n'est employé de façon fiable que si le prompt ou un exemple le montre (opinion).
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- `PromptBuilder.chat(catalog:, systemPromptFragments:)` (`SurfaceOperations.createOnly`) ou `PromptBuilder.custom(allowedOperations:)`, puis `systemPromptJoined()`.
+- Fragments statiques (`currentDate()`, `acknowledgeUser()`…) : sans équivalent, recopier les chaînes. Coût annoncé par la doc `genui` : 3 000 à 5 000+ tokens.
+- Correspondances : [genui-migration-to-a2ui-packages].

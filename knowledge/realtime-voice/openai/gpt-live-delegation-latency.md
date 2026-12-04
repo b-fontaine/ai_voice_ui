@@ -5,11 +5,13 @@ tags: [openai, gpt-live, delegation, latency, measurement, tools]
 status: verified
 updated: 2026-10-30
 sources: [https://developers.openai.com/api/docs/guides/live-delegation.md, https://github.com/openai/openai-go/tree/main/live]
-links: [rt-gpt-live-delegation, rt-gpt-live-lifecycle, ma-filler-acknowledgements, rt-latency, rt-openai-tts-test-audio]
+links: [rt-gpt-live-delegation, rt-gpt-live-lifecycle, ma-filler-acknowledgements, rt-latency, rt-openai-tts-test-audio, rt-gpt-live-overview, ma-openai-go-v4-migration]
 ---
 # GPT-Live : délégation, ce qui a été mesuré
 
 Essais réels du 2026-10-29 sur `gpt-live-1` (openai-go/v3 v3.90.0, relais SDP Go, client pion puis navigateur). Un seul essai par cas : ordres de grandeur, pas des garanties. Mode d'emploi des modes : [[rt-gpt-live-delegation]].
+
+⚠️ Mesures faites sur `gpt-live-1` (déprécié le 2026-12-01) : non refaites sur `gpt-live-1.1`, non vérifié le 2026-12-04 ([[rt-gpt-live-overview]]). SDK Go actuel : [[ma-openai-go-v4-migration]].
 
 ## Mode `client`
 - Le modèle **ne délègue que si les `instructions` le demandent**. Sans consigne, il a répondu seul (« Je n'ai pas accès à l'état de tes releases »).

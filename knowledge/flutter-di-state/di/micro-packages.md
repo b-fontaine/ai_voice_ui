@@ -9,7 +9,7 @@ links: [di-setup-versions, di-get-it-scopes, proj-avw-overview, proj-sk-overview
 ---
 # Micro-packages : un module DI par package du workspace
 
-Dans un workspace pub (orchestrateur, voice_agent, genui_agent, core…), chaque package annote son point d'entrée avec `@InjectableInit.microPackage()`. Le générateur produit alors une classe `XxxPackageModule extends MicroPackageModule` au lieu d'une méthode `init`. Le package **app** (racine) l'inclut explicitement.
+Dans un workspace pub (orchestrateur, voice_agent, ui_agent, core…), chaque package annote son point d'entrée avec `@InjectableInit.microPackage()`. Le générateur produit alors une classe `XxxPackageModule extends MicroPackageModule` au lieu d'une méthode `init`. Le package **app** (racine) l'inclut explicitement.
 
 ```dart
 // packages/voice_agent/lib/di/voice_agent_module.dart
@@ -23,7 +23,7 @@ initMicroPackage() {}   // génère VoiceAgentPackageModule
     ExternalModule(VoiceAgentPackageModule),
   ],
   externalPackageModulesAfter: [
-    ExternalModule(GenUiAgentPackageModule, scope: 'genui'),
+    ExternalModule(UiAgentPackageModule, scope: 'ui'),
   ],
 )
 void configureDependencies(String env) => getIt.init(environment: env);

@@ -3,13 +3,13 @@ id: bloc-providers-selector
 title: BlocProvider, MultiBlocProvider, BlocSelector
 tags: [bloc, flutter_bloc, widgets, performance]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/flutter_bloc, https://engineering.verygood.ventures/architecture/ffca/presentation/]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/flutter_bloc, https://pub.dev/packages/flutter_bloc/changelog, https://engineering.verygood.ventures/architecture/ffca/presentation/]
 links: [di-no-service-locator, bloc-emit-foreach, bloc-no-non-serializable-state, perf-bloc-scoped-rebuilds, test-bloc-mockbloc-whenlisten]
 ---
 # Fournir et consommer un Bloc dans l'arbre
 
-Widgets de flutter_bloc 9.1.1 :
+Widgets de flutter_bloc 9.1.2 (2026-11-25 ; API relue le 2026-12-04, inchangée depuis 9.1.1 hormis `BlocListener` utilisable sans `child`, [[bloc-packages-versions]]) :
 - `BlocProvider(create:)` **crée et ferme** le Bloc. `BlocProvider.value` **ne le ferme pas** (réservé à un Bloc existant, par exemple passé à une route).
 - `MultiBlocProvider` imbrique plusieurs providers à plat. `RepositoryProvider` fournit des services.
 - `BlocBuilder` reconstruit l'UI, `BlocListener` déclenche des effets ponctuels (navigation, snackbar, son), `BlocConsumer` combine les deux.

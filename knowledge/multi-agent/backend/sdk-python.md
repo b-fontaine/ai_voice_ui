@@ -1,16 +1,17 @@
 ---
 id: ma-backend-sdk-python
-title: SDK Python pour l'orchestrateur — faits vérifiés (2026-10-27)
+title: SDK Python pour l'orchestrateur — faits vérifiés (2026-10-27, modèles Live revus le 2026-12-04)
 tags: [backend, python, sdk, gpt-live, gemini, mcp, a2a, a2ui, adk]
 status: verified
-updated: 2026-10-27
+updated: 2026-12-04
 sources: [https://pypi.org/pypi/openai/json, https://pypi.org/pypi/openai-agents/json, https://pypi.org/pypi/pydantic-ai-slim/json, https://pypi.org/pypi/google-adk/json, https://pypi.org/pypi/a2a-sdk/json, https://pypi.org/pypi/mcp/json, https://pypi.org/pypi/a2ui-agent-sdk/json, https://pypi.org/pypi/a2ui-adk/json, https://pypi.org/pypi/temporalio/json, https://pypi.org/pypi/google-genai/json, https://adk.dev/integrations/a2ui/]
 links: [ma-backend-sdk-landscape, ma-adk-collaboration-modes, genui-a2ui-security, rt-gemini-ephemeral-tokens]
 ---
 # Écosystème Python (wheels inspectées le 2026-10-27)
 
 **GPT-Live — `openai` 3.39.0 (2026-10-26)** : `client.live.create` (POST `/live/sessions`, transport webrtc + sdp), `live.sideband.connect(session_id=…)` (reconnexion, `max_retries=5`, file d'envoi), `live.sessions.accept|fork|hangup|refer|reject`. Événements sideband typés depuis v3.35.0 (2026-10-17). Mode `decisions` présent (`DecisionsDelegationConfig`).
-- `openai-agents` 0.24.0 : **pas de GPT-Live** (`/v1/realtime` uniquement).
+- `openai-agents` 0.24.0 : **pas de GPT-Live** (`/v1/realtime` uniquement) ; toujours vrai en 0.26.2 (wheel relue le 2026-12-04 : modèles `gpt-realtime-*` seulement).
+- Relevé du 2026-12-04 : `openai` 3.63.0 (2026-12-03) connaît `gpt-live-1` et `gpt-live-1.1` et garde `DecisionsDelegationConfig` (wheel relue). Dernières versions des autres paquets : [[ma-backend-sdk-landscape]].
 - `pydantic-ai` 2.62.0 : gpt-live-1 en délégation `responses` seulement ; `client` → erreur.
 
 **Gemini — `google-genai` 2.33.0** : `client.auth_tokens.create` marqué « [Experimental] », docstring « Support in v1alpha only » (`HttpOptions(api_version='v1alpha')`), alors que la doc web dit v1beta.

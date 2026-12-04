@@ -1,39 +1,41 @@
 ---
 id: rt-gpt-live-overview
-title: GPT-Live (gpt-live-1) — fiche modèle
-tags: [openai, gpt-live, voice-to-voice, pricing, models]
+title: GPT-Live (gpt-live-1.1) — fiche modèle
+tags: [openai, gpt-live, voice-to-voice, pricing, models, deprecation, migration]
 status: verified
-updated: 2026-10-29
-sources: [https://developers.openai.com/api/docs/models/gpt-live-1, https://developers.openai.com/api/docs/guides/live.md]
-links: [rt-gpt-live-webrtc-session, rt-gpt-live-delegation, rt-openai-realtime-vs-live, rt-gpt-live-session-config, rt-gpt-live-delegation-latency, rt-gpt-live-output-level]
+updated: 2026-12-04
+sources: [https://developers.openai.com/api/docs/models/gpt-live-1.1, https://developers.openai.com/api/docs/models/gpt-live-1, https://developers.openai.com/api/docs/deprecations, https://developers.openai.com/api/docs/changelog, https://developers.openai.com/api/docs/guides/live, https://developers.openai.com/api/docs/guides/live-prompting]
+links: [rt-gpt-live-webrtc-session, rt-gpt-live-delegation, rt-openai-realtime-vs-live, rt-gpt-live-session-config, rt-gpt-live-standby, rt-gpt-live-decisions, rt-gpt-live-delegation-latency, rt-gpt-live-output-level, ma-openai-go-v4-migration]
 ---
-# GPT-Live (`gpt-live-1`)
+# GPT-Live (`gpt-live-1.1`)
 
-`gpt-live-1` est un modèle voix **full-duplex** : il écoute et parle en même temps. Le raisonnement et les outils sont **délégués** à un backend (un modèle Responses, ou votre propre agent).
+`gpt-live-1.1` est un modèle voix **full-duplex** (il écoute pendant qu'il parle). Le raisonnement et les outils sont **délégués** à un backend : un modèle Responses, Decisions, ou votre propre agent ([[rt-gpt-live-delegation]]).
 
-Infos relevées le 2026-10-26 :
-- **Snapshot :** `gpt-live-1`, le seul listé.
+Relevé le 2026-12-04 (page modèle, changelog, guides) :
+- **Publié le 2026-11-19.** Snapshot unique `gpt-live-1.1`. C'est le modèle des guides GPT-Live et WebRTC.
+- **Apport annoncé :** meilleure prononciation, accent et voix plus constants d'une langue à l'autre, transcription plus juste en conversation multilingue.
 - **Modalités :** audio et texte en entrée comme en sortie. Pas d'image ni de vidéo.
 - **Endpoint :** uniquement Live, `v1/live/sessions`. Pas de Realtime, Chat Completions ni Responses.
 - **Fonctionnalités :** streaming et function calling. Pas de structured outputs.
-- **Prix :** 0,05 $ par minute, facturé à la seconde. Le backend (modèle et outils) est facturé à part.
-- **WebRTC :** 15 s sont facturées dès l'initialisation, puis créditées sur la durée réelle (15 s minimum par session, constaté le 2026-10-29).
-- **Sessions concurrentes :** 50 (Build), 300 (Launch), 500 (Grow). Pas de free tier.
-- **Knowledge cutoff :** 2025-07-31.
+- **Prix :** 0,05 $/min active ; **0,02 $/min en standby** (WebRTC, inférence en pause : [[rt-gpt-live-standby]]). Facturé à la durée réelle. Backend (modèle et outils) facturé à part.
+- **Sessions concurrentes :** limite **distincte** de celle de `gpt-live-1` ; chiffres par palier non publiés sur la page (renvoi vers les limites de l'organisation).
+- Knowledge cutoff et fenêtre propre à 1.1 : non vérifié le 2026-12-04 (absents de la page ; fenêtre de session de 128k : [[rt-gpt-live-lifecycle]]).
 
-**Transports :**
-- WebRTC, recommandé pour le navigateur, le mobile **et** le serveur-à-serveur.
-- WebSocket.
-- SIP / téléphonie.
-- Partenaires : LiveKit, Twilio, Telnyx, Bandwidth, Daily/Pipecat.
+**Transports :** WebRTC (recommandé pour navigateur, mobile et serveur), WebSocket, SIP, sideband serveur ; partenaires LiveKit, Twilio, Telnyx, Bandwidth, Daily/Pipecat.
 
-**Architecture :**
-- Le modèle voix gère le tour de parole.
-- Le backend délégué gère les outils et la logique métier.
+## Passer de `gpt-live-1` à `gpt-live-1.1`
+- Le changelog : 1.1 s'utilise « in an existing Live session configuration » : même endpoint, mêmes champs de session ; seul `model` change (immuable : nouvelle session).
+- **Prompt :** le guide Live prompting part d'un gabarit pour 1.1 (sections `Backchannel policy`, `Interruption policy`, `Delegation policy`, délégation décrite en langage clair). Pour `gpt-live-1`, il faut écrire `Generate <|SpawnThinking|>` / `Do not generate <|SpawnThinking|>` à la place de « Delegate / Do not delegate ». Un prompt écrit pour 1 doit donc être relu.
+- Voix : le guide n'en distingue pas par modèle ([[rt-gpt-live-session-config]]). Standby : annoncé pour les deux modèles en WebRTC ([[rt-gpt-live-standby]]).
+- SDK Go : constantes `gpt-live-1` et `gpt-live-1.1` dans `openai-go` v4 ([[ma-openai-go-v4-migration]]).
+- Latence de délégation, niveaux audio et comportement au barge-in de 1.1 : non vérifié le 2026-12-04 ; les mesures existantes portent sur `gpt-live-1` ([[rt-gpt-live-delegation-latency]], [[rt-gpt-live-output-level]]).
 
-Cette séparation correspond naturellement au couple « agent vocal + orchestrateur » d'une architecture multi-agents.
+## Historique : `gpt-live-1`
+- Relevé le 2026-10-26 : seul modèle GPT-Live ; 0,05 $/min ; sessions concurrentes 50 (Build), 300 (Launch), 500 (Grow), pas de free tier ; knowledge cutoff 2025-07-31.
+- **Déprécié le 2026-12-01, arrêt le 2027-06-01**, remplaçant `gpt-live-1.1` (page des dépréciations). Il reste servi d'ici là, standby compris.
 
 ## ⚠️ Pièges
-- `gpt-live-1` **n'est pas** un modèle Realtime : `wss://…/v1/realtime?model=gpt-live-1` ne fonctionne pas. Voir [[rt-openai-realtime-vs-live]].
-- Durée maximale d'une session : non documentée, mais mesurée le 2026-10-29 : `session.expires_at` = +7199 s, soit **2 h** ([[rt-gpt-live-lifecycle]]).
-- Délégation : trois modes (`client` par défaut, `responses`, `decisions`) ([[rt-gpt-live-delegation]]).
+- GPT-Live **n'est pas** un modèle Realtime : `wss://…/v1/realtime?model=gpt-live-1.1` ne fonctionne pas ([[rt-openai-realtime-vs-live]]).
+- Durée maximale d'une session : non chiffrée dans la doc ; mesurée le 2026-10-29 sur `gpt-live-1` : `expires_at` à +7199 s, soit **2 h** ([[rt-gpt-live-lifecycle]]).
+- WebRTC : 15 s facturées à l'initialisation, puis créditées sur la durée réelle ([[rt-gpt-live-webrtc-session]]).
+- Garder le nom du modèle en configuration : l'arrêt de `gpt-live-1` impose un changement de valeur, pas de code.

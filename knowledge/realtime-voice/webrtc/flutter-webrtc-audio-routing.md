@@ -3,11 +3,13 @@ id: rt-flutter-webrtc-audio-routing
 title: flutter_webrtc — routage audio (haut-parleur, Bluetooth, sessions iOS/Android)
 tags: [webrtc, flutter, audio, speakerphone, ios, android]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/Helper-class.html, https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/AndroidAudioConfiguration-class.html, https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/AppleAudioConfiguration-class.html]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/flutter_webrtc/versions/1.7.0, https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/Helper-class.html, https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/AndroidAudioConfiguration-class.html, https://pub.dev/documentation/flutter_webrtc/latest/flutter_webrtc/AppleAudioConfiguration-class.html]
 links: [rt-echo-cancellation, rt-flutter-webrtc-overview]
 ---
-# Routage audio avec `Helper` (flutter_webrtc 1.6.3)
+# Routage audio avec `Helper` (flutter_webrtc 1.7.0)
+
+Relu le 2026-12-04 : `helper.dart`, `AudioSwitchManager` (Android) et le code audio Apple sont identiques entre les archives 1.6.3 et 1.7.0 ; le changelog 1.7.0 ne touche pas au routage audio.
 
 En mode « communication », le son sort par défaut dans l'**écouteur** du téléphone. Pour un assistant vocal, on veut le haut-parleur, ou le Bluetooth s'il est connecté.
 

@@ -3,13 +3,13 @@ id: test-integration-test
 title: integration_test (SDK Flutter)
 tags: [integration, e2e, integration_test, ci]
 status: verified
-updated: 2026-10-26
+updated: 2026-12-04
 sources: [https://docs.flutter.dev/testing/integration-tests, https://pub.dev/packages/material_ui]
-links: [test-patrol, test-pyramid-flutter, test-coverage-ci]
+links: [test-patrol, test-pyramid-flutter, test-coverage-ci, ds-material-ui-decoupling]
 ---
 # Tests bout en bout sur device ou desktop avec le package SDK `integration_test`
 
-Doc consultée le 2026-10-26 (Flutter 3.47, page mise à jour le 2026-09-29).
+Doc relue le 2026-12-04 (le site reflète Flutter 3.50 ; page mise à jour le 2026-09-29, contenu identique au relevé du 2026-10-26).
 
 ```dart
 // integration_test/app_test.dart
@@ -29,7 +29,7 @@ void main() {
 - Lancer : `flutter test integration_test`, ou un seul fichier.
 - Web :
   - `test_driver/integration_test.dart` avec `integrationDriver()`
-  - lancer ChromeDriver au préalable (`chromedriver --port=4444`)
+  - installer ChromeDriver (`npx @puppeteer/browsers install chromedriver@stable`), puis le lancer (`chromedriver --port=4444`)
   - `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d chrome` (`-d web-server` en headless)
 
 ## Limites
@@ -39,4 +39,4 @@ void main() {
 - Firebase Test Lab : build debug, car un build `--release` n'inclut pas `package:integration_test`.
 
 ## ⚠️ Pièges
-- L'exemple de la doc importe `package:material_ui/material_ui.dart` : Material est sorti du framework dans le package `material_ui` (Flutter >= 3.47.0 requis). Sur une version antérieure, garder `package:flutter/material.dart` (cf. `test-bdd-widget-test`).
+- L'exemple de la doc importe `package:material_ui/material_ui.dart` : Material est sorti du framework dans le package `material_ui` (Flutter >= 3.47.0 requis ; `package:flutter/material.dart` déprécié depuis 3.50, [[ds-material-ui-decoupling]]). Sur une version antérieure à 3.47, garder `package:flutter/material.dart`.

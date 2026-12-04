@@ -3,13 +3,13 @@ id: ds-widgetbook-4-stories
 title: Widgetbook 4.0 bêta — stories générées (*.stories.dart, Meta, $Story)
 tags: [widgetbook, stories, codegen, beta, design-system]
 status: verified
-updated: 2026-10-28
-sources: [https://github.com/widgetbook/widgetbook/blob/v4/docs/stories/code-generation.mdx, https://github.com/widgetbook/widgetbook/pull/1931, https://github.com/widgetbook/widgetbook/blob/v4/packages/widgetbook/lib/src/core/framework/story.dart, https://github.com/widgetbook/widgetbook/blob/v4/docs/args/overview.mdx, https://github.com/widgetbook/widgetbook/blob/v4/examples/full_example/lib/components/custom_card.stories.dart, https://github.com/widgetbook/widgetbook/blob/v4/docs/documentation/doc-blocks.mdx, https://docs.widgetbook.io/~v4/whats-new-in-v4, https://docs.widgetbook.io/~v4/quick-start]
+updated: 2026-12-04
+sources: [https://pub.dev/api/archives/widgetbook-4.0.0-beta.15.tar.gz, https://github.com/widgetbook/widgetbook/blob/v4/docs/stories/code-generation.mdx, https://github.com/widgetbook/widgetbook/pull/1931, https://github.com/widgetbook/widgetbook/blob/v4/packages/widgetbook/lib/src/core/framework/story.dart, https://github.com/widgetbook/widgetbook/blob/v4/docs/args/overview.mdx, https://github.com/widgetbook/widgetbook/blob/v4/examples/full_example/lib/components/custom_card.stories.dart, https://github.com/widgetbook/widgetbook/blob/v4/docs/documentation/doc-blocks.mdx, https://docs.widgetbook.io/~v4/whats-new-in-v4, https://docs.widgetbook.io/~v4/quick-start]
 links: [ds-widgetbook-4-setup, ds-widgetbook-4-args-addons, ds-widgetbook-4-testing, ds-widgetbook-knobs, ds-component-api]
 ---
 # Un fichier `*.stories.dart` = un `Meta` const + des variables `$Story`
 
-API 4.0.0-beta.14 au 2026-10-28. Équivalences v3 → v4 : `@UseCase` → story (`_Story`), `context.knobs` → args typés (`_Args`).
+API relevée en 4.0.0-beta.14 (2026-10-28) ; `lib/src/core/framework/` identique dans l'archive beta.15 (diff du 2026-12-04). Équivalences v3 → v4 : `@UseCase` → story (`_Story`), `context.knobs` → args typés (`_Args`).
 
 ## Déclaration
 - Le fichier contient `part '<nom>.stories.g.dart';` et `const meta = Meta(MonWidget.new);`. `Meta` prend en positionnel un **tear-off de constructeur** et doit être `const`.
@@ -20,7 +20,7 @@ API 4.0.0-beta.14 au 2026-10-28. Équivalences v3 → v4 : `@UseCase` → story 
 - **Plusieurs constructeurs :** un `Meta` par constructeur (`const iconMeta = Meta(MyButton.icon);`). Les types générés sont alors préfixés en PascalCase : `_IconStory`, `_IconArgs`, `_IconDefaults`, `_IconScenario`.
 - `_Defaults(setup: (context, child, args) => ..., builder: (context, args) => ...)` : valeurs partagées. Une seule par variante, reconnue par son **type** et non par son nom.
 
-## Signature de `Story` (beta.14)
+## Signature de `Story` (beta.14 et beta.15)
 `Story({String? name, designLink, setup = defaultSetup, modes, required args, required builder, scenarios = const [], excludeFromTests = false})`. Le `_Story` généré fournit un builder par défaut quand `Meta` cible le widget sans `argsType`.
 
 ## Paramètres requis

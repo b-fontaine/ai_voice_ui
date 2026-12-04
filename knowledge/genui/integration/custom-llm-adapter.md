@@ -1,40 +1,51 @@
 ---
 id: genui-custom-llm-adapter
-title: Brancher genui sur un LLM non-Google (adaptateur custom)
-tags: [genui, openai, llm, adapter, integration]
+title: Brancher un LLM sur le rendu A2UI (SDK du modèle + flux analysé par a2ui_agent)
+tags: [genui, a2ui, a2ui_agent, openai, llm, adapter, integration]
 status: verified
-updated: 2026-10-28
-sources: [https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/tree/main/examples/simple_chat, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/interfaces/transport.dart]
-links: [genui-architecture, genui-prompt-builder, genui-user-actions, genui-voice-bridge, proj-avw-genui-bridge, proj-avw-risks, rt-tool-calling-voice]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/a2ui_agent/versions/0.6.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-architecture, genui-prompt-builder, genui-user-actions, genui-error-reporting, genui-voice-bridge, genui-migration-to-a2ui-packages, proj-avw-genui-bridge, proj-avw-risks, rt-tool-calling-voice]
 ---
-# Pour tout autre LLM : implémenter `onSend` ou `Transport`, et pousser le texte dans l'adaptateur
+# Pour tout LLM : l'app appelle le SDK du modèle et lit le texte streamé avec `a2ui_agent`
 
-C'est la voie officielle n°3 (« Build your own »). genui n'exige qu'un flux de **texte** contenant du JSON A2UI (JSONL ou blocs). `A2uiParserTransformer` sépare le texte libre des messages. L'exemple officiel `simple_chat` le fait avec `dartantic_ai`, multi-fournisseurs.
+`a2ui_*` ne fournit ni client de modèle ni `Transport`. L'app appelle son SDK (OpenAI, Gemini, `dartantic_ai`…) avec le prompt de [genui-prompt-builder], lit chaque fragment avec un `ResponseStream` du **même** `A2uiRequestProcessor`, puis passe les messages au `MessageProcessor`. Exemple officiel : `example_v0_9/lib/chat_session.dart` de l'archive `a2ui_flutter` 0.6.0 (Gemini via `dartantic_ai`), un `ChangeNotifier` qui remplace `Conversation`.
 
-Patron de l'exemple (`SimpleChatA2aTransport implements Transport`) :
 ```dart
-class OpenAiUiTransport implements Transport {
-  final _adapter = A2uiTransportAdapter();
-  final _history = <Map<String, String>>[];   // historique géré par vous
-  @override Stream<A2uiMessage> get incomingMessages => _adapter.incomingMessages;
-  @override Stream<String> get incomingText => _adapter.incomingText;
-  @override Future<void> sendRequest(ChatMessage m) async {
-    final text = m.parts.map((p) => p.isUiInteractionPart
-        ? p.asUiInteractionPart!.interaction : (p is TextPart ? p.text : '')).join();
-    _history.add({'role': 'user', 'content': text});
-    final buf = StringBuffer();
-    await for (final c in myOpenAiClient.stream(_history)) { buf.write(c); _adapter.addChunk(c); }
-    _history.add({'role': 'assistant', 'content': buf.toString()});
+final processor = MessageProcessor<ComponentImplementation>(catalogs: [catalog],
+    validationConfig: ValidationConfig.relaxed, reportErrorsOnly: true);
+final state = agent.createState();        // miroir des surfaces côté agent, gardé entre les tours
+Future<void> runTurn(List<String> history) async {   // historique : à la charge de l'app
+  final stream = agent.openStream(state: state);
+  void read(List<ResponsePart> parts) {
+    for (final p in parts) {
+      switch (p) {
+        case TextPart(:final text): showText(text);
+        case A2uiPart(:final a2ui):
+          processor.processMessages(AgentToRendererMessagePayload(a2ui));
+      }
+    }
   }
-  @override void dispose() => _adapter.dispose();
+  try {
+    await for (final c in myLlmClient.stream(systemPrompt, history)) { read(stream.feed(c)); }
+    read(stream.close());
+  } on A2uiError catch (e) { read(e.partialResults); }   // le flux s'arrête là
 }
 ```
-`myOpenAiClient` désigne votre client HTTP ou SDK : c'est un nom fictif. `A2uiMessage` s'importe de `package:a2ui_core` en genui 0.10.4, et de `package:genui/a2ui_core.dart` à partir de 0.10.6.
+`myLlmClient` est un nom fictif (votre client HTTP ou SDK).
 
-- Le prompt système vient de `PromptBuilder.systemPromptJoined()`, à placer en tête de l'historique.
-- **Variante tool calling :** déclarer un outil (`render_ui`) dont les arguments sont un message A2UI, puis `_adapter.addMessage(A2uiMessage.fromJson(args))`. Le JSON est mieux structuré, mais il faut maintenir le schéma de l'outil (opinion ; c'était l'approche `surfaceUpdate` d'ai_voice_widget, proj-avw-genui-bridge).
-- La clé API ne doit jamais être dans l'app : passer par un proxy backend ou des clés éphémères (cf. proj-avw-risks).
+- `RendererState.of(processor)`, ou `StreamedAnswer(agent, renderer: processor)`, applique chaque message au processeur pendant `feed` : plus rien d'autre ne doit alors alimenter ce processeur.
+- `openContinuingStream()` lit au-delà d'un bloc rejeté (`ErrorPart`) ; `MessageErrorMapper.map(error)` donne l'`ErrorMessage` à renvoyer au modèle.
+- Actions et erreurs du rendu partent au tour suivant, sérialisées par l'app (`ActionMessage`, `ErrorMessage` ; [genui-user-actions], [genui-error-reporting]). L'exemple officiel plafonne à 2 tours d'erreurs consécutifs.
+- **Variante tool calling :** un outil dont l'argument est un message A2UI, vérifié par `validatePayload(catalogs, messages)` avant `processMessages` (option citée par le guide de migration ; c'était l'approche `surfaceUpdate` d'ai_voice_widget, proj-avw-genui-bridge).
+- La clé API ne doit jamais être dans l'app : proxy backend ou clés éphémères (cf. proj-avw-risks).
 
 ⚠️ Pièges
-- L'historique est **à votre charge** : genui n'en garde pas pour le LLM.
-- Une réponse non streamée marche aussi (un seul `addChunk`), mais le rendu progressif est perdu.
+- `a2ui_agent` exporte un `TextPart` : préfixer ou masquer l'import si le SDK du modèle en exporte un aussi (`firebase_ai`, `genai_primitives`). `partialResults` est une extension (`A2uiErrorPartialResults`) : la nommer dans un `show`.
+- Un processeur qui lève (sans `reportErrorsOnly: true`) coupe la réponse au premier message refusé, et le `RendererState` de l'agent ne reflète plus le rendu.
+- Une réponse imposée en JSON unique (`response_format: json_object`) empêche les balises `<a2ui-json>`.
+- `a2ui_agent` retire les espaces autour d'un bloc : les textes de part et d'autre se collent.
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- `implements Transport` autour d'`A2uiTransportAdapter` (`addChunk`, `addMessage`), `Conversation`, prompt par `PromptBuilder.systemPromptJoined()`.
+- Ce parseur lisait du JSON nu ou entre balises Markdown ; aucun paquet ne relit ce format (guide, recette (f)).

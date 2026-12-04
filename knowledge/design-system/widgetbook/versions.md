@@ -5,7 +5,7 @@ tags: [widgetbook, versions, design-system]
 status: verified
 updated: 2026-12-04
 sources: [https://pub.dev/api/packages/widgetbook/versions/4.0.0-beta.15, https://pub.dev/packages/widgetbook/versions, https://pub.dev/packages/widgetbook/changelog, https://pub.dev/packages/widgetbook_annotation/changelog, https://pub.dev/api/packages/widgetbook_generator, https://pub.dev/api/packages/widgetbook]
-links: [adr-0008-ds-widgetbook-4-beta, di-setup-versions, ds-widgetbook-4-setup, ds-widgetbook-4-beta, ds-widgetbook-4-genui, ds-widgetbook-setup, ds-widgetbook-api-history]
+links: [adr-0008-ds-widgetbook-4-beta, di-setup-versions, ds-widgetbook-4-risks, ds-widgetbook-4-setup, ds-widgetbook-4-beta, ds-widgetbook-4-genui, ds-widgetbook-setup, ds-widgetbook-api-history]
 ---
 # Widgetbook : la stable est 3.25.0, la préversion 4.0.0-beta.15
 
@@ -29,5 +29,5 @@ Ils ne servent pas en v4 : générateur et tests y sont fusionnés dans `widgetb
 ## ⚠️ Pièges
 - Beaucoup d'articles et d'exemples de 2023-2024 utilisent des API dépréciées depuis : DeviceFrameAddon, AccessibilityAddon, WidgetbookCloudIntegration. Voir [[ds-widgetbook-api-history]].
 - Les exemples v4 antérieurs à la beta.7 ne compilent plus ([[ds-widgetbook-4-beta]]).
-- **Toutes les versions ≥ 4.0.0-alpha.5 dépendent de `build ^4`** : `widgetbook` bloque `build_runner` ≥ 2.17 (`build` 5) au même titre qu'`injectable_generator` 3.1.3 ([[di-setup-versions]]). Vérifié le 2026-12-04.
+- **Toutes les versions ≥ 4.0.0-alpha.5 dépendent de `build ^4`** : `widgetbook` bloque `build_runner` ≥ 2.17 (`build` 5) au même titre qu'`injectable_generator` 3.1.3 ([[di-setup-versions]]). Vérifié le 2026-12-04. La section « Unreleased » de la branche `v4` autorise `build` 5.x (#2073), non publiée au 2026-12-04 : voir [[ds-widgetbook-4-risks]].
 - Revérifier sur pub.dev avant chaque nouveau chantier : l'information est datée.

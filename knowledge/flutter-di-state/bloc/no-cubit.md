@@ -3,8 +3,8 @@ id: bloc-no-cubit
 title: Règle (adr-0001) — Bloc uniquement, Cubit interdit
 tags: [bloc, rule, cubit, traceability, lint]
 status: opinion
-updated: 2026-10-28
-sources: [https://bloclibrary.dev/bloc-concepts/, https://bloclibrary.dev/lint-rules/prefer_bloc/, https://pub.dev/packages/bloc_lint, https://pub.dev/packages/bloc, https://github.com/felangel/bloc/blob/master/packages/bloc_lint/lib/recommended.yaml]
+updated: 2026-12-04
+sources: [https://bloclibrary.dev/bloc-concepts/, https://bloclibrary.dev/lint-rules/prefer_bloc/, https://bloclibrary.dev/lint-rules/prefer_cubit/, https://pub.dev/packages/bloc_lint/changelog, https://pub.dev/packages/bloc_lint, https://pub.dev/packages/bloc, https://github.com/felangel/bloc/blob/master/packages/bloc_lint/lib/recommended.yaml]
 links: [bloc-event-transformers, bloc-observer, bloc-emit-foreach, bloc-sealed-freezed, bloc-packages-versions, test-bloc-test, adr-0001-initial-constraints]
 ---
 # Règle : on utilise `Bloc`, jamais `Cubit`
@@ -19,9 +19,13 @@ links: [bloc-event-transformers, bloc-observer, bloc-emit-foreach, bloc-sealed-f
 
 **Coût accepté :** plus de verbosité (une classe d'event par action). La doc reconnaît que Cubit est « more concise ».
 
+**Position de la doc officielle (relevé du 2026-12-04, bloclibrary.dev) :** la règle ci-dessus est un choix d'équipe plus strict que la doc.
+- « Cubit vs. Bloc » (Bloc Concepts) présente toujours les deux comme des alternatives : simplicité pour Cubit ; traçabilité et transformations d'événements pour Bloc, avec une nouvelle section « Per-Handler Event Transformers ». Conclusion de la page : « If you are unsure about which to use, start with Cubit and you can later refactor or scale-up to a Bloc as needed. »
+- `bloc_lint` offre deux règles symétriques, `prefer_bloc` et `prefer_cubit`, toutes deux « purely a stylistic rule » ; aucune n'est dans `recommended.yaml` (0.4.4).
+
 **Mise en application :**
 ```yaml
-# analysis_options.yaml (bloc_lint 0.4.3)
+# analysis_options.yaml (bloc_lint 0.4.4, 2026-11-23)
 include: package:bloc_lint/recommended.yaml
 bloc:
   rules:

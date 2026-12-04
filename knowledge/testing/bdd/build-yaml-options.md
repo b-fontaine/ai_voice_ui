@@ -3,8 +3,8 @@ id: test-bdd-build-yaml
 title: bdd_widget_test — options build.yaml et bdd_options.yaml
 tags: [bdd, build_runner, build-yaml, config]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/bdd_widget_test]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/bdd_widget_test, https://pub.dev/packages/bdd_widget_test/changelog]
 links: [test-bdd-widget-test, test-bdd-hooks-steps, test-patrol]
 ---
 # Configurer le builder `bdd_widget_test|featureBuilder`
@@ -38,8 +38,9 @@ targets:
 | `customHeaders` | lignes en tête des fichiers générés ; **remplacent** les imports par défaut (`material_ui` + `flutter_test` des features, `flutter_test` des steps) |
 | `testMethodName`, `testerName`, `testerType` | défauts `testWidgets`, `tester`, `WidgetTester` ; Patrol : `patrolTest`, `$`, `PatrolIntegrationTester` |
 | `includeIntegrationTestBinding` | défaut `true` ; `false` pour Patrol 3.0.0 et plus |
+| `literalParameters` | défaut `false` (3.0.5+) ; `true` : `"texte"` et nombres entiers du step deviennent des paramètres, ce qui **renomme** les steps existants |
 
-Valeurs par défaut lues dans `lib/src/generator_options.dart` de la 3.0.4 (le README ne les liste pas).
+Valeurs par défaut lues dans `lib/src/generator_options.dart` de la 3.1.0 le 2026-12-04, identiques en 3.0.5 (le README ne les liste pas). Choix entre 3.0.5 et 3.1.0 : [[test-bdd-widget-test]].
 
 ## ⚠️ Pièges
 - Après modification de `build.yaml`, relancer `build_runner` (opinion : `watch` ne reprend pas toujours proprement le changement de config).

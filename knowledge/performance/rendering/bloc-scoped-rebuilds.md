@@ -3,15 +3,16 @@ id: perf-bloc-scoped-rebuilds
 title: BLoC — limiter les rebuilds (buildWhen, BlocSelector, context.select)
 tags: [bloc, rebuild, buildWhen, BlocSelector, flutter_bloc]
 status: verified
-updated: 2026-10-26
+updated: 2026-12-04
 sources:
   - https://bloclibrary.dev/flutter-bloc-concepts/
   - https://pub.dev/packages/flutter_bloc
+  - https://pub.dev/packages/flutter_bloc/changelog
 links: [perf-avoid-rebuilds, perf-audio-visualizer-60hz, proj-avw-overview, bloc-providers-selector]
 ---
 # Ne reconstruire que sur le morceau d'état qui change
 
-Version : `flutter_bloc` **9.1.1**, la dernière sur pub.dev au 2026-10-26 (publiée en 2025-05).
+Version : `flutter_bloc` **9.1.2**, la dernière sur pub.dev au 2026-12-04 (publiée le 2026-11-25 ; changelog : `BlocListener` sans `child`, `bloc_lint` 0.4, rien qui touche `buildWhen`, `BlocSelector` ni `context.select`).
 
 ```dart
 // 1. Filtre explicite

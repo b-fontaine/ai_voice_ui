@@ -1,35 +1,42 @@
 ---
 id: genui-overview
-title: genui — statut, versions et paquets (oct. 2026)
-tags: [genui, flutter, versions, alpha]
+title: Paquets Dart A2UI — a2ui_core, a2ui_flutter, a2ui_agent (statut déc. 2026)
+tags: [genui, a2ui, a2ui_core, a2ui_flutter, flutter, versions]
 status: verified
-updated: 2026-10-29
-sources: [https://pub.dev/packages/genui, https://pub.dev/packages/genui_a2a, https://pub.dev/packages/a2ui_core, https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui/CHANGELOG.md]
-links: [genui-architecture, genui-a2ui-overview, genui-migration-from-0-7, genui-migration-0-10, proto-a2ui-pointer, ma-package-versions]
+updated: 2026-12-04
+sources: [https://pub.dev/api/packages/genui, https://pub.dev/api/packages/genui_a2a, https://pub.dev/api/packages/a2ui_core, https://pub.dev/api/packages/a2ui_flutter, https://pub.dev/api/packages/a2ui_agent, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://github.com/a2ui-project/a2ui/blob/main/dart/a2ui_flutter/CHANGELOG.md, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-architecture, genui-migration-to-a2ui-packages, genui-a2ui-overview, genui-migration-0-10, proto-a2ui-pointer, ma-package-versions]
 ---
-# genui : SDK Flutter d'UI générative, en alpha
+# L'UI générative Flutter passe par trois paquets du dépôt A2UI ; `genui` est arrêté
 
-`genui` (éditeur vérifié `labs.flutter.dev`, BSD-3) laisse un LLM composer une UI Flutter à partir d'un **catalogue** de widgets approuvés, en parlant le protocole **A2UI v0.9**. La doc officielle (Flutter 3.47, maj 2026-09-29) dit : « The `genui` package is in alpha and is likely to change. »
+`genui` est marqué arrêté sur pub.dev (`isDiscontinued: true`, `replacedBy: a2ui_flutter`). Le projet A2UI (`a2ui-project/a2ui`, dossier `dart/`) publie trois paquets qui le remplacent. Un même `MessageProcessor` lit A2UI v0.9 et v1.0.
 
-## Versions observées sur pub.dev le 2026-10-26
+## Versions relevées sur l'API pub.dev le 2026-12-04
 
-| Paquet | Version | Publiée | Rôle |
-|---|---|---|---|
-| `genui` | 0.10.4 | 2026-09-29 | moteur, catalogue, widgets |
-| `genui_a2a` | 0.10.1 | 2026-07-20 | connecteur vers un agent A2A distant |
-| `a2ui_core` | 0.3.0 | 2026-10-19 | cœur Dart du protocole (genui 0.10.4 dépend de `^0.1.0`) |
-| `json_schema_builder` | 0.1.7 | 2026-09-01 | schémas des `CatalogItem` |
-| `genai_primitives` | 0.2.4 | 2026-07-16 | `ChatMessage`, `TextPart`, `DataPart` |
-| `a2ui_flutter` / `a2ui_agent` | 0.0.1-wip | 08–09/2026 | futur remplaçant modulaire |
+| Paquet | Version | Publiée | Rôle | Contraintes |
+|---|---|---|---|---|
+| `a2ui_core` | 0.10.0 | 2026-12-01 | messages, `MessageProcessor`, surfaces, `DataModel`, fonctions du catalogue de base | Dart ≥ 3.13.0 (depuis 0.9.0), `json_schema_builder ^0.1.7`, `preact_signals`, sans Flutter |
+| `a2ui_flutter` | 0.6.0 | 2026-12-01 | `A2uiSurface`, `ComponentImplementation`, `ComponentProps`, catalogue de base | Dart ≥ 3.13.0, Flutter ≥ 3.47.0, `a2ui_core ^0.10.0`, `video_player` |
+| `a2ui_agent` | 0.6.0 | 2026-12-01 | prompt d'un modèle et analyse de sa réponse (pour une app ou un serveur Dart qui appelle le modèle) | Dart ≥ 3.13.0, `a2ui_core ^0.10.0` |
+| `genui` | 0.10.4 | 2026-09-29 | **arrêté**, remplacé par `a2ui_flutter` | `a2ui_core ^0.1.0` |
+| `genui_a2a` | 0.10.1 | 2026-07-20 | **arrêté**, sans remplaçant déclaré | `genui ^0.10.0` |
 
-Plateformes détectées par pub.dev : Android, iOS, macOS, web. Windows/Linux non listés.
+- Rythme : `a2ui_core` est passé de 0.1.1 (août) à 0.10.0 (décembre) en neuf mineures, dont plusieurs cassantes ; `a2ui_flutter` monte à chaque fois avec lui.
+- Une app qui n'appelle aucun modèle n'a besoin que d'`a2ui_core` et `a2ui_flutter` ; `a2ui_agent` remplace `PromptBuilder`, `A2uiTransportAdapter` et `Conversation` côté prompt.
+- Correspondances et pièges de migration : [genui-migration-to-a2ui-packages].
 
-## Trajectoire
-- Le CHANGELOG `main` (0.10.6, non publiée) annonce une refonte en paquets modulaires : `a2ui_core`, `a2ui_agent`, `a2ui_flutter`.
-- 0.10.6 intègre une copie de `a2ui_core` exportée par `package:genui/a2ui_core.dart`.
+## À venir (section « Unreleased » du CHANGELOG `main` d'`a2ui_flutter`, lue le 2026-12-04)
+- **Cassant** : passage de `package:flutter/material.dart` au paquet découplé `material_ui` (`^1.0.0`) ; l'app suit le guide Flutter « Material UI » ou enveloppe ses sous-arbres dans `MaterialUiCompatibilityBridge`.
+- **Cassant** : un `Text` hors `A2uiMarkdown` rend un Markdown simple (italique, gras, code, puces) au lieu d'ôter les marqueurs.
+- `Image` rend les URL `data:image/*`.
 
 ⚠️ Pièges
-- Ne pas mélanger les versions de `a2ui_core` : depuis 0.10.6, les types venant de `package:a2ui_core` ne sont plus acceptés par genui.
-- Épingler la version exacte (`genui: 0.10.4`) : chaque mineure casse l'API.
-- Linux desktop : genui 0.10.4 dépend d'`audioplayers` 6.8.1 ; `audioplayers_linux` exige les en-têtes GStreamer (`libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`), sinon `flutter build linux` échoue (`pkg-config gstreamer-1.0` introuvable). Observé le 2026-10-29 (Flutter 3.47.8, Ubuntu x86_64). pub.dev ne liste pas Linux, mais la cause observée est cette dépendance système ; une fois GStreamer installé, une surface A2UI v0.9 avec liaison de données est rendue sous Linux (observé le 2026-10-29). Après un échec de configuration CMake, `flutter clean` est nécessaire (cache d'installation corrompu).
-- Une isolation derrière une interface maison (port/adaptateur) est recommandée (opinion).
+- `genui` 0.10.4 exige `a2ui_core ^0.1.0` : impossible de monter `a2ui_core` sans retirer `genui` de tout le workspace pub dans le même commit.
+- `a2ui_flutter` ne ré-exporte pas `a2ui_core` (`lib/a2ui_flutter.dart` n'exporte que ses propres fichiers) : déclarer les deux en `dependencies`.
+- Épingler la version exacte : chaque mineure peut casser l'API (opinion fondée sur le CHANGELOG).
+- La version suivante d'`a2ui_flutter` demandera la migration `material_ui` côté app : monter Flutter d'abord.
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- Alpha (« likely to change »), éditeur `labs.flutter.dev` ; dépendait de `genai_primitives`, `audioplayers`, `url_launcher`, `flutter_markdown_plus`.
+- Linux desktop : `audioplayers_linux` exigeait les en-têtes GStreamer (`libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`), observé le 2026-10-29 ; `a2ui_flutter` 0.6.0 ne dépend plus d'`audioplayers` ni d'`url_launcher`.
+- API et ruptures : [genui-migration-0-10].

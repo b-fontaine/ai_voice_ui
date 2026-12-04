@@ -3,18 +3,20 @@ id: test-very-good-analysis
 title: Lints stricts — very_good_analysis
 tags: [lint, analysis, very_good_analysis, ci]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/very_good_analysis]
-links: [test-coverage-ci, test-tdd-red-green-refactor, arch-analyzer-plugins]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/very_good_analysis, https://pub.dev/packages/very_good_analysis/changelog]
+links: [test-coverage-ci, test-tdd-red-green-refactor, arch-analyzer-plugins, ds-material-ui-decoupling, arch-flutter-3-50-upgrade]
 ---
 # Lints stricts partagés : very_good_analysis
 
-Version observée le 2026-10-26 : **very_good_analysis 11.0.0**, publiée le 2026-09-03.
+Version relevée le 2026-12-04 : **very_good_analysis 11.1.0** (2026-12-01), qui exige **Dart ^3.14.0** (Flutter 3.50). Sur Dart 3.13, rester en 11.0.0.
+
+Règles 11.0.0 → 11.1.0 (CHANGELOG) : ajout de `future_sync_value`, `unnecessary_this_alias` et **`migrate_design_widgets`** (signale tout import de `flutter/material.dart` ou `flutter/cupertino.dart`, sans correction par le lint d'après le CHANGELOG : migration [[ds-material-ui-decoupling]], ou `migrate_design_widgets: false`) ; retrait de `use_late_for_private_fields_and_variables` ; `no_runtimeType_toString` renommée `no_runtimetype_tostring` (casse seulement).
 
 ```yaml
 # analysis_options.yaml
 include: package:very_good_analysis/analysis_options.yaml   # suit la dernière version
-# ou figé : package:very_good_analysis/analysis_options.11.0.0.yaml
+# ou figé : package:very_good_analysis/analysis_options.11.1.0.yaml
 analyzer:
   exclude: ["**/*.g.dart", "**/*.freezed.dart"]
 linter:
@@ -34,4 +36,5 @@ linter:
 
 ## ⚠️ Pièges
 - L'option `analyzer: exclude` ci-dessus est de la config Dart standard, pas propre à very_good_analysis.
-- Le fichier versionné doit exister dans la version installée : la 11.0.0 embarque `analysis_options.<x.y.z>.yaml` de 1.0.0 à 11.0.0, et `analysis_options.yaml` y inclut `analysis_options.11.0.0.yaml`.
+- Le fichier versionné doit exister dans la version installée : la 11.1.0 embarque `analysis_options.<x.y.z>.yaml` de 1.0.0 à 11.1.0, et `analysis_options.yaml` y inclut `analysis_options.11.1.0.yaml`.
+- Monter en 11.1.0 sans migrer vers `material_ui` fait signaler presque chaque fichier Flutter (`migrate_design_widgets`).
