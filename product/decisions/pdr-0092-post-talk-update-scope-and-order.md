@@ -44,7 +44,7 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 2. **Flutter 3.50.1** (Dart 3.14.0), dans une fonctionnalité dédiée placée avant la migration A2UI (021), avec les montées mineures des paquets et de Go.
 3. **Les slides suivent le dépôt** : noms d'API, versions, extraits de code ; la slide finale « dernière minute » devient un état des lieux depuis le talk. La version jouée le 2026-11-12 reste accessible par un tag git (025).
 4. **Un essai réel payant, un seul,** est autorisé à la boucle pour valider `gpt-live-1.1`, sous le garde-fou `tools/loop/openai-budget.sh` et avec le coût consigné dans `specs/openai-spend.tsv` (023).
-5. **Ordre** : 020 base de connaissances et bonnes pratiques → 021 socle (Flutter, paquets, Go) → 022 paquets A2UI en v0.9 → 023 voix (`gpt-live-1.1`, `openai-go` v4) → 024 A2UI v1.0 → 025 documentation et slides.
+5. **Ordre** (corrigé le 2026-12-04, voir Historique : 021 s'exécute avant 020) : 020 base de connaissances et bonnes pratiques → 021 socle (Flutter, paquets, Go) → 022 paquets A2UI en v0.9 → 023 voix (`gpt-live-1.1`, `openai-go` v4) → 024 A2UI v1.0 → 025 documentation et slides.
 6. La politique d'épinglage de pdr-0010 est conservée : versions exactes, `pubspec.lock` et `go.sum` committés. Chaque fonctionnalité crée la PDR qui remplace celle dont elle change la version (021 → pdr-0090 et pdr-0047 ; 022 → pdr-0018 pour les paquets ; 024 → la PDR de 022 pour le protocole).
 
 ## Raisons
@@ -77,5 +77,6 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 |---|---|---|
 | 2026-12-04 | Acceptée : quatre choix du porteur (« v0.9 puis v1.0 », « Monter à 3.50.1 », « Deck vivant mis à jour », « Oui, un essai plafonné »), en réponse aux questions de l'assistant | Benoît FONTAINE (porteur), conversation |
 | 2026-12-04 | Consignée en PDR ; fonctionnalités 020 à 025 inscrites | Assistant (mise en forme) |
+| 2026-12-04 | Ordre d'exécution corrigé : **021 avant 020**, le reste inchangé (021 → 020 → 022 → 023 → 024 → 025). Fait constaté : seul Flutter 3.50.1 est installé sur la machine et le dépôt exige 3.47.9, donc la porte de qualité ne tourne pas avant la montée de 021. Correction contrainte par ce fait ; les quatre choix du porteur ne changent pas | Assistant (correction contrainte, signalée au porteur) |
 
 Pas d'archive brute.

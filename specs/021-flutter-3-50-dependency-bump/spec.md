@@ -7,6 +7,12 @@
 - **Décisions applicables** : pdr-0092, pdr-0010 (épinglage exact, conservé), pdr-0090 et pdr-0047 (à remplacer), pdr-0031 (CI), adr-0008 (Widgetbook bêta épinglé)
 - **Hors périmètre** : `genui`, `a2ui_core`, `a2ui_flutter` (022) ; `openai-go` v4 et le modèle voix (023) ; tout changement de comportement ; `spikes/` (datés, hors CI)
 
+## Première de la série
+Cette fonctionnalité passe **avant 020** (ordre corrigé le 2026-12-04). La machine n'a que Flutter 3.50.1 (Dart 3.14.0) alors que le dépôt exige 3.47.9 (Dart 3.13.7) : `flutter pub get` échoue, donc `gate.sh` est rouge sur `main` tel quel, côté Flutter. Conséquences :
+- la **première tâche** est la montée de Flutter seule ; tant qu'elle n'est pas faite, aucune porte Flutter ne peut être verte, et ce rouge de départ n'est pas une régression ;
+- la référence « avant » est la CI de `main` (elle lit 3.47.9 dans `pubspec.yaml`) et les captures déjà produites, pas une exécution locale ;
+- les notes `knowledge/` ne sont pas encore rafraîchies : lire les changelogs à la source (étape 1 de la méthode) et consigner les faits appris, que 020 complétera.
+
 ## Versions visées
 Relevé du 2026-12-04 : [`../020-post-talk-knowledge-refresh/research.md`](../020-post-talk-knowledge-refresh/research.md) § 5 et 6. À revérifier le jour de la montée ; prendre la dernière version **stable** si elle a bougé.
 

@@ -6,7 +6,7 @@
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
-- **Dépend de** : 020
+- **Dépend de** : — (première fonctionnalité ; ordre corrigé le 2026-12-04)
 - **Mis à jour** : 2026-12-04
 
 ## Journal
