@@ -1,6 +1,6 @@
 # 021 — État
 
-- **Étape** : Revue du plan
+- **Étape** : Gherkin (T01, référence de départ)
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -14,9 +14,23 @@
 |---|---|---|---|
 | 2026-12-04 | — | `spec.md` rédigée hors boucle par l'assistant à la demande du porteur, à partir du relevé `specs/020-post-talk-knowledge-refresh/research.md` | — |
 | 2026-12-04 | Définir | `plan.md` et `tasks.md` écrits (T01 référence rouge ; T05 lecture des sources ; T10 à T16 Flutter, une montée par tâche ; T20 à T23 Go en parallèle ; T90 à T94 clôture). Aucun choix nouveau : versions et ordre fixés par pdr-0092 et la spec. Branche `feat/021-flutter-3-50-dependency-bump` créée depuis `loop` (= `origin/main` `a23d4f7`). Vérification différée : essai au micro sous Flutter 3.50.1 et `flutter_webrtc` 1.7.0 → 023 | `plan.md`, `tasks.md` |
+| 2026-12-04 | Revue du plan | architect-reviewer (Opus), mode PLAN : **À AMENDER** (3 bloquantes, 4 importantes, 1 mineure regroupée) ; P1 à P8 intégrées à `plan.md`, `tasks.md` et à l'encadré de `spec.md` § Versions visées | essais de la revue sur une copie de l'arbre (SDK 3.50.1) |
 
 ## Revue d'architecte
-<!-- Verdict et R1…Rn ; cocher celles appliquées. -->
+
+### Revue du plan (2026-12-04) — VERDICT PLAN : À AMENDER
+Essais de l'architecte sur une copie (`git archive`) avec le SDK 3.50.1, pub.dev, proxy Go et releases GitHub lus le 2026-12-04 : `test` 1.32.0 → `pub get` résolu ; `dart format` sans diff ; `build_runner` régénère `injection.config.dart` et les 16 fichiers d'acceptation à l'identique ; 116 `deprecated_member_use` et aucun autre diagnostic.
+
+- [x] **P1 [bloquant]** `test` 1.31.1 impose `test_api` 0.7.12, `flutter_test` 3.50.1 impose 0.7.14 → `test` 1.32.0 (1.33.0 exige 0.7.15 : relevé de 020 faux) ; `flutter-upgrade.sh` lance `pub upgrade` (22 transitives) → lock restauré puis `pub get` dans T10, transitives en T17.
+- [x] **P2 [bloquant]** 116 `deprecated_member_use` (dépréciation formelle de `package:flutter/material.dart`) : genesis_canvas 45, feature_canvas 41, shared_design_system 27, genesis_widgetbook 2, real_fonts 1 → T10b migration `material_ui` (même étape verte que T10) ; risque `genui` 0.10.4 (types Material distincts) ; échec non réparable → `Q-xx`, ne pas trancher ; PDR contrainte en T92.
+- [x] **P3 [bloquant]** `build_runner` 2.17.x et `bdd_widget_test` 3.1.0 exigent `build` 5, contre `injectable_generator` 3.1.3 et `widgetbook` (`build ^4`) ; 2.17.0 retirée, 2.16.2 en échec → T05 matrice de résolution ; T13 sans tentative ; T14 en 3.0.5 ; T16 `bloc_test` 10.0.1 à vérifier sans adoption ; T92 `constraint_basis`.
+- [x] **P4 [important]** `gate.sh --unit` exclut l'acceptation → porte de chaque montée = unit + acceptation de la pile (137 Flutter ; Go `-tags acceptance`) ; T01 référence CI `a23d4f7` ; T91 act1 à act3, écart attendu `f67d90e`. (Option non retenue sans le porteur : capture de référence fraîche sous un second SDK 3.47.9.)
+- [x] **P5 [important]** `flutter_webrtc` 1.7.0 (libwebrtc m150, `webrtc_interface` 1.6.0) non exercé par les tests ; CI sans build Linux → `flutter build linux` + `app-smoke` à T10 et T12, `linux/` régénéré committé ; changelog relu contre `stop`/`close`/`dispose` ; ⚠️ voix réelle → 023. Option pour le porteur, non tranchée : déplacer cette montée en 023.
+- [x] **P6 [important]** a2a-go 2.8.0 change aussi le client (#559, #555, #521, #522, #508) ; `classify`/`handle`/`cancelRemote` → tests de caractérisation verts sous v2.7.0 avant T21 ; deux modules dans le même commit.
+- [x] **P7 [important]** règle d'annulation réécrite (a à d) dans le cadre de `dev-loop`.
+- [x] **P8 [mineur]** [P] retiré entre T20 à T22 ; T22 en `@latest` explicite identique dans les deux modules (la revue proposait de la supprimer ; gardée car la spec vise « dernières ») ; digest d'index par `buildx imagetools inspect`, `go.mod` et Dockerfiles ensemble ; T92 et T93 complétées (fichiers et notes listés).
 
 ## Questions pour le porteur
 <!-- Q-xx créées : ce qui est bloqué, ce qui continue. -->
+- Sans bloquer (revue du plan P5) : la montée `flutter_webrtc` 1.7.0 reste dans 021 comme le prévoit la spec ; le porteur peut préférer la placer en 023, avec l'essai au micro.
+- ⚠️ Vérification différée : essai réel au micro sous Flutter 3.50.1 et `flutter_webrtc` 1.7.0 → 023 (pdr-0092, décision 4).

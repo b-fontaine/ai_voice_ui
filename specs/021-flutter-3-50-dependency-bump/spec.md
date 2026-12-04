@@ -16,6 +16,8 @@ Cette fonctionnalité passe **avant 020** (ordre corrigé le 2026-12-04). La mac
 ## Versions visées
 Relevé du 2026-12-04 : [`../020-post-talk-knowledge-refresh/research.md`](../020-post-talk-knowledge-refresh/research.md) § 5 et 6. À revérifier le jour de la montée ; prendre la dernière version **stable** si elle a bougé.
 
+> **Amendé par la revue du plan (2026-12-04, essais de résolution sous le SDK 3.50.1)** : `test` → 1.32.0 (1.33.0 exige `test_api` 0.7.15) ; `bdd_widget_test` → 3.0.5 et `build_runner` reste 2.16.1 (3.1.0 et 2.17.x exigent `build` 5, bloqué par `injectable_generator` 3.1.3 et `widgetbook`) ; migration `material_ui` ajoutée (116 dépréciations Material en 3.50) ; règle d'annulation précisée. Détail : [`plan.md`](plan.md), [`tasks.md`](tasks.md).
+
 | Élément | De | Vers | Remarque |
 |---|---|---|---|
 | Flutter / Dart | 3.47.9 / 3.13.7 | 3.50.1 / 3.14.0 | par `tools/flutter-upgrade.sh` (tous les `pubspec.yaml` du workspace, le lock, la CI lit `pubspec.yaml`) |
