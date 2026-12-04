@@ -3,8 +3,8 @@ id: ma-openai-go-v4-migration
 title: openai-go v3 → v4 — ce qui casse pour un backend Live + Responses (2026-12-04)
 tags: [backend, go, sdk, openai, gpt-live, responses-api, migration, versions, security]
 status: verified
-updated: 2026-12-04
-sources: [https://github.com/openai/openai-go/releases/tag/v4.0.0, https://github.com/openai/openai-go/blob/v4.0.0/docs/MIGRATION_4.0.0.md, https://github.com/openai/openai-go/blob/v4.2.0/README.md#local-http-development, https://pkg.go.dev/github.com/openai/openai-go/v4@v4.2.0/option, https://github.com/openai/openai-go/releases, https://proxy.golang.org/google.golang.org/adk/v2/@v/v2.9.0.mod]
+updated: 2026-12-05
+sources: [https://github.com/openai/openai-go/releases/tag/v4.0.0, https://github.com/openai/openai-go/blob/v4.0.0/docs/MIGRATION_4.0.0.md, https://github.com/openai/openai-go/blob/v4.2.0/README.md#local-http-development, https://pkg.go.dev/github.com/openai/openai-go/v4@v4.2.0/option, https://github.com/openai/openai-go/blob/v4.2.0/option/unsafe_http.go, https://github.com/openai/openai-go/blob/v4.2.0/internal/requestconfig/credential_transport.go, https://github.com/openai/openai-go/releases, https://proxy.golang.org/google.golang.org/adk/v2/@v/v2.9.0.mod]
 links: [ma-backend-sdk-go, ma-openai-responses-structured-request, ma-openai-responses-structured-response, rt-gpt-live-delegation, rt-gpt-live-sideband]
 ---
 # `openai-go` v4 : imports `/v4`, HTTPS exigé, types Live renommés
@@ -18,7 +18,7 @@ Relevé le 2026-12-04 sur les notes de version, le guide `docs/MIGRATION_4.0.0.m
 **HTTPS exigé pour toute requête authentifiée ; `127.0.0.1` n'est pas épargné par défaut.**
 - Une base `http://` (y compris par `OPENAI_BASE_URL`) échoue avant l'envoi des identifiants, sans nouvel essai : `openai: authenticated requests require HTTPS; option.WithUnsafeAllowHTTP permits HTTP only for direct loopback development endpoints`.
 - Exception à demander explicitement : `option.WithUnsafeAllowHTTP()`, limitée à `localhost` (casse ignorée) ou à une IP littérale de bouclage (`validateCredentialURL`, `internal/requestconfig/credential_transport.go`). Le README : « The exception never permits remote HTTP ».
-- Ces requêtes passent par un transport direct dédié : proxys, transports, dialers et `HTTPDoer` personnalisés sont **ignorés**. Un test qui a besoin d'un transport maison passe en HTTPS.
+- **HTTPS garde le client HTTP configuré** (« HTTPS keeps the configured HTTP client », `option/unsafe_http.go`) : `WithHTTPClient`, transport, proxy et `HTTPDoer` s'appliquent comme en v3. Seul le chemin **HTTP de bouclage** ouvert par l'exception passe par un transport direct dédié (`directLoopbackTransport`, choisi par `credentialTransport` pour une URL `http`), qui ignore proxys, transports, dialers et `HTTPDoer` personnalisés. Un test qui a besoin d'un transport maison passe donc en HTTPS (relu dans le code v4.2.0 le 2026-12-05).
 - Le sideband WebSocket suit la même règle : les tests du SDK ouvrent leurs `httptest.Server` avec `WithUnsafeAllowHTTP` (`internal/websockettest`).
 
 **Délégation Live `responses` : choix d'outil renommés, types requête et réponse séparés** (paquet `live`).

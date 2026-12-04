@@ -21,7 +21,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - T10 et tous les tests existants verts **sans assertion retirée ni modifiée**.
 - [x] T15 Go — **observabilité de l'essai réel** (revue P6) : `translate` (`sideband.go:327`) journalise en `Debug` le seul `type` d'une trame inconnue, une fois par type et par session, jamais la charge utile · test d'abord (modèle `TestEmptyDelegationIDIgnored`) : deux trames `{"type":"session.unknown_x", …}` donnent exactement une ligne DEBUG portant ce type et sans le contenu de la trame.
 - [x] T12 Config (session principale) — `docker-compose.yaml` : `VOICE_MODEL: ${VOICE_MODEL:-gpt-live-1.1}` ; `.env.template` inchangé · test d'abord : T01 rouge → vert.
-- [ ] T13 Docs (session principale, revue P5) :
+- [x] T13 Docs (session principale, revue P5) :
   - `product-decide` : **pdr-0097 contrainte** (§ 0 bis) — `gpt-live-1.1` par défaut (dépréciation officielle de `gpt-live-1`) ; remplace le choix du modèle de pdr-0012 (le fournisseur OpenAI ne change pas) ; note le repli `VOICE_MODEL=gpt-live-1` (servi jusqu'au 2027-06-01) et, si l'essai réel n'a pas eu lieu, que `main` porte ce défaut sans validation réelle ;
   - `openai-go` v4.2.0 : ligne d'historique dans pdr-0094 (ligne 41) ou PDR qui la remplace, avec les effets de `go mod tidy` ;
   - `product-curate` : `architecture/stack.md:58`, `backend.md:34` (et ligne `voice-session`), `agents-protocols.md:99`, `security.md` (HTTPS exigé par la v4, option de test non exportée ; le SDK lit `OPENAI_BASE_URL` et `OPENAI_CUSTOM_HEADERS` dans l'environnement du conteneur, comme en v3 ; une base `http://` y est refusée) ;
