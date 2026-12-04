@@ -2,7 +2,7 @@
 
 - **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
 - **Tentatives** : 1/3
-- **Tâche en cours** : T10, T10b (Flutter) ; T20 (Go)
+- **Tâche en cours** : T10, T10b (Flutter) ; T21 (Go)
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
@@ -17,6 +17,7 @@
 | 2026-12-04 | Revue du plan | architect-reviewer (Opus), mode PLAN : **À AMENDER** (3 bloquantes, 4 importantes, 1 mineure regroupée) ; P1 à P8 intégrées à `plan.md`, `tasks.md` et à l'encadré de `spec.md` § Versions visées | essais de la revue sur une copie de l'arbre (SDK 3.50.1) |
 | 2026-12-04 | Gherkin (T01) | Référence de départ. **Flutter rouge pour la bonne raison** : `The current Dart SDK version is 3.14.0. Because genesis_canvas_workspace requires SDK version 3.13.7, version solving failed.` (58 contrôles, `pub get` en échec dans chaque paquet). Référence Flutter « avant » : CI `ci` verte sur `main` `a23d4f7` (2026-12-04T18:08:49Z). Acceptation Flutter : 16 `.feature`, **137 `testWidgets`** générés (committés). Go (toolchain locale 1.27.4) : `gate --unit go` vert, 10 contrôles ; `go test -race -tags acceptance` : orchestrator 1359 tests (sous-tests compris) verts, agents 547 verts, 0 échec | `.omc/state/loop/gates/20261204-192706-unit-flutter.log` (rouge attendu), `.omc/state/loop/gates/20261204-192727-unit-go.log` |
 | 2026-12-04 | TDD (T05) | Sources lues et matrice de résolution : [`research.md`](research.md). La matrice confirme la revue du plan : `bdd_widget_test` 3.1.0 et `build_runner` 2.17.1 ❌ (`build` 5) ; ensemble retenu ✅ ; `material_ui` 1.12.0 ✅ ; `bloc_test` 10.0.1 se résout (non adopté). Faits nouveaux : le code de `dart fix` est `migrate_design_widgets` ; `material_ui` fournit `MaterialUiCompatibilityBridge` pour les sous-arbres encore en `flutter/material` (`genui`) ; a2a-go 2.9.0 : non-200 sans corps → `*a2a.Error`, événement de flux inconnu ignoré (les deux touchent `a2aclient`) ; `bloc_concurrency` 0.3.1 change `droppable` ; digest `golang:1.27.4` relevé. T10b, T11, T20, T22 précisées | `research.md` § 1 à 4 |
+| 2026-12-04 | TDD (T20) | Go 1.27.4 : `go.mod` des deux modules et `Dockerfile` en `golang:1.27.4@sha256:6c84d962…` (index multi-architecture, base `buildpack-deps:trixie-scm` comme 1.27.3), même commit `4b19ddc` ; `go mod tidy` sans diff ; `go vet` propre (avec et sans `acceptance`) ; acceptation Go orchestrator 1359 / agents 547 verts (= T01) ; `docker build` des deux images OK sans téléchargement de toolchain | `.omc/state/loop/gates/20261204-193631-unit-go.log` |
 
 ## Revue d'architecte
 
