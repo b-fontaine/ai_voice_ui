@@ -26,7 +26,7 @@ Non touchés : `genui` 0.10.4 et `a2ui_core` (022), `openai-go` v3 (023), `spike
 
 ## Contrats
 - **Aucun contrat ne change** : fil A2UI v0.9, A2A (agents ↔ orchestrateur), app-channel, events et states des Blocs, configuration injectée.
-- A2A : a2a-go 2.9.0 annonce des « Behavior Changes » (historique tronqué, `contextId` par défaut, erreurs typées). Le contrat observable entre orchestrateur et agents (tests d'acceptation Go, build tag `acceptance`) doit rester identique ; si un comportement par défaut change, l'adaptateur rétablit explicitement l'ancien comportement plutôt que d'adapter les tests.
+- A2A : a2a-go 2.9.0 annonce des « Behavior Changes » (historique tronqué, `contextId` par défaut, erreurs typées). Le contrat observable entre orchestrateur et agents (tests d'acceptation Go, build tag `acceptance`) doit rester identique ; si un comportement par défaut change, l'adaptateur rétablit explicitement l'ancien comportement plutôt que d'adapter les tests. **Exception nommée (revue du code R1)** : a2a-go 2.9.0 #532, un événement de flux de type inconnu est ignoré par le client au lieu de faire échouer la tâche ; non rétablissable proprement (aucune option stricte, paquet interne) ; accepté par décision contrainte (pdr-0092 vise 2.9.0, nos agents n'émettent jamais de type inconnu), figé par `TestSendUnknownStreamEventIsSkipped`, consigné dans la PDR Go (T92) ; réexaminer si un agent tiers entre dans la démo.
 - Versions : épinglage exact maintenu (pdr-0010), sans `^` ; `pubspec.lock` et `go.sum` committés.
 
 ## Ordre et méthode
