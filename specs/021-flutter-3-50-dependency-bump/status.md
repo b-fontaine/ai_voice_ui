@@ -2,7 +2,7 @@
 
 - **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
 - **Tentatives** : 1/3
-- **Tâche en cours** : T10, T10b (Flutter) ; T22 (Go)
+- **Tâche en cours** : T10, T10b (Flutter) ; T23 (Go)
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
@@ -20,6 +20,7 @@
 | 2026-12-04 | TDD (T20) | Go 1.27.4 : `go.mod` des deux modules et `Dockerfile` en `golang:1.27.4@sha256:6c84d962…` (index multi-architecture, base `buildpack-deps:trixie-scm` comme 1.27.3), même commit `4b19ddc` ; `go mod tidy` sans diff ; `go vet` propre (avec et sans `acceptance`) ; acceptation Go orchestrator 1359 / agents 547 verts (= T01) ; `docker build` des deux images OK sans téléchargement de toolchain | `.omc/state/loop/gates/20261204-193631-unit-go.log` |
 | 2026-12-04 | TDD (T21, tentative 1) | Tests de caractérisation committés (`e4e44c5`), verts sous v2.7.0 : `TestSendHTTPStatusWithoutJSONRPCBody` (500, 401, 403) et `TestSendUnknownStreamEventFailsTask`. Sous v2.9.0 : #595 sans effet observable (`*a2a.Error` tombe sur la même nature par défaut de `classify`, aucune correction d'adaptateur) ; **#532 change un comportement** : un événement de flux de type inconnu est ignoré par le client (`streamRequestToEvents`, `eventjson.ErrUnknownEventType`) et la tâche se termine en succès au lieu d'échouer ; aucune option ne rétablit le mode strict (paquet interne), sauf réanalyser le SSE dans un `RoundTripper` (écarté). Montée annulée pour l'instant (`go.mod`/`go.sum` remis à HEAD). **Décision contrainte de la boucle, contestable** : accepter #532 (pdr-0092 et la spec visent 2.9.0 ; nos agents n'émettent jamais de type inconnu, donc aucun effet sur la démo ; changement voulu en amont pour la compatibilité ascendante ; 2.8.0 n'apporterait rien au produit) ; le test fige le nouveau comportement ; consigné dans la PDR Go de T92 | `.omc/state/loop/gates/20261204-194223-unit-go.log`, `…194601-unit-go.log` |
 | 2026-12-04 | TDD (T21, tentative 2) | a2a-go v2.9.0 dans les deux modules (`91144b0`) ; MVS : `x/mod` v0.41.0 (les deux), `x/sync` v0.23.0 (agents) ; `TestSendUnknownStreamEventFailsTask` remplacé par `TestSendUnknownStreamEventIsSkipped` (natures `[Submitted, Completed]`, même TaskID, aucun `CancelTask`, injection comptée) ; `agent.go` inchangé ; acceptation Go orchestrator 1364 (1359 + 5 nouveaux) / agents 547 verts ; `go vet` et `gofmt` propres | `.omc/state/loop/gates/20261204-194937-unit-go.log` |
+| 2026-12-04 | TDD (T22) | `golang.org/x` : explicites et identiques dans les deux modules `mod` v0.43.0 et `sync` v0.25.0 ; `net` v0.63.0 explicite dans l'orchestrateur seulement (chaîne de test d'openai-go → azcore → `x/net/http2`), qui tire par MVS `crypto` v0.59.0, `sys` v0.50.0, `text` v0.44.0 ; côté agents, `net` v0.60.0, `sys` v0.48.0, `text` v0.42.0 restent au niveau MVS (tidy retire les exigences sans paquet importé, aucune montée forcée) ; `tools` résolu à v0.52.0 (pas v0.53.0) dans les deux. Dépendances directes inchangées ; acceptation Go 1364 / 547 verts ; images construites | `.omc/state/loop/gates/20261204-195325-unit-go.log` |
 
 ## Revue d'architecte
 
