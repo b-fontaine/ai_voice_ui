@@ -44,7 +44,7 @@ dependencies:
     path: ../../packages/shared/design_system
 
 dev_dependencies:
-  bdd_widget_test: 3.0.4
+  bdd_widget_test: 3.0.5
   build_runner: 2.16.1
   flutter_lints: 6.0.0
   flutter_test:
