@@ -67,9 +67,7 @@ void main() {
     List<Map<String, Object?>> raws,
   ) async {
     for (final Map<String, Object?> raw in raws) {
-      input.add(
-        A2uiEnvelopeReceived(message: a2ui.A2uiMessage.fromJson(raw), raw: raw),
-      );
+      input.add(A2uiEnvelopeReceived(raw: raw));
       await settle(tester);
     }
     // Le compteur du KPI descend de 100 vers sa valeur pendant

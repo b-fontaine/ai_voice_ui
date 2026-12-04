@@ -1,4 +1,3 @@
-import 'package:a2ui_core/a2ui_core.dart' show A2uiMessage;
 import 'package:collection/collection.dart' show DeepCollectionEquality;
 
 const DeepCollectionEquality _deepEq = DeepCollectionEquality();
@@ -123,19 +122,14 @@ final class AgentActivityReceived extends SessionEvent {
   int get hashCode => Object.hash(agent, task, state, label, detail);
 }
 
-/// Enveloppe A2UI reçue : le message décodé et le corps brut d'origine.
+/// Enveloppe A2UI reçue : le corps JSON brut d'origine, non décodé.
 ///
-/// L'égalité porte sur le corps brut (comparé en profondeur), dont [message]
-/// est dérivé, car [A2uiMessage] n'a pas d'égalité par valeur.
+/// Le décodage par le moteur A2UI a lieu dans le gate du canevas, seul
+/// consommateur du message décodé (pdr-0096 D3) : aucun type `a2ui_*` ici.
+/// L'égalité porte sur le corps brut, comparé en profondeur.
 final class A2uiEnvelopeReceived extends SessionEvent {
-  const A2uiEnvelopeReceived({
-    required this.message,
-    required this.raw,
-    this.agent,
-    this.task,
-  });
+  const A2uiEnvelopeReceived({required this.raw, this.agent, this.task});
 
-  final A2uiMessage message;
   final Map<String, Object?> raw;
   final String? agent;
   final String? task;

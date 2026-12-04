@@ -159,7 +159,7 @@ class GenesisCanvasPage extends StatefulWidget {
   /// Réglages de l'orbe et délais de fermeture (fournis par la couche `app`).
   final GenesisCanvasPageSettings settings;
 
-  /// Messages A2UI à rejouer (ligne brute et message décodé) ; `null` : source vivante, canevas vide au départ.
+  /// Messages A2UI bruts à rejouer, décodés par le gate ; `null` : source vivante, canevas vide au départ.
   final Stream<ReplayedMessage>? replay;
 
   /// Reçoit la fermeture asynchrone lancée par le `dispose` de la page, pour

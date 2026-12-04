@@ -27,20 +27,17 @@ void main() {
         _updateDataModel,
       ]);
 
-      final messages = await source.messages().toList();
+      final entries = await source.entries().toList();
 
-      expect(
-        messages.map((m) => m.toJson().keys.toSet().difference({'version'})),
-        [
-          {'createSurface'},
-          {'updateComponents'},
-          {'updateDataModel'},
-        ],
-      );
-      expect(messages.every((m) => m.version == 'v0.9'), isTrue);
+      expect(entries.map((e) => e.raw.keys.toSet().difference({'version'})), [
+        {'createSurface'},
+        {'updateComponents'},
+        {'updateDataModel'},
+      ]);
+      expect(entries.every((e) => e.raw['version'] == 'v0.9'), isTrue);
     });
 
-    test('entries() fournit la ligne brute avec le message décodé', () async {
+    test('entries() fournit la ligne brute, non normalisée', () async {
       final source = build([_createSurface, _updateComponents]);
 
       final entries = await source.entries().toList();
@@ -55,11 +52,11 @@ void main() {
           'updateComponents': {'surfaceId': 's1', 'components': <Object?>[]},
         },
       ]);
-      // Le décodeur normalise (il ajoute `sendDataModel`) : la ligne brute,
-      // elle, reste celle de la source.
+      // Le décodeur normaliserait (il ajoute `sendDataModel`) : la ligne
+      // brute, elle, reste celle de la source.
       expect(
-        (entries.first.message.toJson()['createSurface']
-            as Map<String, Object?>)['sendDataModel'],
+        (entries.first.raw['createSurface']! as Map<String, Object?>)
+            .containsKey('sendDataModel'),
         isFalse,
       );
     });
@@ -71,7 +68,7 @@ void main() {
         _updateDataModel,
       ]);
 
-      await source.messages().toList();
+      await source.entries().toList();
 
       expect(delays, [
         const Duration(milliseconds: 300),
@@ -82,14 +79,14 @@ void main() {
     test('ignore les lignes vides', () async {
       final source = build(['', _createSurface, '  ']);
 
-      expect(await source.messages().length, 1);
+      expect(await source.entries().length, 1);
     });
 
     test('rejette un JSON invalide avec le numéro de ligne', () {
       final source = build([_createSurface, '{pas du json']);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>()
               .having((e) => e.lineNumber, 'lineNumber', 2)
@@ -104,7 +101,7 @@ void main() {
       ]);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>().having(
             (e) => e.message,
@@ -124,7 +121,7 @@ void main() {
       ]);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>()
               .having((e) => e.lineNumber, 'lineNumber', 2)
@@ -139,7 +136,7 @@ void main() {
       ]);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>().having(
             (e) => e.lineNumber,
@@ -154,7 +151,7 @@ void main() {
       final source = build(['{"message": {"version":"v0.9"}}']);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>().having(
             (e) => e.message,
@@ -169,7 +166,7 @@ void main() {
       final source = build([_updateComponents, _createSurface]);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(
           isA<A2uiReplayFormatException>()
               .having((e) => e.lineNumber, 'lineNumber', 2)
@@ -182,7 +179,7 @@ void main() {
       final source = build(['{"t_ms": 0}']);
 
       expect(
-        source.messages().toList(),
+        source.entries().toList(),
         throwsA(isA<A2uiReplayFormatException>()),
       );
     });

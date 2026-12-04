@@ -72,12 +72,19 @@ class GenesisMessageValidator {
   }
 
   /// Valide [raw] et met à jour l'état. Ne modifie jamais [raw].
+  ///
+  /// [decodable] vaut faux quand le moteur A2UI a refusé de décoder [raw]
+  /// (pdr-0096 D4). Les règles sans état s'appliquent d'abord, avec leurs
+  /// codes ; si elles passent, le message est refusé `bad_operation`, avec la
+  /// même compensation que tout autre refus, et sans passer par les règles à
+  /// état (un `createSurface` ainsi refusé n'est pas inscrit).
   ValidatedEnvelope check(
     Map<String, Object?> raw, {
     String? agent,
     String? task,
+    bool decodable = true,
   }) {
-    final (code, verdictOverride, surfaceId) = _evaluate(raw);
+    final (code, verdictOverride, surfaceId) = _evaluate(raw, decodable);
     ValidationVerdict verdict;
     var compensations = const <String>[];
     if (code != null) {
@@ -108,7 +115,10 @@ class GenesisMessageValidator {
 
   /// Renvoie (code de refus, verdict forcé, surfaceId visé) ; applique l'état
   /// seulement si le message est accepté.
-  (String?, ValidationVerdict?, String?) _evaluate(Map<String, Object?> msg) {
+  (String?, ValidationVerdict?, String?) _evaluate(
+    Map<String, Object?> msg,
+    bool decodable,
+  ) {
     final guessed = _guessSurfaceId(msg);
     if (_depth(msg, maxDepth + 1) > maxDepth) {
       return (ValidationCodes.tooDeep, null, guessed);
@@ -166,6 +176,10 @@ class GenesisMessageValidator {
           return (ValidationCodes.pathNotAllowed, null, sid);
         }
     }
+
+    // Refus du décodeur (propre au client) : après les règles sans état,
+    // avant les règles à état.
+    if (!decodable) return (ValidationCodes.badOperation, null, sid);
 
     // Règles à état (registry.go, hors règles serveur).
     if (kind == 'createSurface') {

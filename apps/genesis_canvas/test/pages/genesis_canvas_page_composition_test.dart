@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
-import 'package:a2ui_core/a2ui_core.dart' as a2ui;
 import 'package:feature_agent_activity/feature_agent_activity.dart';
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:feature_catalog_shelf/feature_catalog_shelf.dart';
@@ -790,8 +789,7 @@ void main() {
             .onPressed !=
         null;
 
-    ReplayedMessage replayed(Map<String, Object?> json) =>
-        (raw: json, message: a2ui.A2uiMessage.fromJson(json));
+    ReplayedMessage replayed(Map<String, Object?> json) => (raw: json);
 
     Future<void> pumpMessages(WidgetTester tester) async {
       await tester.pump();

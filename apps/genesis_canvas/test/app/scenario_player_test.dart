@@ -65,8 +65,7 @@ void main() {
         expect(bundle.requested, <String>['assets/replays/demo.jsonl']);
         expect(
           received.map(
-            (m) =>
-                m.message.toJson().keys.toSet().difference({'version'}).single,
+            (m) => m.raw.keys.toSet().difference({'version'}).single,
           ),
           <String>['createSurface', 'updateComponents', 'updateDataModel'],
         );
@@ -94,7 +93,6 @@ void main() {
       ).entries('act1-replay').toList();
 
       expect(messages, hasLength(12));
-      expect(messages.map((m) => m.message.toJson()), raws);
       // La ligne brute est transmise telle quelle, pour la validation.
       expect(messages.map((m) => m.raw), raws);
     });

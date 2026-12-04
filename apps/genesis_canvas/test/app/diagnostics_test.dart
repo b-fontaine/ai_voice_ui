@@ -43,9 +43,11 @@ void main() {
         timeout: SessionHarness.wait,
         reason: 'diagnostics absents : ${sink.toString()}',
       );
+      // Le message A2UI n'est plus ignoré par le convertisseur : le gate le
+      // décode puis le refuse, avec le code du validateur (pdr-0096 D3).
       expect(lines(sink), <String>[
         'Enveloppe ignorée : JSON invalide',
-        'Message ignoré : message A2UI refusé',
+        'Message A2UI refusé : bad_operation',
       ]);
       expect(sink.toString(), isNot(contains('secret')));
 

@@ -8,7 +8,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 - [x] T03 Docs (session principale, `product-decide`) — PDR qui remplace pdr-0018 pour les paquets, **avant T11** (revue P8). Contenu : `genui` 0.10.4 est remplacé par `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0, A2UI v0.9 est conservé. La décision vient du porteur (pdr-0092, décision 1). Les détails sont tranchés par l'assistant (pdr-0062) : ordre décodage → validateur → moteur, `bad_operation` avec compensation pour un refus du décodeur, pas de compensation pour un refus du moteur seul, `strict`. pdr-0018 est marquée « remplacée par » pour la partie paquets.
 
 ## TDD
-- [ ] T10 Flutter — **décodage dans le gate, sur l'ancien moteur** (plan § Ordre de passage).
+- [x] T10 Flutter — **décodage dans le gate, sur l'ancien moteur** (plan § Ordre de passage).
   - `A2uiEnvelopeReceived` perd le champ `message` ; le convertisseur passe le brut.
   - `GenesisMessageValidator.check(raw, agent:, task:, decodable:)` (revue P1).
   - `A2uiGate` suit l'ordre décodage → validateur → moteur.

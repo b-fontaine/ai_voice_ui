@@ -3,12 +3,17 @@ import 'dart:async';
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:entity_session/entity_session.dart';
+import 'package:shared_core/shared_core.dart'
+    show A2uiDecodeException, A2uiDecoder, ReplayedMessage;
 
 /// Point de passage unique des messages A2UI avant le moteur (A2 du plan 007).
 ///
 /// Il possède UNE instance de [GenesisMessageValidator] (à état par session),
 /// appliquée au flux unique de `SessionEvent`, en direct comme en rejeu
-/// (voir [replayEvents]). Pour chaque `A2uiEnvelopeReceived` :
+/// (voir [replayEvents]). Pour chaque `A2uiEnvelopeReceived`, dans cet ordre
+/// (pdr-0096 D3) : décodage du brut par le moteur (sans état), validation du
+/// brut (un refus du décodeur y devient `bad_operation`, après les règles sans
+/// état), puis transmission du seul message décodé et accepté. Ensuite :
 ///
 /// - les [validatedBranch] reçoivent TOUS les messages avec leur verdict
 ///   (panneau du protocole, étagère), y compris les `ignored` ;
@@ -61,18 +66,14 @@ class A2uiGate {
   /// Messages à appliquer au canevas, dans l'ordre.
   Stream<a2ui.A2uiMessage> get accepted => _accepted.stream;
 
-  /// Adapte un flux de rejeu au flux unique de `SessionEvent`. `raw` est le
-  /// JSON **brut** du message, tel qu'il a été lu (sans agent ni tâche) : c'est
-  /// lui que le validateur contrôle, jamais le JSON reconstruit depuis le
-  /// message décodé (le décodeur peut écarter ou normaliser une propriété).
-  static Stream<SessionEvent> replayEvents(
-    Stream<({Map<String, Object?> raw, a2ui.A2uiMessage message})> replay,
-  ) => replay.map(
-    (entry) => A2uiEnvelopeReceived(
-      message: entry.message,
-      raw: Map<String, Object?>.from(entry.raw),
-    ),
-  );
+  /// Adapte un flux de rejeu (des bruts) au flux unique de `SessionEvent`.
+  /// `raw` est le JSON **brut** du message, tel qu'il a été lu (sans agent ni
+  /// tâche) : le gate le décode et le valide comme en direct.
+  static Stream<SessionEvent> replayEvents(Stream<ReplayedMessage> replay) =>
+      replay.map(
+        (entry) =>
+            A2uiEnvelopeReceived(raw: Map<String, Object?>.from(entry.raw)),
+      );
 
   /// Branche la source (une seule fois). Les événements qui ne sont pas des
   /// messages A2UI sont ignorés.
@@ -95,17 +96,20 @@ class A2uiGate {
 
   void _onEvent(SessionEvent event) {
     if (event is! A2uiEnvelopeReceived || _disposed) return;
+    final a2ui.A2uiMessage? decoded = _decode(event.raw);
     final ValidatedEnvelope envelope = _validator.check(
       event.raw,
       agent: event.agent,
       task: event.task,
+      decodable: decoded != null,
     );
     for (final StreamController<ValidatedEnvelope> branch in _branches) {
       if (!branch.isClosed) branch.add(envelope);
     }
     switch (envelope.verdict) {
       case ValidationAccepted():
-        _accepted.add(event.message);
+        // Accepté implique décodable (pdr-0096 D4).
+        _accepted.add(decoded!);
       case ValidationRejected(:final code):
         onRejected?.call(code);
       case ValidationIgnored():
@@ -115,6 +119,29 @@ class A2uiGate {
       _accepted.add(a2ui.DeleteSurfaceMessage(surfaceId: surfaceId));
     }
   }
+
+  /// Décode une copie profonde et modifiable de [raw] (le moteur range les
+  /// valeurs par référence et les modifie en place ; le brut du journal est
+  /// gelé). `null` si le moteur refuse le message : le gate ne choisit
+  /// lui-même aucun code, le validateur s'en charge.
+  static a2ui.A2uiMessage? _decode(Map<String, Object?> raw) {
+    try {
+      return A2uiDecoder.decode(_mutableCopy(raw));
+    } on A2uiDecodeException {
+      return null;
+    }
+  }
+
+  static Object? _mutableCopy(Object? value) => switch (value) {
+    final Map<Object?, Object?> m => <String, Object?>{
+      for (final MapEntry<Object?, Object?> e in m.entries)
+        e.key! as String: _mutableCopy(e.value),
+    },
+    final List<Object?> l => <Object?>[
+      for (final Object? v in l) _mutableCopy(v),
+    ],
+    _ => value,
+  };
 
   Future<void> _closeStreams() async {
     final Future<void> accepted = _accepted.isClosed

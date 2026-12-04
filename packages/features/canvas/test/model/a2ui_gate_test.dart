@@ -42,16 +42,23 @@ Map<String, Object?> _delete(String id) => <String, Object?>{
 
 A2uiEnvelopeReceived _event(Map<String, Object?> raw, {String? agent}) =>
     A2uiEnvelopeReceived(
-      message: a2ui.A2uiMessage.fromJson(raw),
       raw: raw,
       agent: agent,
       task: agent == null ? null : 'task_1',
     );
 
-typedef Replayed = ({Map<String, Object?> raw, a2ui.A2uiMessage message});
+typedef Replayed = ({Map<String, Object?> raw});
 
-Replayed _replayed(Map<String, Object?> raw) =>
-    (raw: raw, message: a2ui.A2uiMessage.fromJson(raw));
+Replayed _replayed(Map<String, Object?> raw) => (raw: raw);
+
+Map<String, Object?> _data(String id, Object? value) => <String, Object?>{
+  'version': 'v0.9',
+  'updateDataModel': <String, Object?>{
+    'surfaceId': id,
+    'path': '/$id',
+    'value': value,
+  },
+};
 
 String _kind(a2ui.A2uiMessage m) =>
     m.toJson().keys.firstWhere((k) => k != 'version');
@@ -263,16 +270,14 @@ void main() {
     expect(out.map(_kind), <String>['createSurface', 'deleteSurface']);
   });
 
-  test('le rejeu valide la ligne BRUTE, pas le JSON reconstruit : une '
-      'propriété que le décodeur écarte est refusée', () async {
+  test('le rejeu valide la ligne BRUTE : une propriété hors contrat est '
+      'refusée', () async {
     final replay = StreamController<Replayed>();
     final second = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
     addTearDown(second.dispose);
     final seen = <ValidatedEnvelope>[];
     second.validatedBranch().listen(seen.add);
     second.attach(A2uiGate.replayEvents(replay.stream));
-    // Le message décodé ne porte pas `color` ; la ligne brute, si.
-    final Map<String, Object?> decodedSide = _components('kpi');
     final Map<String, Object?> raw = _components('kpi');
     final List<Object?> components =
         (raw['updateComponents']! as Map<String, Object?>)['components']!
@@ -281,11 +286,68 @@ void main() {
 
     replay
       ..add(_replayed(_create('kpi')))
-      ..add((raw: raw, message: a2ui.A2uiMessage.fromJson(decodedSide)));
+      ..add(_replayed(raw));
     await settle();
 
     expect(seen.last.verdict, const ValidationRejected('bad_property'));
     expect(rejected, contains('bad_property'));
+  });
+
+  group('décodage par le moteur avant le validateur (pdr-0096 D3, D4)', () {
+    test('une version refusée se voit au panneau : bad_version', () async {
+      input.add(
+        _event(<String, Object?>{..._create('kpi'), 'version': 'v0.8'}),
+      );
+      await settle();
+
+      expect(validated.map((e) => e.verdict), <ValidationVerdict>[
+        const ValidationRejected('bad_version'),
+      ]);
+      expect(accepted, isEmpty);
+      expect(rejected, <String>['bad_version']);
+    });
+
+    test('corps refusé par le décodeur sur une surface active : bad_operation '
+        'et deleteSurface local', () async {
+      // Conforme aux règles sans état du validateur (`theme` n'y est pas
+      // contrôlé), mais un `theme` qui n'est pas un objet fait échouer le
+      // décodeur : le refus suit la compensation commune (pdr-0056).
+      final Map<String, Object?> undecodable = _create('kpi');
+      (undecodable['createSurface']! as Map<String, Object?>)['theme'] = 'dark';
+      input
+        ..add(_event(_create('kpi')))
+        ..add(_event(undecodable));
+      await settle();
+
+      expect(validated.last.verdict, const ValidationRejected('bad_operation'));
+      expect(validated.last.compensations, <String>['kpi']);
+      expect(accepted.map(_kind), <String>['createSurface', 'deleteSurface']);
+      expect(rejected, <String>['bad_operation']);
+    });
+
+    test('le message décodé est une copie : le brut gelé du journal reste '
+        'intact', () async {
+      final A2uiJournal journal = A2uiJournal(maxEntries: 4);
+      journal.append(_event(_data('kpi', <String, Object?>{'label': 'x'})), 0);
+      input
+        ..add(_event(_create('kpi')))
+        ..add(journal.entries.single.toEnvelope());
+      await settle();
+
+      final a2ui.UpdateDataModelMessage update =
+          accepted.last as a2ui.UpdateDataModelMessage;
+      // Le moteur range la valeur par référence et la modifie en place.
+      expect(
+        () => (update.value! as Map<Object?, Object?>)['decisionStatus'] = 'go',
+        returnsNormally,
+      );
+
+      expect(validated.last.verdict, const ValidationAccepted());
+      expect(
+        journal.entries.single.raw.toString(),
+        isNot(contains('decisionStatus')),
+      );
+    });
   });
 
   test(

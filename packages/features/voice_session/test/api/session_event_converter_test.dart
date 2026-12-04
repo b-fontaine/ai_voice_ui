@@ -1,4 +1,3 @@
-import 'package:a2ui_core/a2ui_core.dart' show CreateSurfaceMessage;
 import 'package:entity_session/entity_session.dart';
 import 'package:feature_voice_session/src/api/session_event_converter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -248,19 +247,38 @@ void main() {
       );
     });
 
-    test('a2ui valide : message décodé, corps brut, agent et tâche', () {
+    test('a2ui valide : corps brut, agent et tâche', () {
       final SessionEvent? event = converter.convert(
         _env('a2ui', _createSurface, agent: 'Qualité', task: 't1'),
       );
 
       expect(event, isA<A2uiEnvelopeReceived>());
       final received = event! as A2uiEnvelopeReceived;
-      expect(received.message, isA<CreateSurfaceMessage>());
       expect(received.raw, _createSurface);
       expect(received.agent, 'Qualité');
       expect(received.task, 't1');
       expect(ignored, isEmpty);
     });
+
+    test(
+      'a2ui de version refusée : transmis brut, plus ignoré (pdr-0096 D3)',
+      () {
+        final Map<String, Object?> raw = <String, Object?>{
+          ..._createSurface,
+          'version': 'v0.8',
+        };
+
+        final SessionEvent? event = converter.convert(
+          _env('a2ui', raw, agent: 'Qualité', task: 't1'),
+        );
+
+        expect(
+          event,
+          A2uiEnvelopeReceived(raw: raw, agent: 'Qualité', task: 't1'),
+        );
+        expect(ignored, isEmpty);
+      },
+    );
   });
 
   group('SessionEventConverter ignorés', () {
@@ -383,10 +401,6 @@ void main() {
               'idle': <Object?>[],
             }),
             'champ manquant ou mal typé',
-          ),
-          'a2ui refusé par le décodeur': (
-            _env('a2ui', <String, Object?>{'version': 'v0.8'}),
-            'message A2UI refusé',
           ),
         };
 
