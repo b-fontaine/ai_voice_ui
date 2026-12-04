@@ -99,7 +99,7 @@ tasks:
     docs: [p-fn-nfr, p-ar-quality, p-ar-design-system, p-ar-replay, p-fn-risks-acceptance, pdr-0038-latency-measured-on-app-clock, pdr-0030-llm-budget-20-eur]
     knowledge: [rt-latency, perf-desktop-specifics, ds-a11y-wcag-contrast, ma-otel-genai-spans, ma-voice-agent-evals]
   - task: "Choisir ou figer une version de la stack"
-    docs: [p-ar-stack, p-ar-design-system, pdr-0010-pinned-experimental-versions, p-rm-spikes, p-rm-open-questions]
+    docs: [p-ar-stack, p-ar-design-system, pdr-0010-pinned-experimental-versions, pdr-0093-flutter-3-50-1-pinned, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0095-material-ui-migration-flutter-3-50, p-rm-spikes, p-rm-open-questions]
     knowledge: [ma-package-versions, genui-overview, bloc-packages-versions, di-setup-versions, ds-widgetbook-versions]
   - task: "Prendre, proposer ou remplacer une décision produit"
     docs: [p-conventions, p-rm-open-questions, pdr-0011-adopt-knowledge-adrs, pdr-0017-source-hierarchy-sheet-over-mockups]
