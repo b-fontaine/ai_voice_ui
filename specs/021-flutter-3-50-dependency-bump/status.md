@@ -1,6 +1,6 @@
 # 021 — État
 
-- **Étape** : Vérification (captures act1 à act3, T91)
+- **Étape** : Clôture (T92 décisions, T93 documentation et `knowledge/`, T94 fusion et publication)
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -33,6 +33,7 @@
 | 2026-12-04 | Refactorisation (R1, lot B) | R1 : exception #532 nommée dans `spec.md`, `plan.md`, `tasks.md` (`8356631`). Lot B (R4) : id JSON-RPC lu par `json.Unmarshal` ; nouveau `TestSendUnknownStreamEventReplacingCompletedFails` : un événement inconnu **à la place** du `completed` donne `[Submitted, Failed]`, `AgentProtocol` « flux terminé sans état final » (`agent.go:429`) — **pas de succès silencieux** ; repli `id = "1"` supprimé (l'injection est comptée) ; acceptation Go 1365 / 547 | `.omc/state/loop/gates/20261204-204752-unit-go.log` |
 | 2026-12-04 | Refactorisation (lot A) | R2 : `packages/features/canvas/test/ui/canvas_board_fallback_test.dart` — `Surface` de genui sous `MaterialApp(theme: sceneMaterialTheme())` de material_ui, `root` = composant absent du catalogue → aucune exception, « An error occurred » affiché (fige Q-95 option 1 ; à supprimer avec genui en 022). R3 : `loadRealFonts` renvoie `Future<int>`, `loadRealFontsInTest` attend ce nombre. R5 : constante `_boundedShutdownSteps`. Code de production non touché ; acceptation 137 / 137 | `.omc/state/loop/gates/20261204-204807-unit-flutter.log` |
 | 2026-12-04 | Refactorisation — **terminée** | R1 à R5 appliquées ; **`gate --full` vert sur arbre propre, 67 contrôles** ; `last_green_sha` = `6efda15` | **`.omc/state/loop/gates/20261204-205125-full.log`** |
+| 2026-12-04 | Vérification — **terminée** | `gate --full` vert sur arbre propre (ci-dessus, `6efda15`) ; `app-smoke.sh` act1, act2, act3 en rejeu (code 0) ; captures lues et comparées aux références de 019 : act1 et act3 identiques ; act2 identique à l'écart attendu près (boutons de la Barre d'actions à bordure en tirets, `f67d90e`, postérieur à la référence) ; compose arrêté ensuite | `.omc/state/loop/snapshots/20261204-205506-act1-replay.png`, `…205527-act2-replay.png`, `…205541-act3-replay.png` |
 
 ## Revue d'architecte
 
