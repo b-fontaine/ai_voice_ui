@@ -1,6 +1,6 @@
 module github.com/b-fontaine/ai_voice_ui/backend/agents
 
-go 1.27.3
+go 1.27.4
 
 require github.com/a2aproject/a2a-go/v2 v2.7.0
 
