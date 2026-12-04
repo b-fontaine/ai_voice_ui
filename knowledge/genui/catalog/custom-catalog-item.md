@@ -1,45 +1,46 @@
 ---
 id: genui-custom-catalog-item
-title: Créer un CatalogItem personnalisé (schéma + builder)
-tags: [genui, catalog, widgets, json-schema]
+title: Créer un composant de catalogue (ComponentImplementation : schéma + builder)
+tags: [genui, a2ui, a2ui_flutter, catalog, widgets, json-schema]
 status: verified
-updated: 2026-10-30
-sources: [https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/model/catalog_item.dart, https://github.com/flutter/genui/tree/main/packages/genui/skills, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/widgets/surface.dart, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/widgets/widget_utilities.dart]
-links: [genui-catalog-ids, genui-prompt-builder, genui-data-model, genui-user-actions, genui-test-catalog-items, ux-genui-catalog-as-ds]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-catalog-ids, genui-prompt-builder, genui-data-model, genui-user-actions, genui-test-catalog-items, ux-genui-catalog-as-ds, genui-migration-to-a2ui-packages]
 ---
-# Un CatalogItem = nom + schéma JSON + widgetBuilder
+# Un composant = nom + schéma JSON + `builder`
 
-Le LLM ne peut produire que des composants déclarés dans le catalogue. Un item se compose d'un `name` (la valeur de `"component"`), d'un `dataSchema` (`json_schema_builder`) et d'un `widgetBuilder`.
+L'agent ne peut produire que des composants déclarés dans le catalogue. Un `ComponentImplementation` (`a2ui_flutter`) se compose d'un `name` (la valeur de `"component"`), d'un `schema` (`json_schema_builder`) et d'un `builder` qui reçoit les props déjà résolues.
 
 ```dart
-final riddleCard = CatalogItem(
+final riddleCard = ComponentImplementation(
   name: 'RiddleCard',
-  dataSchema: S.object(properties: {
-    'question': S.string(description: 'La question.'),
-    'answer': S.string(description: 'La réponse.'),
+  schema: Schema.object(properties: {
+    'question': CommonSchemas.dynamicString, // v1.0 : CommonSchemasV1.dynamicString
+    'answer': CommonSchemas.dynamicString,
   }, required: ['question', 'answer']),
-  widgetBuilder: (ctx) {
-    final json = ctx.data as Map<String, Object?>;
-    return RiddleCard(question: json['question'] as String,
-                      answer: json['answer'] as String);
-  },
-  exampleData: [() => '[{"id":"root","component":"RiddleCard","question":"…","answer":"…"}]'],
+  builder: (context, node, props, buildChild) => RiddleCard(
+    question: props.string('question') ?? '', answer: props.string('answer') ?? ''),
 );
-final catalog = BasicCatalogItems.asCatalog().copyWith(newItems: [riddleCard]);
+final catalog = v0_9.basicCatalog().derive(catalogId: myId, addComponents: [riddleCard]);
 ```
 
-`CatalogItemContext` fournit : `data`, `id`, `type`, `buildChild(id)` pour les enfants par référence, `dispatchEvent`, `dataContext`, `buildContext`, `getComponent`, `surfaceId` et `reportError`.
-
-- Les descriptions du schéma sont injectées dans le prompt : les écrire pour le LLM (le quoi et le quand).
-- `exampleData` sert à `DebugCatalogView` et aux tests de validation (voir genui-test-catalog-items).
-- Le package livre des « skills » d'agent de code (`create-catalog-item`, `integrate-genui-firebase`) dans `packages/genui/skills`.
-- Pour les valeurs liables, résoudre via `BoundString`/`dataContext` plutôt que de caster `ctx.data` (sinon `{"path":…}` casse le cast).
-- Pour lier un OBJET entier (`data: {"path": "/kpi"}`), utiliser `BoundObject(dataContext: ctx.dataContext, value: (ctx.data as Map)['data'], builder: (context, value) => …)` (public dans genui 0.10.4, `widgets/widget_utilities.dart`) : il s'abonne au chemin et libère l'abonnement. Un chemin absent donne `null` sans erreur moteur ; une `Map` littérale sans `path` est transmise telle quelle. Écrire le `builder` pour trois états : `null` (composants reçus, données pas encore), objet incomplet ou de mauvais type (état neutre), objet complet.
+- `props` : `string`, `number`, `boolean`, `list`, `value` (null si absent ou d'un autre type), `writable(key)` pour écrire, `action(key)`, `child(key)` / `children(key)` + `buildChild(node)` pour les enfants.
+- `node` : `componentId`, `instanceId` (unique par position, à utiliser pour les clés), `type`, `context` (`dataContext`, `dispatchAction`).
+- `A2uiSurface.of(context)` : `id`, `theme`, `dataModel`, `componentsModel`, `dispatchError`.
+- Schémas liables : `CommonSchemas.dynamicString/Number/Boolean/StringList/Value`, `dataBinding`, `functionCall`, `componentId`, `childList`, `action`, `checkRule` (v0.9).
+- `ComponentImplementation(allowedParents:, allowedChildren:)` restreint l'emplacement ; une violation est refusée (`UNALLOWED_PARENT`, `UNALLOWED_CHILD`).
+- Les descriptions du schéma vont dans le prompt de l'agent : les écrire pour le modèle (le quoi et le quand).
 
 ⚠️ Pièges
-- `CatalogItem.dataSchema` ajoute automatiquement `component` (enum = `name`) et `additionalProperties: true`.
-- Ajouter un item ne suffit pas : il faut aussi le nommer dans `systemPromptFragments`.
-- Ne pas appeler `dataContext.subscribe` ni `getValue<T>` dans un `widgetBuilder` : chaque build crée un abonnement à libérer (fuite) et un `T` inadapté lève `DataModelTypeException`. Passer par `BoundObject`/`BoundString`.
-- `Surface.defaultBuilder` ne s'affiche que tant que la surface n'a AUCUNE définition. Dès `createSurface`, la définition existe sans composants : sans composant `root`, `Surface` rend un `SizedBox.shrink()` jusqu'à `updateComponents`. Pour montrer un squelette entre `createSurface` et `updateComponents`, le peindre autour de `Surface` à partir de l'état de l'app (phase de la surface), pas via `defaultBuilder`.
-- `json_schema_builder` (`S`, `Schema`) n'est pas ré-exporté par `genui` : le déclarer comme dépendance directe (0.1.7 avec genui 0.10.4).
-- Préférer des widgets métier de haut niveau (`AppointmentCard`) aux primitives : moins de tokens, rendu plus fiable (opinion).
+- **Le schéma est utilisé tel quel** : plus d'ajout automatique de `component` ni d'`additionalProperties: true`. Un `additionalProperties: false` écrit est appliqué ; en `ValidationConfig.strict`, une propriété non déclarée est refusée.
+- **Lier un objet entier** (`data: {"path": "/kpi"}`) : déclarer `data` comme un objet qui a une propriété `path` ; le binder en fait une liaison (`_isDynamicBranch`, `lib/src/resolution/generic_binder.dart` d'`a2ui_core` 0.10.0) et `props.value('data')` rend l'objet du data model. Écrire le builder pour trois états : `null`, objet incomplet (état neutre), objet complet.
+- Union littéral / liaison : l'écrire en `anyOf`. Un `oneOf` dont la branche littérale est un objet sans clé requise refuse `{"path": ...}` (deux branches valides) et fait rejeter tout l'`updateComponents`.
+- Un enfant déclaré `Schema.string()` n'est pas résolu en nœud : utiliser `CommonSchemas.componentId`.
+- Une exception dans le `builder` n'est pas attrapée : erreur de build, l'agent n'est pas prévenu.
+- Avant que le `root` arrive, la surface ne rend rien : peindre un squelette **autour** d'`A2uiSurface` à partir de l'état de l'app.
+- Déclarer `json_schema_builder` en dépendance directe, importé avec `hide ValidationResult` (conflit avec `a2ui_core`) ; `hide Action` si `Action` de Flutter est utilisé dans le fichier.
+- Préférer des widgets métier de haut niveau aux primitives : moins de tokens, rendu plus fiable (opinion).
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- `CatalogItem(name, dataSchema, widgetBuilder: (CatalogItemContext) …, exampleData)` ; valeurs liées par `BoundString`/`BoundObject` ; `dataSchema` ajoutait `component` et `additionalProperties: true`.
+- Une exception du `widgetBuilder` affichait `FallbackWidget` et partait au LLM (`INTERNAL_ERROR`) ; `exampleData` servait à `DebugCatalogView` (sans équivalent).

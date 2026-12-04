@@ -7,6 +7,8 @@ updated: 2026-10-26
 sources: [https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/facade/prompt_builder.dart, https://github.com/flutter/genui/blob/main/docs/usage/migration/migration_0.7.0_to_0.8.0.md]
 links: [genui-architecture, genui-multiple-surfaces, genui-custom-catalog-item, genui-custom-llm-adapter]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : aucune note (`a2ui_agent`, `A2uiGenerator…promptSnippet`, voir [genui-migration-to-a2ui-packages]).
+
 # Le prompt système porte le schéma A2UI et les règles du catalogue
 
 A2UI v0.9 est « prompt first » : le LLM ne produit du JSON valide que si le prompt système contient le schéma des messages, celui du catalogue et les règles de base. `PromptBuilder` génère tout cela.

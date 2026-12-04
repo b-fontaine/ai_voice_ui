@@ -7,6 +7,8 @@ updated: 2026-10-26
 sources: [https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui/lib/src/facade/conversation.dart]
 links: [genui-architecture, genui-multiple-surfaces, genui-voice-bridge, proj-avw-genui-bridge, ma-flutter-event-bus]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : aucun (`Conversation` n'a pas de remplaçant dans `a2ui_*` ; événements de surface : [genui-architecture]).
+
 # `Conversation.events` et `Conversation.state`
 
 `Conversation` expose un `Stream<ConversationEvent>` (sealed) et un `ValueListenable<ConversationState>`. C'est le point d'entrée pour piloter l'UI hôte, par exemple depuis un BLoC.

@@ -1,39 +1,51 @@
 ---
 id: genui-architecture
-title: Architecture genui — SurfaceController, Transport, Conversation
-tags: [genui, architecture, api]
+title: Architecture a2ui_core / a2ui_flutter — MessageProcessor, SurfaceGroupModel, A2uiSurface
+tags: [genui, a2ui, a2ui_core, a2ui_flutter, architecture, api]
 status: verified
-updated: 2026-10-26
-sources: [https://docs.flutter.dev/ai/genui/get-started, https://docs.flutter.dev/ai/genui/components, https://pub.dev/packages/genui]
-links: [genui-overview, genui-conversation-events, genui-prompt-builder, genui-custom-llm-adapter, genui-multiple-surfaces]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/a2ui_core/versions/0.10.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
+links: [genui-overview, genui-multiple-surfaces, genui-user-actions, genui-error-reporting, genui-migration-to-a2ui-packages, genui-custom-llm-adapter]
 ---
-# Trois rôles séparés : moteur, transport, façade
+# Un moteur sans Flutter (`MessageProcessor`) et un widget de rendu (`A2uiSurface`)
 
-Depuis la 0.8, genui sépare le **moteur** (`SurfaceController`), le **transport** (`Transport`, en général `A2uiTransportAdapter`) et la **façade** (`Conversation`). genui ne dépend d'aucun backend : c'est vous qui appelez le LLM.
+`a2ui_core` reçoit du JSON A2UI déjà décodé et tient l'état des surfaces ; `a2ui_flutter` rend une surface. Il n'y a plus de transport ni de façade de conversation : l'app décide comment le JSON arrive et où partent actions et erreurs.
 
 ```dart
-final controller = SurfaceController(catalogs: [BasicCatalogItems.asCatalog()]);
-late final A2uiTransportAdapter transport;
-transport = A2uiTransportAdapter(onSend: (ChatMessage msg) async {
-  await for (final chunk in myLlm.stream(msg)) {
-    transport.addChunk(chunk);           // texte brut du LLM
-  }
-});
-final conversation = Conversation(controller: controller, transport: transport);
+final processor = MessageProcessor<ComponentImplementation>(
+  catalogs: [myCatalog],                       // CatalogImplementation, id obligatoire
+  validationConfig: ValidationConfig.relaxed,  // une surface streamée échoue en strict
+  reportErrorsOnly: true,                      // erreurs sur onError, pas d'exception
+);
+final subs = [
+  processor.model.onSurfaceCreated.subscribe(_add),   // SurfaceModel
+  processor.model.onSurfaceDeleted.subscribe(_remove), // surfaceId
+  processor.model.onAction.subscribe(_sendAction),     // A2uiRendererAction
+  processor.model.onError.subscribe(_sendError),       // A2uiRendererError
+];
+processor.processMessages(jsonDecode(body)); // une enveloppe, une liste ou {"messages": [...]}
 // rendu
-Surface(surfaceContext: controller.contextFor(surfaceId));
+A2uiSurface(key: ObjectKey(surface), surface: surface);
 ```
 
-## Flux (version 0.10.4)
-1. `conversation.sendRequest(ChatMessage)` appelle `transport.sendRequest`, puis `onSend`.
-2. Les chunks passent par `addChunk`. `A2uiParserTransformer` les découpe en `TextEvent` et `A2uiMessageEvent`.
-3. `Conversation` relie `transport.incomingMessages` à `controller.handleMessage`.
-4. `SurfaceController` applique les messages et met à jour le `DataModel`. Les widgets `Surface` se reconstruisent.
-5. Une action utilisateur passe par `controller.onSubmit`, et `Conversation.sendRequest` la renvoie au LLM, ce qui relance la boucle.
+## Flux (a2ui_core 0.10.0, a2ui_flutter 0.6.0)
+1. L'app décode le JSON et appelle `processMessages` (ou `processMessagesWithErrors`, qui renvoie les `ErrorMessage` au lieu de lever).
+2. Le processeur valide l'enveloppe (`AgentToRendererMessage.fromJson`), puis le contenu contre le catalogue, **avant** d'appliquer le message.
+3. `SurfaceGroupModel` (`processor.model`) crée, met à jour ou supprime les `SurfaceModel` (`dataModel`, `componentsModel`, `onAction`, `onError`).
+4. `A2uiSurface` résout les nœuds et appelle le `builder` de chaque `ComponentImplementation` ; un nœud se reconstruit quand ses propres props changent.
+5. Une action part sur `processor.model.onAction` ; l'app construit `ActionMessage(version:, action:).toJson()` et l'envoie (voir [genui-user-actions]).
 
-- `addMessage(A2uiMessage)` injecte un message déjà parsé, par exemple issu d'un tool call.
-- `Transport` est une interface : `incomingText`, `incomingMessages`, `sendRequest`, `dispose`.
+- Pas d'événement « composants mis à jour » : `A2uiSurface` se redessine seule.
+- `processor.addCatalog(catalog)` (depuis `a2ui_core` 0.9.0) ajoute un catalogue après construction ; `processor.catalogs` reste non modifiable.
+- Une app qui interroge elle-même un modèle passe par `a2ui_agent` (`A2uiGenerator`, flux de réponse analysé) ; une app dont le backend renvoie du JSON A2UI n'en a pas besoin.
+- Le README d'`a2ui_flutter` fait monter la surface sous `MaterialApp` : les composants d'entrée de base exigent un ancêtre `Material`.
 
 ⚠️ Pièges
-- Les exemples de la doc mélangent `sendMessage` et `sendRequest`. Dans le code 0.10.x, la méthode s'appelle `sendRequest`.
-- Appeler `dispose()` sur `Conversation`, le transport et `SurfaceController`.
+- Sans `reportErrorsOnly: true`, `processMessages` **lève** l'`A2uiError` après l'avoir signalée, et le reste du lot n'est pas appliqué.
+- Libérer : `unsubscribe()` de chaque `Subscription`, puis `processor.dispose()` (qui émet `onSurfaceDeleted` pour chaque surface).
+- Ne pas mettre `MessageProcessor`, `SurfaceModel` ni `DataModel` dans l'état d'un Bloc (mutables, non sérialisables) : ne propager que des ids.
+
+## `genui` 0.10.4 (historique jusqu'à la migration du code)
+- Trois rôles : moteur `SurfaceController`, transport `Transport`/`A2uiTransportAdapter` (`addChunk`), façade `Conversation` (`sendRequest`, `events`).
+- Rendu par `Surface(surfaceContext: controller.contextFor(id))` ; actions et erreurs sur `controller.onSubmit` en `ChatMessage`.
+- Correspondances complètes : [genui-migration-to-a2ui-packages].
