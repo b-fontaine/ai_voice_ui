@@ -3,7 +3,7 @@
 Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit échouer>`. `[P]` = indépendante des autres tâches ouvertes. Une seule pile de code (Go) : pas de parallélisme. Fichiers partagés (`docker-compose.yaml`, `product/`, `specs/`) : session principale seulement. Amendées après la revue du plan (P1 à P8, `status.md`).
 
 ## Acceptation (contrôle de configuration ; aucun scénario Gherkin nouveau, revue P8)
-- [ ] T01 Go — `acceptance/voice_model_default_test.go` (build tag `acceptance`) : le défaut de `VOICE_MODEL` lu dans `docker-compose.yaml` est `gpt-live-1.1`. Généraliser `composeVarRe` (`overlap_helpers_test.go:245`) en une fonction partagée `composeDefault(t, name)`, sans changer le comportement des tests `VOICE_OVERLAP_*` · test d'abord : rouge, valeur lue `gpt-live-1`. Aucun scénario Flutter : le comportement visible ne change pas.
+- [x] T01 Go — `acceptance/voice_model_default_test.go` (build tag `acceptance`) : le défaut de `VOICE_MODEL` lu dans `docker-compose.yaml` est `gpt-live-1.1`. Généraliser `composeVarRe` (`overlap_helpers_test.go:245`) en une fonction partagée `composeDefault(t, name)`, sans changer le comportement des tests `VOICE_OVERLAP_*` · test d'abord : rouge, valeur lue `gpt-live-1`. Aucun scénario Flutter : le comportement visible ne change pas.
 
 ## TDD
 - [ ] T10 Go — **caractérisation sous v3** (`internal/adapter/openailive/provider_test.go`, revue P1 et P2). Chaque corps ou trame est décodé en entier et comparé par `reflect.DeepEqual` à un littéral de référence :
