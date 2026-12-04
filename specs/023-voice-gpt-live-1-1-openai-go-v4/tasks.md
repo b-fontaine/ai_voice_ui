@@ -20,7 +20,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - contrôles : `grep -c openai-go/v3 go.mod go.sum` = 0 ; `go list -deps ./cmd/orchestrator | grep -c aws` = 0 ; versions indirectes modifiées consignées dans `status.md` ;
   - T10 et tous les tests existants verts **sans assertion retirée ni modifiée**.
 - [ ] T15 Go — **observabilité de l'essai réel** (revue P6) : `translate` (`sideband.go:327`) journalise en `Debug` le seul `type` d'une trame inconnue, une fois par type et par session, jamais la charge utile · test d'abord (modèle `TestEmptyDelegationIDIgnored`) : deux trames `{"type":"session.unknown_x", …}` donnent exactement une ligne DEBUG portant ce type et sans le contenu de la trame.
-- [ ] T12 Config (session principale) — `docker-compose.yaml` : `VOICE_MODEL: ${VOICE_MODEL:-gpt-live-1.1}` ; `.env.template` inchangé · test d'abord : T01 rouge → vert.
+- [x] T12 Config (session principale) — `docker-compose.yaml` : `VOICE_MODEL: ${VOICE_MODEL:-gpt-live-1.1}` ; `.env.template` inchangé · test d'abord : T01 rouge → vert.
 - [ ] T13 Docs (session principale, revue P5) :
   - `product-decide` : **pdr-0097 contrainte** (§ 0 bis) — `gpt-live-1.1` par défaut (dépréciation officielle de `gpt-live-1`) ; remplace le choix du modèle de pdr-0012 (le fournisseur OpenAI ne change pas) ; note le repli `VOICE_MODEL=gpt-live-1` (servi jusqu'au 2027-06-01) et, si l'essai réel n'a pas eu lieu, que `main` porte ce défaut sans validation réelle ;
   - `openai-go` v4.2.0 : ligne d'historique dans pdr-0094 (ligne 41) ou PDR qui la remplace, avec les effets de `go mod tidy` ;
