@@ -1,6 +1,6 @@
 # 022 — État
 
-- **Étape** : Refactorisation
+- **Étape** : Vérification
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -22,6 +22,7 @@
 | 2026-12-04 | TDD | T14, T15 et T16 faites, commit `93ae9a2`. **T14**, cas réel : un `updateComponents` sans composant `root` passe le validateur du client, mais le moteur le refuse en `strict` (« Missing root component »). Le panneau le montre « accepté », une seule ligne d'erreur part sur `errorSink`, le squelette reste affiché et le mode capture sort avec le code 1. Le `CanvasBoard` affiche le squelette pour une surface absente du moteur. Ces tests sont **verts d'emblée (caractérisation)**, car T11 avait déjà fait le travail. **T15** : la **copie profonde du gate est retirée**. `DataModel._own` copie déjà les valeurs, et `fromJson` accepte une Map gelée ; un nouveau test le prouve (brut gelé décodé et appliqué, journal inchangé après `dataModel.set`, rejeu identique). Un seul rouge observé : l'ancien test `a2ui_gate_test.dart:388`, qui supposait un message décodé modifiable (hypothèse de genui), lève maintenant `UnsupportedError`. Ce test est supprimé et remplacé par le nouveau. **T16** : rouge à la compilation (`GenesisSurfaceHost.engineOf` absent), puis 19 tests verts : 6 composants × 3 états sans erreur moteur, et moteur libéré au démontage. La contre-épreuve sans `dispose` échoue (`Actual: ['kpi']`) | `.omc/state/loop/gates/20261204-232712-unit-flutter.log` (`--unit flutter`, 27 contrôles, vert, relu) |
 | 2026-12-04 | TDD terminée | Toutes les tâches T10 à T16 sont cochées. `gate.sh --full` vert sur arbre propre, 67 contrôles, acceptation comprise | `.omc/state/loop/gates/20261204-233024-full.log` |
 | 2026-12-04 | Revue | architect-reviewer (Opus, mode CODE) sur `git diff loop...HEAD` : **À REFACTORISER**, sans point bloquant. 2 points importants (R1, R2), 4 mineurs (R3 à R6). Aucun conflit avec une PDR. Q-95 est à clore ou à reformuler à la Clôture, par le porteur | rapport ci-dessous |
+| 2026-12-04 | Refactorisation | Lot A (R1) `9d02cd3` : la remise à vide passe dans le flux accepté du gate. Lot B (R2 à R6) `fcc0a63`. `gate.sh --full` vert sur arbre propre, 67 contrôles | `.omc/state/loop/gates/20261204-234623-full.log` |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
