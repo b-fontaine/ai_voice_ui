@@ -50,11 +50,11 @@ Conforme sur :
     - `CanvasSourceSubscribed.messages` devient `Stream<CanvasCommand>`, et `onEach` délègue à `_onCommand`.
     - `_clearScene` n'ajoute `CanvasResetRequested` au Bloc que si `reset()` rend `false`.
   - **Test d'abord** : Bloc branché sur le gate, avec `createSurface kpi`, `reset()`, `createSurface kpi` dans le même tour. Attendu : zéro erreur et `surfaceIds == ['kpi']`. Plus une variante « message en mémoire avant le reset ». Les tests T13 restent.
-- [ ] **R2** (important) : `apps/genesis_canvas/test/architecture/workspace_dependency_rules_test.dart:99`. Test d'architecture : `a2ui_core` n'est permis que dans `shared_core`, `feature_canvas` et `apps/*` ; `a2ui_flutter` que dans `feature_canvas` et `apps/*` (pdr-0096 D3).
-- [ ] **R3** (mineur) : `genesis_canvas_page.dart:802`, `_engine.dispose()` passe dans `_step('moteur A2UI', …)`.
-- [ ] **R4** (mineur) : la constante `'v0.9'` est copiée trois fois (`genesis_engine.dart:33`, `a2ui_gate.dart:41`, `a2ui_decoder.dart:20`). Exposer `A2uiDecoder.version` et l'utiliser partout ; le validateur de `entities/catalog` garde la sienne.
-- [ ] **R5** (mineur) : `a2ui_gate.dart:78`, la copie superficielle `Map.from(entry.raw)` dans `replayEvents` est inutile depuis T15.
-- [ ] **R6** (mineur) : l'ordre `_engineErrors.dispose` → `engine.dispose()` n'a pas d'effet observable. Retirer cette exigence du plan (§ Ordre de fermeture) et de la doc de `_shutdown` (étape 8).
+- [x] **R2** (important, lot B ; mutation : `workspace_dependency_rules_test.dart:127` « entity_session … dépend de a2ui_core ») : `apps/genesis_canvas/test/architecture/workspace_dependency_rules_test.dart:99`. Test d'architecture : `a2ui_core` n'est permis que dans `shared_core`, `feature_canvas` et `apps/*` ; `a2ui_flutter` que dans `feature_canvas` et `apps/*` (pdr-0096 D3).
+- [x] **R3** (mineur) : `genesis_canvas_page.dart:802`, `_engine.dispose()` passe dans `_step('moteur A2UI', …)`.
+- [x] **R4** (mineur) : la constante `'v0.9'` est copiée trois fois (`genesis_engine.dart:33`, `a2ui_gate.dart:41`, `a2ui_decoder.dart:20`). Exposer `A2uiDecoder.version` et l'utiliser partout ; le validateur de `entities/catalog` garde la sienne.
+- [x] **R5** (mineur) : `a2ui_gate.dart:78`, la copie superficielle `Map.from(entry.raw)` dans `replayEvents` est inutile depuis T15.
+- [x] **R6** (plan amendé par la session principale ; doc de `_shutdown` par le lot B) (mineur) : l'ordre `_engineErrors.dispose` → `engine.dispose()` n'a pas d'effet observable. Retirer cette exigence du plan (§ Ordre de fermeture) et de la doc de `_shutdown` (étape 8).
 - Suite documentaire, sans code : Q-95 (`FallbackWidget` de genui, disparu) est à clore ou à reformuler par le porteur, à signaler à la Clôture.
 
 
