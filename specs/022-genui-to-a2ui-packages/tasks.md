@@ -66,9 +66,9 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 ## Clôture
 - [x] T90 `tools/loop/gate.sh --full` vert ; `app-smoke.sh act1-replay` et `act2-replay` comparés à la capture de `main` (rejeu d'un journal enregistré avant la migration)
 - [x] T91 Revue architect-reviewer + refactorisations
-- [ ] T92 Docs (session principale) :
+- [x] T92 Docs (session principale) :
   - compléter la PDR de T03 (configuration `strict` ou `relaxed` retenue, faits constatés) ;
   - `product/architecture/` (stack, frontend, frontend-screen, replay, overview, security) ;
   - note `knowledge/` des pièges rencontrés (`kb-curate`) ;
   - `progress.md` : signaler au porteur la PR #9 à fermer et la mention de `genui` dans `AGENTS.md` (fichier interdit à la boucle).
-- [ ] T93 `gate.sh --full` vert après refactorisation ; état d'avancement mis à jour ; fusion et `publish.sh`
+- [x] T93 `gate.sh --full` vert après refactorisation ; état d'avancement mis à jour ; fusion et `publish.sh`

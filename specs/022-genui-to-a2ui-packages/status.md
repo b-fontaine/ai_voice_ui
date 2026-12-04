@@ -1,6 +1,6 @@
 # 022 — État
 
-- **Étape** : Clôture
+- **Étape** : Terminée
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -24,6 +24,7 @@
 | 2026-12-04 | Revue | architect-reviewer (Opus, mode CODE) sur `git diff loop...HEAD` : **À REFACTORISER**, sans point bloquant. 2 points importants (R1, R2), 4 mineurs (R3 à R6). Aucun conflit avec une PDR. Q-95 est à clore ou à reformuler à la Clôture, par le porteur | rapport ci-dessous |
 | 2026-12-04 | Refactorisation | Lot A (R1) `9d02cd3` : la remise à vide passe dans le flux accepté du gate. Lot B (R2 à R6) `fcc0a63`. `gate.sh --full` vert sur arbre propre, 67 contrôles | `.omc/state/loop/gates/20261204-234623-full.log` |
 | 2026-12-04 | Vérification | `gate.sh --full` vert sur arbre propre (code inchangé depuis `fcc0a63`). `app-smoke.sh act1-replay` et `act2-replay` (code 0) : captures **identiques octet pour octet** (`cmp`) à celles de la vérification de 021, faite avec l'ancien moteur `genui` sur le même jeu de journaux (`20261204-205506-act1-replay.png`, `20261204-205527-act2-replay.png`). Les deux ont été ouvertes avec Read et sont conformes à la spec : quatre surfaces, catalogue 4/6, 12 messages. Le rejeu d'un journal enregistré avant la migration est donc identique | `.omc/state/loop/gates/20261204-234623-full.log` ; `.omc/state/loop/snapshots/20261204-235209-act1-replay.png`, `20261204-235247-act2-replay.png` |
+| 2026-12-04 | Clôture | T92 : pdr-0096 complétée (mise en œuvre) ; `product/architecture/`, NFR-10, catalogue, glossaire, README et roadmap mis à l'état livré (`16c3bb5`, `product_lint` 0 erreur) ; note `genui-migration-to-a2ui-packages` complétée (`b6b3a71`, `kb_lint` 0 erreur). Constats datés sur Q-95 et Q-96. Toutes les tâches sont cochées | `16c3bb5`, `b6b3a71` |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
@@ -62,3 +63,9 @@ Conforme sur :
 
 ## Questions pour le porteur
 <!-- Q-xx créées : ce qui est bloqué, ce qui continue. -->
+Aucune Q-xx créée par 022 ; rien n'est bloqué. À traiter par le porteur, sans bloquer :
+- **Q-95** : son objet, le `FallbackWidget` de genui, a disparu avec 022. Un constat daté est ajouté ; la question est à clore ou à reformuler.
+- **Q-96** reste ouverte pour 024 et les montées suivantes. 022 est livrée sur `a2ui_flutter` 0.6.0, qui n'exige pas `material_ui`.
+- **PR #9** : à fermer, avec une réponse à l'équipe A2UI (action publique sur GitHub, que la boucle ne fait pas).
+- **`AGENTS.md`** cite encore « le package `genui` », dans son introduction. Ce fichier est interdit à la boucle.
+- **pdr-0096 D3 à D6** ont été tranchés par l'assistant (pdr-0062) et restent contestables.
