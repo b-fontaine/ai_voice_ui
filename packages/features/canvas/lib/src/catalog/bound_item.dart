@@ -1,21 +1,24 @@
+import 'package:a2ui_flutter/a2ui_flutter.dart'
+    show A2uiSurface, ComponentImplementation, ComponentProps;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:material_ui/material_ui.dart';
-import 'package:genui/genui.dart'
-    show BoundObject, CatalogItem, CatalogItemContext;
 import 'package:json_schema_builder/json_schema_builder.dart' show S, Schema;
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
 
-/// Fabrique un `CatalogItem` du catalogue `genesis` lié à l'objet du contrat
-/// (`GenesisContract.boundPathOf(name)`, source unique du chemin).
+/// Fabrique un `ComponentImplementation` du catalogue `genesis` lié à l'objet
+/// du contrat (`GenesisContract.boundPathOf(name)`, source unique du chemin).
 ///
-/// L'objet est lu avec `BoundObject` (jamais `dataContext.subscribe` dans le
-/// `widgetBuilder`, A1b). Trois états distincts :
+/// Le schéma reste `{data: {path}}` (contrat `genesis/v1`, pdr-0055). Comme la
+/// branche `data` déclare `path`, le moteur la traite comme une liaison :
+/// `props.value('data')` rend l'objet du data model, et sa mise à jour
+/// reconstruit le composant (jamais d'abonnement au data model dans le
+/// `builder`, A1b). Trois états distincts :
 /// - objet absent : cellule « sans données » (`nodata-<surfaceId>`) ;
 /// - objet incomplet, de mauvais type ou de statut hors enum : état neutre
 ///   (`neutral-<surfaceId>`, RG-10), jamais d'exception ;
 /// - objet valide ([parse] renvoie une valeur) : [build], qui reçoit aussi
 ///   l'identifiant de la surface du contexte de rendu.
-CatalogItem boundCatalogItem<T extends Object>({
+ComponentImplementation boundCatalogItem<T extends Object>({
   required String name,
   required String description,
   required T? Function(Object raw) parse,
@@ -25,9 +28,9 @@ CatalogItem boundCatalogItem<T extends Object>({
   final String path =
       GenesisContract.boundPathOf(name) ??
       (throw ArgumentError.value(name, 'name', 'composant sans liaison'));
-  return CatalogItem(
+  return ComponentImplementation(
     name: name,
-    dataSchema: S.object(
+    schema: S.object(
       description: description,
       properties: <String, Schema>{
         'data': S.object(
@@ -38,32 +41,29 @@ CatalogItem boundCatalogItem<T extends Object>({
       },
       required: <String>['data'],
     ),
-    widgetBuilder: (CatalogItemContext ctx) {
-      final Object data = ctx.data;
-      return BoundObject(
-        dataContext: ctx.dataContext,
-        value: data is Map ? data['data'] : null,
-        builder: (BuildContext context, Object? object) {
-          if (object == null) {
-            return _ValueFade(
-              state: _BoundState.noData,
-              child: NoDataCell(key: Key('nodata-${ctx.surfaceId}')),
-            );
-          }
-          final T? value = _safeParse(parse, object);
-          if (value == null) {
-            return _ValueFade(
-              state: _BoundState.neutral,
-              child: SizedBox.expand(
-                child: DsNeutralState(key: Key('neutral-${ctx.surfaceId}')),
-              ),
-            );
-          }
-          return _ValueFade(
-            state: _BoundState.data,
-            child: build(context, value, ctx.surfaceId),
-          );
-        },
+    builder: (BuildContext context, _, ComponentProps props, _) {
+      // Hors d'une `A2uiSurface` (cas qui ne se produit pas dans l'app), la
+      // cellule garde des clés sans identifiant plutôt que de lever.
+      final String surfaceId = A2uiSurface.maybeOf(context)?.id ?? '';
+      final Object? object = props.value('data');
+      if (object == null) {
+        return _ValueFade(
+          state: _BoundState.noData,
+          child: NoDataCell(key: Key('nodata-$surfaceId')),
+        );
+      }
+      final T? value = _safeParse(parse, object);
+      if (value == null) {
+        return _ValueFade(
+          state: _BoundState.neutral,
+          child: SizedBox.expand(
+            child: DsNeutralState(key: Key('neutral-$surfaceId')),
+          ),
+        );
+      }
+      return _ValueFade(
+        state: _BoundState.data,
+        child: build(context, value, surfaceId),
       );
     },
   );

@@ -1,13 +1,11 @@
 import 'package:entity_session/entity_session.dart';
 import 'package:shared_backend_channel/shared_backend_channel.dart';
-import 'package:shared_core/shared_core.dart';
 
 /// Raisons fermées d'un message ignoré (jamais de contenu brut).
 abstract final class _Reasons {
   static const String unknownType = 'type de message inconnu';
   static const String badField = 'champ manquant ou mal typé';
   static const String unknownEnum = 'valeur d\'énumération inconnue';
-  static const String a2uiRefused = 'message A2UI refusé';
 }
 
 /// Convertit une [AppChannelEnvelope] en [SessionEvent].
@@ -99,16 +97,14 @@ class SessionEventConverter {
           idle: _stringList(data, 'idle'),
         );
       case AppChannelTypes.a2ui:
-        try {
-          return A2uiEnvelopeReceived(
-            message: A2uiDecoder.decode(data),
-            raw: data,
-            agent: envelope.agent,
-            task: envelope.task,
-          );
-        } on A2uiDecodeException {
-          throw const _Ignored(_Reasons.a2uiRefused);
-        }
+        // Transmis brut, sans décodage : le gate du canevas décode puis
+        // valide, pour que tout refus se voie au panneau (pdr-0096 D3). `data`
+        // est toujours un objet JSON (garanti par `AppChannelEnvelope`).
+        return A2uiEnvelopeReceived(
+          raw: data,
+          agent: envelope.agent,
+          task: envelope.task,
+        );
       default:
         throw const _Ignored(_Reasons.unknownType);
     }

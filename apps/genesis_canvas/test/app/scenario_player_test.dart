@@ -41,7 +41,7 @@ class _Utf8Bundle extends CachingAssetBundle {
 
 const _jsonl = '''
 {"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"s1","catalogId":"c"}}}
-{"t_ms": 200, "message": {"version":"v0.9","updateComponents":{"surfaceId":"s1","components":[]}}}
+{"t_ms": 200, "message": {"version":"v0.9","updateComponents":{"surfaceId":"s1","components":[{"id":"root","component":"KeyIndicator"}]}}}
 
 {"t_ms": 500, "message": {"version":"v0.9","updateDataModel":{"surfaceId":"s1"}}}
 ''';
@@ -65,8 +65,7 @@ void main() {
         expect(bundle.requested, <String>['assets/replays/demo.jsonl']);
         expect(
           received.map(
-            (m) =>
-                m.message.toJson().keys.toSet().difference({'version'}).single,
+            (m) => m.raw.keys.toSet().difference({'version'}).single,
           ),
           <String>['createSurface', 'updateComponents', 'updateDataModel'],
         );
@@ -94,7 +93,6 @@ void main() {
       ).entries('act1-replay').toList();
 
       expect(messages, hasLength(12));
-      expect(messages.map((m) => m.message.toJson()), raws);
       // La ligne brute est transmise telle quelle, pour la validation.
       expect(messages.map((m) => m.raw), raws);
     });

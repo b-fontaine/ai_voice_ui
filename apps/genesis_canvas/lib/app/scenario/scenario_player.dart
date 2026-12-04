@@ -4,8 +4,8 @@ import 'package:flutter/services.dart' show AssetBundle;
 import 'package:shared_core/shared_core.dart';
 
 /// Rejoue un scénario embarqué : lit l'asset `assets/replays/<scénario>.jsonl` et
-/// expose chaque message A2UI v0.9 dans un flux, dans l'ordre, avec sa ligne
-/// brute (`raw`, que le validateur contrôle) et son message décodé.
+/// expose chaque message A2UI v0.9 dans un flux, dans l'ordre, par sa ligne
+/// brute (`raw`), que le gate du canevas décode puis valide.
 ///
 /// Le paquet d'assets et l'attente sont injectés (frontières remplaçables).
 class ScenarioPlayer {

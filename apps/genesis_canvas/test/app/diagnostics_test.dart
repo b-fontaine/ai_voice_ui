@@ -1,8 +1,8 @@
 import 'dart:io';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
 import 'package:material_ui/material_ui.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart' show Surface;
 
 import '../acceptance/support/session_harness.dart';
 import '../support/pump_until.dart';
@@ -43,9 +43,11 @@ void main() {
         timeout: SessionHarness.wait,
         reason: 'diagnostics absents : ${sink.toString()}',
       );
+      // Le message A2UI n'est plus ignoré par le convertisseur : le gate le
+      // décode puis le refuse, avec le code du validateur (pdr-0096 D3).
       expect(lines(sink), <String>[
         'Enveloppe ignorée : JSON invalide',
-        'Message ignoré : message A2UI refusé',
+        'Message A2UI refusé : bad_operation',
       ]);
       expect(sink.toString(), isNot(contains('secret')));
 
@@ -56,7 +58,7 @@ void main() {
       );
       await SessionHarness.waitFor(
         tester,
-        find.byType(Surface),
+        find.byType(A2uiSurface),
         'surface suivante non rendue',
       );
       expect(lines(sink), hasLength(2));

@@ -1,9 +1,8 @@
+import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart'
-    show BasicCatalogItems, Catalog, SurfaceController;
 import 'package:shared_design_system/shared_design_system.dart';
 
 import '../support/messages.dart';
@@ -14,7 +13,7 @@ import '../support/messages.dart';
 /// termine à `data` ; une mutation de l'acte 2 n'en rouvre aucun.
 void main() {
   const SceneTheme theme = SceneTheme.dark();
-  late SurfaceController controller;
+  late GenesisEngine engine;
   late CanvasBloc bloc;
   late ValueNotifier<GenerationTarget?> generation;
   late ValueNotifier<String?> highlight;
@@ -30,15 +29,13 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const Size(1872, 676);
     addTearDown(tester.view.reset);
-    controller = SurfaceController(
-      catalogs: <Catalog>[BasicCatalogItems.asCatalog()],
-    );
-    bloc = CanvasBloc(controller);
+    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    bloc = CanvasBloc(engine);
     generation = ValueNotifier<GenerationTarget?>(null);
     highlight = ValueNotifier<String?>(null);
     addTearDown(() async {
       await bloc.close();
-      controller.dispose();
+      engine.dispose();
       generation.dispose();
       highlight.dispose();
     });
@@ -61,7 +58,7 @@ void main() {
                 child: BlocProvider<CanvasBloc>.value(
                   value: bloc,
                   child: CanvasBoard(
-                    controller: controller,
+                    engine: engine,
                     generation: generation,
                     highlight: highlight,
                   ),

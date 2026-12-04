@@ -6,7 +6,6 @@ import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
-import 'package:genui/genui.dart' show Catalog;
 import 'package:get_it/get_it.dart';
 import 'package:shared_design_system/shared_design_system.dart'
     show sceneMaterialTheme;
@@ -108,7 +107,7 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         type: MaterialType.transparency,
         child: GenesisCanvasPage(
           getIt: _getIt,
-          catalogs: <Catalog>[genesisCatalog(catalogId: config.catalogId)],
+          catalog: genesisCatalog(catalogId: config.catalogId),
           replay: _replay,
           onClosing: (closing) => _pageClosing = closing,
           snapshotFactory: (exitHandler) => SnapshotService(

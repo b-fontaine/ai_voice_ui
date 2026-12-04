@@ -2,19 +2,20 @@ import 'package:a2ui_core/a2ui_core.dart' as a2ui;
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:genui/genui.dart' show DataPath, SurfaceController;
 
+import '../engine/genesis_engine.dart';
 import 'canvas_event.dart';
 import 'canvas_state.dart';
 
 /// Tient la liste ordonnée des surfaces et leur phase, et applique les messages
-/// A2UI au [SurfaceController] injecté.
+/// A2UI au [GenesisEngine] injecté.
 ///
-/// Le moteur genui reste hors de l'état : le Bloc n'expose que des `surfaceId`
-/// et des phases. Les events sont traités dans l'ordre d'arrivée (`sequential`) :
-/// un `updateComponents` ne doit jamais dépasser son `createSurface`.
+/// Le moteur reste hors de l'état : le Bloc n'expose que des `surfaceId`
+/// et des phases. Un message que le moteur refuse laisse l'état inchangé.
+/// Les events sont traités dans l'ordre d'arrivée (`sequential`) : un
+/// `updateComponents` ne doit jamais dépasser son `createSurface`.
 class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
-  CanvasBloc(this._controller) : super(const CanvasState.empty()) {
+  CanvasBloc(this._engine) : super(const CanvasState.empty()) {
     // Un seul handler `sequential` pour toutes les commandes : le transformer
     // s'applique par `on<E>`, donc des handlers distincts s'exécuteraient en
     // concurrence et l'ordre entre types serait perdu.
@@ -23,7 +24,7 @@ class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
     on<CanvasSourceSubscribed>(_onSourceSubscribed, transformer: restartable());
   }
 
-  final SurfaceController _controller;
+  final GenesisEngine _engine;
 
   void _onCommand(CanvasCommand event, Emitter<CanvasState> emit) {
     switch (event) {
@@ -46,12 +47,14 @@ class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
       emit(state.withSource(CanvasSourceStatus.failed, error: '$error'));
     }
 
-    await emit.onEach<a2ui.A2uiMessage>(
+    await emit.onEach<CanvasCommand>(
       event.messages,
-      onData: (message) {
-        if (failed) return;
+      onData: (command) {
+        // Après un échec, les messages sont ignorés ; une remise à vide
+        // s'applique toujours.
+        if (failed && command is! CanvasResetRequested) return;
         try {
-          _onMessage(A2uiMessageReceived(message), emit);
+          _onCommand(command, emit);
         } on Object catch (error) {
           fail(error);
         }
@@ -64,8 +67,11 @@ class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
   }
 
   void _onMessage(A2uiMessageReceived event, Emitter<CanvasState> emit) {
-    final a2ui.A2uiMessage message = event.message;
-    _controller.handleMessage(message);
+    final a2ui.AgentToRendererMessage message = event.message;
+    // Un message refusé par le moteur n'a rien appliqué : l'état ne bouge pas
+    // (pas de surface ajoutée, pas de phase avancée). Ses erreurs partent
+    // aussi vers `GenesisEngine.onError` (pdr-0096 D5).
+    if (_engine.apply(message).isNotEmpty) return;
     final CanvasState next = switch (message) {
       a2ui.CreateSurfaceMessage(:final surfaceId) => state.withSurface(
         surfaceId,
@@ -101,24 +107,18 @@ class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
   /// `decisionStatus` de la checklist dans le data model, ou `null` s'il est
   /// absent ou n'est pas une chaîne.
   String? _readDecisionStatus() {
-    try {
-      final Object? checklist = _controller
-          .contextFor(_checklistSurface)
-          .dataModel
-          .getValue<Object?>(DataPath('/$_checklistSurface'));
-      final Object? status = checklist is Map
-          ? checklist['decisionStatus']
-          : null;
-      return status is String ? status : null;
-    } on StateError {
-      return null;
-    }
+    final Object? checklist = _engine.read(
+      _checklistSurface,
+      '/$_checklistSurface',
+    );
+    final Object? status = checklist is Map
+        ? checklist['decisionStatus']
+        : null;
+    return status is String ? status : null;
   }
 
   void _onReset(Emitter<CanvasState> emit) {
-    for (final String id in _controller.activeSurfaceIds.toList()) {
-      _controller.handleMessage(a2ui.DeleteSurfaceMessage(surfaceId: id));
-    }
+    _engine.clear();
     emit(const CanvasState.empty());
   }
 }

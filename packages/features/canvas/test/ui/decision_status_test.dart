@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart' show Catalog, SurfaceController;
 import 'package:shared_backend_channel/shared_backend_channel.dart';
 import 'package:shared_design_system/shared_design_system.dart';
 import 'package:testing_real_fonts/testing_real_fonts.dart';
@@ -180,21 +179,23 @@ void main() {
   });
 
   group('Barre d\'actions : en cours, fait, réactivé', () {
-    late SurfaceController controller;
+    late GenesisEngine engine;
     late CanvasBloc canvas;
     late CanvasActionBloc actions;
     late _RecordingClient client;
 
     Future<void> send(WidgetTester tester, Map<String, dynamic> json) async {
-      canvas.add(A2uiMessageReceived(a2ui.A2uiMessage.fromJson(json)));
+      canvas.add(
+        A2uiMessageReceived(a2ui.AgentToRendererMessage.fromJson(json)),
+      );
       for (var i = 0; i < 6; i++) {
         await tester.pump();
       }
     }
 
     Future<void> pumpBoard(WidgetTester tester) async {
-      controller = SurfaceController(catalogs: <Catalog>[genesisCatalog()]);
-      canvas = CanvasBloc(controller);
+      engine = GenesisEngine(catalog: genesisCatalog());
+      canvas = CanvasBloc(engine);
       client = _RecordingClient();
       actions = CanvasActionBloc(
         client: client,
@@ -206,7 +207,7 @@ void main() {
       );
       addTearDown(() async {
         await canvas.close();
-        controller.dispose();
+        engine.dispose();
       });
       await tester.pumpWidget(
         MaterialApp(
@@ -236,7 +237,7 @@ void main() {
                   ),
                   child: CanvasActionScope(
                     enabled: true,
-                    child: CanvasBoard(controller: controller),
+                    child: CanvasBoard(engine: engine),
                   ),
                 ),
               ),

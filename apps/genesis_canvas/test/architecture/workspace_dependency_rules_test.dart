@@ -96,15 +96,42 @@ void main() {
     }
   });
 
-  test('entities/catalog est en Dart pur : ni flutter ni genui', () {
+  test('entities/catalog est en Dart pur : ni flutter ni moteur A2UI', () {
     final catalog = under('packages/entities/catalog');
     expect(catalog, isNotEmpty, reason: 'entities/catalog absent');
     for (final p in catalog) {
-      for (final forbidden in ['flutter', 'genui']) {
+      for (final forbidden in ['flutter', 'a2ui_core', 'a2ui_flutter']) {
         expect(
           {...p.deps, ...p.devDeps},
           isNot(contains(forbidden)),
           reason: '${p.name} dépend de $forbidden',
+        );
+      }
+    }
+  });
+
+  test('le moteur A2UI n\'est importé que par les couches permises', () {
+    // pdr-0096 D3 : a2ui_core dans shared/core, features/canvas et apps/* ;
+    // a2ui_flutter dans features/canvas et apps/* seulement.
+    const allowed = <String, List<String>>{
+      'a2ui_core': [
+        'packages/shared/core',
+        'packages/features/canvas',
+        'apps/',
+      ],
+      'a2ui_flutter': ['packages/features/canvas', 'apps/'],
+    };
+    for (final p in pkgs) {
+      for (final rule in allowed.entries) {
+        if (!p.deps.contains(rule.key)) continue;
+        expect(
+          rule.value.any(
+            (prefix) => prefix.endsWith('/')
+                ? p.dir.startsWith(prefix)
+                : p.dir == prefix,
+          ),
+          isTrue,
+          reason: '${p.name} (${p.dir}) dépend de ${rule.key}',
         );
       }
     }

@@ -2,18 +2,18 @@
 id: pdr-0018-a2ui-v09-genui-0-10-4
 title: "PDR-0018 — La démo parle A2UI v0.9 (\"version\": \"v0.9\") avec genui 0.10.4 figé"
 area: decisions
-status: validated
-updated: 2026-10-29
+status: superseded
+updated: 2026-12-04
 sources: [knowledge:genui-overview, knowledge:genui-a2ui-overview, knowledge:genui-a2ui-messages, knowledge:genui-a2ui-v1-rc, product/sources/design-example.pdf]
 links: [p-rm-open-questions, p-fn-mockups, p-ar-stack, p-ar-agents-protocols, p-ar-frontend, p-ar-backend, p-ar-replay, p-ar-quality, p-rm-spikes, p-rm-backlog, p-rm-backend-production-plan, p-rm-beyond, p-fn-glossary, pdr-0008-single-screen-show-the-making, pdr-0010-pinned-experimental-versions, pdr-0017-source-hierarchy-sheet-over-mockups, genui-overview, genui-a2ui-overview, genui-a2ui-messages, genui-a2ui-v1-rc]
 tags: [pdr, decision, a2ui, genui, versions, decision-contrainte]
-decision_status: acceptée
+decision_status: remplacée par pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6
 decided_on: 2026-10-29
 decided_by: "Assistant (décision contrainte), sur délégation du porteur du 2026-10-29"
 constraint_basis: [genui-overview, genui-a2ui-overview, genui-a2ui-messages, pdr-0008-single-screen-show-the-making, pdr-0010-pinned-experimental-versions, pdr-0017-source-hierarchy-sheet-over-mockups]
 scope: technique
 supersedes: []
-superseded_by: null
+superseded_by: pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6
 ---
 # PDR-0018 — A2UI v0.9 avec genui 0.10.4 figé
 
@@ -65,5 +65,6 @@ Part de l'assistant : décision contrainte, prise sur délégation du porteur ; 
 | 2026-10-28 | Q-03 ouverte sans recommandation (consigne « tout laisser ouvert ») | Assistant |
 | 2026-10-29 | Parole du porteur : « Je ne comprends pas pourquoi c'est une question et que tu me demandes une décision... Tu as toutes les infos (v0.9 est la version stable mais aussi la seule utilisée dans genui), tu pouvais donc prendre la bonne décision seul, non ? » (conversation) | Benoît FONTAINE (porteur) |
 | 2026-10-29 | Acceptée comme décision contrainte, sur délégation du porteur | Assistant |
+| 2026-12-04 | Remplacée par [pdr-0096](pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) pour la partie paquets (`genui` arrêté → `a2ui_core` 0.10.0 + `a2ui_flutter` 0.6.0) ; le fil A2UI v0.9 est conservé (pdr-0092, décision 6) | Assistant (022, T03) |
 
 Pas d'archive brute.

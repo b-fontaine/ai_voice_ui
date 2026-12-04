@@ -44,3 +44,10 @@ Imports v0.9 : `package:a2ui_core/a2ui_core.dart`, `package:a2ui_flutter/a2ui_fl
 - Lignes du guide dépassées en 0.10.0 : `metadata` d'un composant v0.9 est une propriété ordinaire depuis `a2ui_core` 0.7.0 ; `processor.addCatalog` existe depuis 0.9.0.
 - `AgentToRendererMessage.fromJson` refuse tout champ inconnu (`_checkKeys`, `lib/src/core/messages.dart`) : un message à champ en trop est rejeté, pas ignoré.
 - Conflits d'import : `json_schema_builder` avec `hide ValidationResult` ; `hide Action` sur `a2ui_core` si `Action` de Flutter sert dans le fichier.
+
+## Constaté pendant une migration réelle (2026-12-04, `a2ui_core` 0.10.0 / `a2ui_flutter` 0.6.0)
+- **Copie défensive inutile.** `fromJson` accepte une `Map` non modifiable, et le moteur ne modifie jamais un message décodé. On peut donc décoder tel quel un brut gelé (journal de rejeu). Ce n'était pas le cas avec `genui`, qui modifiait en place.
+- **`MessageProcessor.dispose()` existe.** Il libère le modèle puis le RPC : on l'appelle plutôt que `model.dispose()` seul.
+- **`ValidationConfig.strict` refuse un graphe sans `root`** (« Missing root component »), même quand un validateur métier l'a laissé passer. Avec des `updateComponents` complets, `strict` convient aussi en production.
+- **`A2uiSurface` rend `SizedBox.shrink`** tant que la racine n'est pas arrivée. Un squelette ou un état d'attente reste donc à la charge de l'app.
+- **Remise à vide, puis recréation d'une surface de même id.** Le second `createSurface` donne `INTEGRITY_ERROR` si un message encore en attente passe après la suppression. La remise à vide doit circuler **dans le même flux ordonné** que les messages, et non par un autre canal concurrent.

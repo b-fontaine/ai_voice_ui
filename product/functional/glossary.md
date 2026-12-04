@@ -3,9 +3,9 @@ id: p-fn-glossary
 title: Glossaire
 area: functional
 status: draft
-updated: 2026-10-31
+updated: 2026-12-04
 sources: [product/sources/product-description.pdf, product/sources/design-example.pdf, knowledge:genui-a2ui-overview, knowledge:rt-barge-in]
-links: [pdr-0076-014-silence-mic-correction-assistant-decided, p-ar-voice-interruption, p-fn-screen, p-fn-catalog, p-fn-business-rules, p-fn-mockups, genui-a2ui-overview, genui-overview, genui-multiple-surfaces, genui-data-model, genui-catalog-ids, genui-a2a-connector, rt-barge-in, rt-echo-cancellation, rt-ephemeral-keys, ma-target-architecture, pdr-0013-orchestrator-visible-agent-selection, pdr-0014-six-component-catalog, pdr-0015-app-held-canvas-layout, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0032-obs-video-fallback-a2ui-replay-act]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0076-014-silence-mic-correction-assistant-decided, p-ar-voice-interruption, p-fn-screen, p-fn-catalog, p-fn-business-rules, p-fn-mockups, genui-a2ui-overview, genui-overview, genui-multiple-surfaces, genui-data-model, genui-catalog-ids, genui-a2a-connector, rt-barge-in, rt-echo-cancellation, rt-ephemeral-keys, ma-target-architecture, pdr-0013-orchestrator-visible-agent-selection, pdr-0014-six-component-catalog, pdr-0015-app-held-canvas-layout, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0032-obs-video-fallback-a2ui-replay-act]
 tags: [glossaire, vocabulaire]
 ---
 # Glossaire
@@ -61,7 +61,7 @@ tags: [glossaire, vocabulaire]
 | **Agent spécialisé** | Agent dédié à un domaine nommé par son rôle métier : Qualité, Voix du client, Livraison ([pdr-0013](../decisions/pdr-0013-orchestrator-visible-agent-selection.md)). Les maquettes utilisaient des noms de source (Crash, Avis stores, Changelog, Captures d'écran) — E1 tranché. L'orchestrateur choisit les agents qu'il active ; les autres restent en veille. | Fiche § 3 ; maquettes |
 | **A2A** | Protocole Agent-to-Agent : transport des messages entre l'orchestrateur, les agents et le client. | [genui-a2a-connector] |
 | **A2UI** | Protocole Agent-to-UI : JSON déclaratif qui décrit une interface (composants, données) sans code. Version : v0.9 ([pdr-0018](../decisions/pdr-0018-a2ui-v09-genui-0-10-4.md)). | [genui-a2ui-overview] |
-| **GenUI** | Package Flutter (`genui`, `genui_a2a`) qui rend les messages A2UI avec les widgets du catalogue. | [genui-overview] |
+| **GenUI** | UI générée par l'IA. Moteur de rendu A2UI de l'app : `a2ui_core` + `a2ui_flutter` depuis 022 ([pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md)) ; auparavant les paquets Flutter `genui` et `genui_a2a`, arrêtés. | [genui-overview] |
 | **Surface** | Zone d'UI générée, identifiée par un `surfaceId`, avec son propre modèle de données. Au plus 6 visibles (RG-05). | [genui-multiple-surfaces] ; fiche § 3 |
 | **Catalogue** | Liste fermée de **6 composants** que l'IA peut utiliser ; le développeur en fixe l'apparence ([pdr-0014](../decisions/pdr-0014-six-component-catalog.md)). Identifié par un `catalogId` (maquette : `genesis.release`). La mise en page des surfaces n'en fait pas partie ([pdr-0015](../decisions/pdr-0015-app-held-canvas-layout.md)). | Fiche § 7 ; [genui-catalog-ids] |
 | **Composant** | Élément du catalogue, nommé comme dans la fiche (ex. Indicateur clé ; libellé de maquette : Carte KPI). | Fiche § 7 ; maquettes |

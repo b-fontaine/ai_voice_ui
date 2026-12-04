@@ -3,19 +3,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
+import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:entity_session/entity_session.dart';
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart' show Catalog, Surface, SurfaceController;
 import 'package:shared_design_system/shared_design_system.dart';
 
-/// Sonde genui 0.10.4 (feature 010, T05) : la remise à vide du canevas
-/// (`CanvasResetRequested` = `deleteSurface` sur chaque surface), du validateur
+/// Sonde du moteur A2UI (feature 010, T05, reprise en 022) : la remise à vide
+/// du canevas (`CanvasResetRequested` = `GenesisEngine.clear`), du validateur
 /// (`A2uiGate.reset`) puis la réinjection des mêmes messages bruts redonnent le
-/// même rendu, sans refus ni erreur du moteur. C'est le mécanisme du rejeu.
+/// même rendu, sans refus ni erreur du moteur : en particulier, aucun
+/// `INTEGRITY_ERROR` sur le second `createSurface` d'un même id. C'est le
+/// mécanisme du rejeu.
 
 List<Map<String, Object?>> _act1() {
   var dir = Directory.current.absolute;
@@ -42,7 +44,7 @@ List<Map<String, Object?>> _act1() {
 }
 
 void main() {
-  late SurfaceController controller;
+  late GenesisEngine engine;
   late CanvasBloc bloc;
   late A2uiGate gate;
   late StreamController<SessionEvent> input;
@@ -67,9 +69,7 @@ void main() {
     List<Map<String, Object?>> raws,
   ) async {
     for (final Map<String, Object?> raw in raws) {
-      input.add(
-        A2uiEnvelopeReceived(message: a2ui.A2uiMessage.fromJson(raw), raw: raw),
-      );
+      input.add(A2uiEnvelopeReceived(raw: raw));
       await settle(tester);
     }
     // Le compteur du KPI descend de 100 vers sa valeur pendant
@@ -87,8 +87,8 @@ void main() {
         'reviews',
         'checklist',
       ];
-      controller = SurfaceController(catalogs: <Catalog>[genesisCatalog()]);
-      bloc = CanvasBloc(controller);
+      engine = GenesisEngine(catalog: genesisCatalog());
+      bloc = CanvasBloc(engine);
       input = StreamController<SessionEvent>.broadcast();
       rejected = <String>[];
       engineErrors = <String>[];
@@ -97,23 +97,23 @@ void main() {
         catalogId: GenesisContract.defaultCatalogId,
         onRejected: rejected.add,
       );
-      final StreamSubscription<dynamic> errors = controller.onSubmit.listen(
-        (m) => engineErrors.add(m.toString()),
+      final a2ui.Subscription errors = engine.onError(
+        (a2ui.A2uiRendererError e) => engineErrors.add(jsonEncode(e.toJson())),
       );
       final StreamSubscription<CanvasState> stateSub = bloc.stream.listen(
         states.add,
       );
-      final StreamSubscription<a2ui.A2uiMessage> acceptedSub = gate.accepted
-          .listen((m) => bloc.add(A2uiMessageReceived(m)));
+      final StreamSubscription<CanvasCommand> acceptedSub = gate.accepted
+          .listen(bloc.add);
       gate.attach(input.stream);
       addTearDown(() async {
-        await errors.cancel();
+        errors.unsubscribe();
         await stateSub.cancel();
         await acceptedSub.cancel();
         await gate.dispose();
         await input.close();
         await bloc.close();
-        controller.dispose();
+        engine.dispose();
       });
 
       await tester.binding.setSurfaceSize(const Size(1800, 1000));
@@ -127,7 +127,7 @@ void main() {
           home: Scaffold(
             body: BlocProvider<CanvasBloc>.value(
               value: bloc,
-              child: CanvasBoard(controller: controller),
+              child: CanvasBoard(engine: engine),
             ),
           ),
         ),
@@ -139,7 +139,7 @@ void main() {
       for (final String id in expectedIds) {
         expect(bloc.state.phaseOf(id), SurfacePhase.data, reason: id);
       }
-      expect(find.byType(Surface), findsNWidgets(expectedIds.length));
+      expect(find.byType(A2uiSurface), findsNWidgets(expectedIds.length));
       final List<String> reference = shownTexts(tester);
       // L'étiquette du KPI s'affiche en capitales (pdr-0088 F6).
       expect(reference, contains('SESSIONS SANS CRASH'));
@@ -148,19 +148,18 @@ void main() {
       expect(engineErrors, isEmpty);
 
       for (var round = 1; round <= 2; round++) {
-        // Remise à vide : surfaces du moteur, puis validateur.
-        bloc.add(const CanvasResetRequested());
+        // Remise à vide : validateur, puis surfaces du moteur dans le flux.
+        if (!gate.reset()) bloc.add(const CanvasResetRequested());
         await settle(tester);
-        gate.reset();
         expect(bloc.state.surfaceIds, isEmpty, reason: 'tour $round');
-        expect(controller.activeSurfaceIds, isEmpty, reason: 'tour $round');
-        expect(find.byType(Surface), findsNothing, reason: 'tour $round');
+        expect(engine.surfaceIds, isEmpty, reason: 'tour $round');
+        expect(find.byType(A2uiSurface), findsNothing, reason: 'tour $round');
 
         states.clear();
         await inject(tester, messages);
 
         expect(bloc.state.surfaceIds, expectedIds, reason: 'tour $round');
-        expect(controller.activeSurfaceIds, unorderedEquals(expectedIds));
+        expect(engine.surfaceIds, unorderedEquals(expectedIds));
         for (final String id in expectedIds) {
           expect(
             bloc.state.phaseOf(id),
@@ -180,7 +179,7 @@ void main() {
             reason: '$id, tour $round',
           );
         }
-        expect(find.byType(Surface), findsNWidgets(expectedIds.length));
+        expect(find.byType(A2uiSurface), findsNWidgets(expectedIds.length));
         expect(shownTexts(tester), reference, reason: 'tour $round');
         expect(rejected, isEmpty, reason: 'tour $round');
         expect(engineErrors, isEmpty, reason: 'tour $round');

@@ -3,17 +3,28 @@ import 'dart:async';
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:entity_session/entity_session.dart';
+import 'package:shared_core/shared_core.dart'
+    show A2uiDecodeException, A2uiDecoder, ReplayedMessage;
+
+import 'canvas_event.dart';
 
 /// Point de passage unique des messages A2UI avant le moteur (A2 du plan 007).
 ///
 /// Il possède UNE instance de [GenesisMessageValidator] (à état par session),
 /// appliquée au flux unique de `SessionEvent`, en direct comme en rejeu
-/// (voir [replayEvents]). Pour chaque `A2uiEnvelopeReceived` :
+/// (voir [replayEvents]). Pour chaque `A2uiEnvelopeReceived`, dans cet ordre
+/// (pdr-0096 D3) : décodage du brut par le moteur (sans état), validation du
+/// brut (un refus du décodeur y devient `bad_operation`, après les règles sans
+/// état), puis transmission du seul message décodé et accepté. Ensuite :
 ///
 /// - les [validatedBranch] reçoivent TOUS les messages avec leur verdict
 ///   (panneau du protocole, étagère), y compris les `ignored` ;
 /// - [accepted] ne reçoit que les messages `accepted`, plus les
-///   `deleteSurface` locaux de compensation ; c'est le flux du `CanvasBloc`.
+///   `deleteSurface` locaux de compensation, en [A2uiMessageReceived], et
+///   les remises à vide ([reset]) en [CanvasResetRequested] ; c'est le flux du
+///   `CanvasBloc`. La remise à vide y est placée au point exact où le
+///   validateur repart de zéro : l'ordre remise à vide / messages tient à la
+///   structure, pas au nombre de microtâches.
 ///
 /// Un message refusé est signalé à [onRejected] avec son code fermé : jamais
 /// son contenu (il vient d'un modèle de langage).
@@ -36,8 +47,8 @@ class A2uiGate {
   final void Function(String code)? onRejected;
 
   final GenesisMessageValidator _validator;
-  final StreamController<a2ui.A2uiMessage> _accepted =
-      StreamController<a2ui.A2uiMessage>();
+  final StreamController<CanvasCommand> _accepted =
+      StreamController<CanvasCommand>();
   final List<StreamController<ValidatedEnvelope>> _branches =
       <StreamController<ValidatedEnvelope>>[];
   StreamSubscription<SessionEvent>? _subscription;
@@ -58,21 +69,16 @@ class A2uiGate {
     return branch.stream;
   }
 
-  /// Messages à appliquer au canevas, dans l'ordre.
-  Stream<a2ui.A2uiMessage> get accepted => _accepted.stream;
+  /// Commandes à appliquer au canevas, dans l'ordre : messages acceptés,
+  /// compensations et remises à vide.
+  Stream<CanvasCommand> get accepted => _accepted.stream;
 
-  /// Adapte un flux de rejeu au flux unique de `SessionEvent`. `raw` est le
-  /// JSON **brut** du message, tel qu'il a été lu (sans agent ni tâche) : c'est
-  /// lui que le validateur contrôle, jamais le JSON reconstruit depuis le
-  /// message décodé (le décodeur peut écarter ou normaliser une propriété).
-  static Stream<SessionEvent> replayEvents(
-    Stream<({Map<String, Object?> raw, a2ui.A2uiMessage message})> replay,
-  ) => replay.map(
-    (entry) => A2uiEnvelopeReceived(
-      message: entry.message,
-      raw: Map<String, Object?>.from(entry.raw),
-    ),
-  );
+  /// Adapte un flux de rejeu (des bruts) au flux unique de `SessionEvent`.
+  /// `raw` est le JSON **brut** du message, tel qu'il a été lu (sans agent ni
+  /// tâche), transmis sans copie : le gate décode tel quel ce brut gelé, puis
+  /// le valide, comme en direct.
+  static Stream<SessionEvent> replayEvents(Stream<ReplayedMessage> replay) =>
+      replay.map((entry) => A2uiEnvelopeReceived(raw: entry.raw));
 
   /// Branche la source (une seule fois). Les événements qui ne sont pas des
   /// messages A2UI sont ignorés.
@@ -90,29 +96,62 @@ class A2uiGate {
     );
   }
 
-  /// Remet le validateur à zéro (remise à vide de la scène).
-  void reset() => _validator.reset();
+  /// Remet le validateur à zéro (remise à vide de la scène), puis pousse
+  /// [CanvasResetRequested] dans [accepted], au même point du flux.
+  ///
+  /// Rend `true` si la remise à vide du canevas est ainsi transmise ; `false`
+  /// si [accepted] est déjà fermé (source terminée) ou le gate libéré : c'est
+  /// alors à l'appelant de vider le canevas lui-même.
+  bool reset() {
+    _validator.reset();
+    if (_disposed || _accepted.isClosed) return false;
+    _accepted.add(const CanvasResetRequested());
+    return true;
+  }
 
   void _onEvent(SessionEvent event) {
     if (event is! A2uiEnvelopeReceived || _disposed) return;
+    final a2ui.AgentToRendererMessage? decoded = _decode(event.raw);
     final ValidatedEnvelope envelope = _validator.check(
       event.raw,
       agent: event.agent,
       task: event.task,
+      decodable: decoded != null,
     );
     for (final StreamController<ValidatedEnvelope> branch in _branches) {
       if (!branch.isClosed) branch.add(envelope);
     }
     switch (envelope.verdict) {
       case ValidationAccepted():
-        _accepted.add(event.message);
+        // Accepté implique décodable (pdr-0096 D4).
+        _accepted.add(A2uiMessageReceived(decoded!));
       case ValidationRejected(:final code):
         onRejected?.call(code);
       case ValidationIgnored():
         break;
     }
     for (final String surfaceId in envelope.compensations) {
-      _accepted.add(a2ui.DeleteSurfaceMessage(surfaceId: surfaceId));
+      _accepted.add(
+        A2uiMessageReceived(
+          a2ui.DeleteSurfaceMessage(
+            version: A2uiDecoder.version,
+            surfaceId: surfaceId,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Décode [raw] tel quel, sans copie : `a2ui_core` ne modifie jamais un
+  /// message décodé (le data model copie toute valeur reçue, `DataModel._own`),
+  /// donc le brut gelé du journal se décode et s'applique directement.
+  /// `null` si le moteur refuse le message : le gate ne choisit lui-même
+  /// aucun code, le validateur s'en charge.
+  static a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
+    try {
+      return A2uiDecoder.decode(raw);
+    } on A2uiDecodeException {
+      return null;
     }
   }
 

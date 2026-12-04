@@ -3,10 +3,10 @@ id: p-fn-catalog
 title: Catalogue de composants
 area: functional
 status: validated
-updated: 2026-10-31
+updated: 2026-12-04
 sources: [specs/013-design-ergonomie/status.md, specs/012-llm-composer-crashlist/status.md, specs/012-llm-composer-crashlist/spec.md, contracts/a2ui/genesis/v1/README.md, specs/009-j5-act3-interact/status.md, specs/009-j5-act3-interact/plan.md, specs/008-j4-act2-transform/status.md, specs/008-j4-act2-transform/plan.md, specs/007-j3-act1-frontend/spec.md, specs/007-j3-act1-frontend/status.md, specs/006-j3-act1-backend/plan.md, specs/006-j3-act1-backend/status.md, contracts/a2ui/genesis/v1/README.md, product/sources/product-description.pdf#p10, product/sources/product-description.pdf#p11, product/sources/design-example.pdf]
-links: [p-fn-feature-design-ergonomics-013, pdr-0075-013-design-ergonomics-details-assistant-decided, pdr-0074-012-llm-composer-gateway-crashlist-details, p-fn-feature-llm-composer-012, p-ar-llm-composer, pdr-0070-llm-composer-and-crashlist-012, pdr-0065-009-act3-interact-details-assistant-decided, pdr-0061-action-bar-appears-end-of-act-2, pdr-0064-008-act2-transform-details-assistant-decided, p-fn-dataset-acts, p-ar-app-channel-contract, p-ar-frontend-screen, pdr-0053-client-side-a2ui-validation-from-007, pdr-0054-stage-screen-orb-acts-checklist, p-ar-backend, p-rm-roadmap, pdr-0017-source-hierarchy-sheet-over-mockups, genui-data-model, p-fn-business-rules, p-fn-mockups, p-fn-dataset, p-fn-screen, pdr-0007-closed-catalog-stage-theme, p-rm-open-questions, genui-custom-catalog-item, genui-catalog-ids, genui-a2ui-security, ux-genui-catalog-as-ds, ux-genui-errors-validation, pdr-0014-six-component-catalog, pdr-0015-app-held-canvas-layout, pdr-0016-validate-release-action, pdr-0019-six-limit-applies-to-surfaces, pdr-0020-act1-four-surfaces, pdr-0039-component-voice-interactions-via-fr07]
-tags: [catalogue, composants, a2ui, genui, theme]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, p-fn-feature-design-ergonomics-013, pdr-0075-013-design-ergonomics-details-assistant-decided, pdr-0074-012-llm-composer-gateway-crashlist-details, p-fn-feature-llm-composer-012, p-ar-llm-composer, pdr-0070-llm-composer-and-crashlist-012, pdr-0065-009-act3-interact-details-assistant-decided, pdr-0061-action-bar-appears-end-of-act-2, pdr-0064-008-act2-transform-details-assistant-decided, p-fn-dataset-acts, p-ar-app-channel-contract, p-ar-frontend-screen, pdr-0053-client-side-a2ui-validation-from-007, pdr-0054-stage-screen-orb-acts-checklist, p-ar-backend, p-rm-roadmap, pdr-0017-source-hierarchy-sheet-over-mockups, genui-data-model, p-fn-business-rules, p-fn-mockups, p-fn-dataset, p-fn-screen, pdr-0007-closed-catalog-stage-theme, p-rm-open-questions, genui-custom-catalog-item, genui-catalog-ids, genui-a2ui-security, ux-genui-catalog-as-ds, ux-genui-errors-validation, pdr-0014-six-component-catalog, pdr-0015-app-held-canvas-layout, pdr-0016-validate-release-action, pdr-0019-six-limit-applies-to-surfaces, pdr-0020-act1-four-surfaces, pdr-0039-component-voice-interactions-via-fr07]
+tags: [catalogue, composants, a2ui, a2ui_flutter, genui, theme]
 ---
 # Catalogue de composants
 
@@ -133,7 +133,7 @@ La correspondance ci-dessus est une lecture de l'assistant, gardée pour mémoir
 
 ## Repères techniques (knowledge)
 
-- Un composant de catalogue genui = nom + schéma JSON + `widgetBuilder` : [genui-custom-catalog-item].
+- Un composant de catalogue = `ComponentImplementation` d'`a2ui_flutter` (nom + schéma JSON + `builder`) depuis 022 ([pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) ; avant : `CatalogItem` de genui) : [genui-custom-catalog-item].
 - Le `catalogId` est un contrat entre agent et client : [genui-catalog-ids].
 - Le catalogue est une liste blanche et une frontière de sécurité : [genui-a2ui-security].
 - Traiter le catalogue comme une partie du design system : [ux-genui-catalog-as-ds].

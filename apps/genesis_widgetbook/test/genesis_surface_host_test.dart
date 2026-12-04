@@ -1,5 +1,11 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiRendererError;
+import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
+import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
+import 'package:feature_canvas/feature_canvas.dart' show GenesisEngine;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:genesis_widgetbook/genesis/genesis_components.dart'
+    show genesisExamples;
 import 'package:genesis_widgetbook/genesis/genesis_surface_host.dart';
 import 'package:genesis_widgetbook/scene_app_builder.dart';
 import 'package:shared_design_system/shared_design_system.dart'
@@ -55,7 +61,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('données : le texte du contrat apparaît (SurfaceController)', (
+  testWidgets('données : le texte du contrat apparaît (moteur A2UI)', (
     tester,
   ) async {
     await _pump(
@@ -113,6 +119,66 @@ void main() {
     await _mount(tester, 'act1-kpi', GenesisSurfaceState.noData);
     await _settle(tester, find.byKey(const Key('nodata-kpi')));
     expect(find.text('99,57 %'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// Moteur de l'hôte monté, et les erreurs qu'il signale par `onError`.
+  /// L'abonnement précède la lecture de l'asset (E/S réelle) : aucune erreur
+  /// d'application ni de rendu ne lui échappe.
+  (GenesisEngine, List<A2uiRendererError>) watchEngine(WidgetTester tester) {
+    final GenesisEngine engine = GenesisSurfaceHost.engineOf(
+      tester.state<State<GenesisSurfaceHost>>(find.byType(GenesisSurfaceHost)),
+    );
+    final List<A2uiRendererError> errors = <A2uiRendererError>[];
+    engine.onError(errors.add);
+    return (engine, errors);
+  }
+
+  group('les 6 composants, rendus par le moteur, sans erreur sur onError', () {
+    for (final String component in GenesisContract.components) {
+      final String example = genesisExamples[component]!;
+      final String surface = GenesisContract.surfaceOf(component)!;
+      for (final GenesisSurfaceState state in GenesisSurfaceState.values) {
+        testWidgets('$component ($example), ${state.name}', (tester) async {
+          await _mount(tester, example, state);
+          final (_, errors) = watchEngine(tester);
+          await _settle(tester, switch (state) {
+            GenesisSurfaceState.data => find.byType(A2uiSurface),
+            GenesisSurfaceState.noData => find.byKey(Key('nodata-$surface')),
+            GenesisSurfaceState.neutral => find.byKey(Key('neutral-$surface')),
+          });
+          await tester.pump();
+
+          expect(find.byType(A2uiSurface), findsOneWidget);
+          expect(find.byKey(const Key('host-error')), findsNothing);
+          if (state == GenesisSurfaceState.data) {
+            expect(find.byKey(Key('nodata-$surface')), findsNothing);
+            expect(find.byKey(Key('neutral-$surface')), findsNothing);
+          }
+          expect(errors, isEmpty);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  testWidgets('le moteur de l\'hôte est libéré au démontage', (tester) async {
+    await _mount(tester, 'act1-kpi', GenesisSurfaceState.data);
+    final (engine, errors) = watchEngine(tester);
+    await _settle(tester, find.text('99,57 %'));
+    final surface = tester
+        .widget<A2uiSurface>(find.byType(A2uiSurface))
+        .surface;
+    expect(engine.surfaceIds, <String>['kpi']);
+    expect(surface.isDisposed, isFalse);
+
+    await tester.pumpWidget(const SizedBox());
+
+    // `GenesisEngine.dispose` libère le modèle : toutes ses surfaces sont
+    // supprimées et libérées.
+    expect(engine.surfaceIds, isEmpty);
+    expect(surface.isDisposed, isTrue);
+    expect(errors, isEmpty);
     expect(tester.takeException(), isNull);
   });
 

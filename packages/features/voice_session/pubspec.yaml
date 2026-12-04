@@ -19,11 +19,8 @@ dependencies:
   flutter_webrtc: 1.7.0
   shared_backend_channel:
     path: ../../shared/backend_channel
-  shared_core:
-    path: ../../shared/core
 
 dev_dependencies:
-  a2ui_core: 0.1.1
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter

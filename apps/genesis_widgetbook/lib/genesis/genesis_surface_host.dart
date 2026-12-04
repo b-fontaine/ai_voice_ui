@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
+import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
+import 'package:feature_canvas/feature_canvas.dart'
+    show GenesisEngine, genesisCatalog;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
-import 'package:genui/genui.dart' show Surface, SurfaceController;
 
 /// État montré par une story d'un composant du catalogue genesis.
 enum GenesisSurfaceState {
@@ -72,7 +73,7 @@ List<Map<String, dynamic>> messagesFor(
 
 /// Hôte d'une surface du catalogue genesis, pour les stories.
 ///
-/// Crée un `SurfaceController(catalogs: [genesisCatalog()])`, libéré dans
+/// Crée un `GenesisEngine(catalog: genesisCatalog())`, libéré dans
 /// [State.dispose], lui injecte les messages A2UI de l'exemple [example] du
 /// contrat (adaptés à [state]) et affiche la surface. C'est le motif
 /// `CachedSurface` de la doc Widgetbook GenUI (ds-widgetbook-4-genui) : le
@@ -92,12 +93,16 @@ class GenesisSurfaceHost extends StatefulWidget {
 
   @override
   State<GenesisSurfaceHost> createState() => _GenesisSurfaceHostState();
+
+  /// Moteur de l'hôte dont [state] est l'état : les tests s'abonnent à ses
+  /// erreurs et vérifient qu'il est libéré au démontage.
+  @visibleForTesting
+  static GenesisEngine engineOf(State<GenesisSurfaceHost> state) =>
+      (state as _GenesisSurfaceHostState)._engine;
 }
 
 class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
-  late final SurfaceController _controller = SurfaceController(
-    catalogs: [genesisCatalog()],
-  );
+  late final GenesisEngine _engine = GenesisEngine(catalog: genesisCatalog());
   String? _surfaceId;
   String? _error;
 
@@ -133,20 +138,21 @@ class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
         parseExample(text, GenesisContract.defaultCatalogId),
         state,
       );
-      // Un second `createSurface` sur le même contrôleur serait rejeté et le
-      // modèle de données resterait rempli : on supprime d'abord la surface.
-      final previous = _surfaceId;
+      // Un second `createSurface` sur le même moteur serait refusé et le
+      // modèle de données resterait rempli : on vide d'abord le moteur.
       _surfaceId = null;
-      if (previous != null) {
-        _controller.handleMessage(
-          a2ui.DeleteSurfaceMessage(surfaceId: previous),
-        );
-      }
+      _engine.clear();
       String? surfaceId;
       for (final json in messages) {
-        final message = a2ui.A2uiMessage.fromJson(json);
+        final message = a2ui.AgentToRendererMessage.fromJson(json);
         if (message is a2ui.CreateSurfaceMessage) surfaceId = message.surfaceId;
-        _controller.handleMessage(message);
+        final errors = _engine.apply(message);
+        if (errors.isNotEmpty) {
+          throw StateError(
+            'message refusé par le moteur '
+            '(${errors.map((e) => e.error.code).join(', ')})',
+          );
+        }
       }
       setState(() {
         _error = null;
@@ -164,7 +170,7 @@ class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _engine.dispose();
     super.dispose();
   }
 
@@ -173,7 +179,8 @@ class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
     final error = _error;
     if (error != null) return Text(error, key: const Key('host-error'));
     final id = _surfaceId;
-    if (id == null) return const SizedBox.shrink();
-    return Surface(surfaceContext: _controller.contextFor(id));
+    final surface = id == null ? null : _engine.surfaceOf(id);
+    if (surface == null) return const SizedBox.shrink();
+    return A2uiSurface(surface: surface);
   }
 }

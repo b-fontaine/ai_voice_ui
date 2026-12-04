@@ -1,16 +1,13 @@
 import 'dart:convert';
 
-import 'package:a2ui_core/a2ui_core.dart' show A2uiMessage;
-
 import '../a2ui/a2ui_decoder.dart';
 
 /// Attente injectable entre deux messages (remplaçable dans les tests).
 typedef ReplayDelay = Future<void> Function(Duration duration);
 
-/// Un message rejoué : le JSON `message` **brut** de la ligne et le message
-/// décodé. La validation porte sur le brut (le décodeur peut écarter ou
-/// normaliser une propriété).
-typedef ReplayedMessage = ({Map<String, Object?> raw, A2uiMessage message});
+/// Un message rejoué : le JSON `message` **brut** de la ligne. Le gate du
+/// canevas le décode puis le valide, comme en direct (pdr-0096 D3).
+typedef ReplayedMessage = ({Map<String, Object?> raw});
 
 /// Ligne de rejeu invalide : JSON illisible, `t_ms` absent ou décroissant,
 /// message absent ou refusé par le décodeur A2UI v0.9 (version, corps).
@@ -44,10 +41,9 @@ class A2uiReplaySource {
   static Future<void> _realDelay(Duration duration) =>
       Future<void>.delayed(duration);
 
-  /// Flux des messages décodés, à consommer une seule fois.
-  Stream<A2uiMessage> messages() => entries().map((entry) => entry.message);
-
-  /// Comme [messages], avec en plus le JSON brut de chaque message.
+  /// Flux des messages bruts, à consommer une seule fois. Chaque ligne est
+  /// décodée par [A2uiDecoder] à titre de contrôle seulement : un fichier de
+  /// scénario invalide échoue vite ; le message décodé n'est pas transmis.
   Stream<ReplayedMessage> entries() async* {
     var lineNumber = 0;
     var previousMs = 0;
@@ -64,11 +60,11 @@ class A2uiReplaySource {
       final wait = entry.tMs - previousMs;
       if (wait > 0) await delay(Duration(milliseconds: wait));
       previousMs = entry.tMs;
-      yield (raw: entry.raw, message: entry.message);
+      yield (raw: entry.raw);
     }
   }
 
-  static ({int tMs, Map<String, Object?> raw, A2uiMessage message}) _parse(
+  static ({int tMs, Map<String, Object?> raw}) _parse(
     String raw,
     int lineNumber,
   ) {
@@ -96,13 +92,10 @@ class A2uiReplaySource {
       throw A2uiReplayFormatException(lineNumber, 'message manquant');
     }
     try {
-      return (
-        tMs: tMs,
-        raw: Map<String, Object?>.from(message),
-        message: A2uiDecoder.decode(message),
-      );
+      A2uiDecoder.decode(message);
     } on A2uiDecodeException catch (e) {
       throw A2uiReplayFormatException(lineNumber, e.message);
     }
+    return (tMs: tMs, raw: Map<String, Object?>.from(message));
   }
 }

@@ -15,7 +15,6 @@ import 'package:genesis_canvas/widgets/top_bar/top_bar.dart';
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialApp, MaterialType, ThemeData;
-import 'package:genui/genui.dart' show Catalog;
 import 'package:shared_design_system/shared_design_system.dart'
     show sceneMaterialTheme;
 import 'package:get_it/get_it.dart';
@@ -191,7 +190,7 @@ class PageRig {
     resetClient.startupArmed = replay == null;
     final page = GenesisCanvasPage(
       getIt: getIt,
-      catalogs: <Catalog>[genesisCatalog(catalogId: rigCatalog)],
+      catalog: genesisCatalog(catalogId: rigCatalog),
       replay: replay,
       snapshotFactory: (exitHandler) => SnapshotService(
         path: snapshotPath,

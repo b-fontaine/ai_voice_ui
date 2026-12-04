@@ -450,6 +450,41 @@ void main() {
     });
   });
 
+  group('message refusé par le décodeur (pdr-0096 D4)', () {
+    test('sur une surface active : bad_operation, retirée et bloquée', () {
+      open('a');
+      final e = v.check(_components('a', [_kpi()]), decodable: false);
+      expect(_code(e), 'bad_operation');
+      expect(e.compensations, ['a']);
+      expect(v.activeSurfaces, isEmpty);
+      expect(v.blockedSurfaces, {'a'});
+    });
+
+    test('un createSurface refusé n est pas inscrit au registre', () {
+      final e = v.check(_create('a'), decodable: false);
+      expect(_code(e), 'bad_operation');
+      expect(e.compensations, isEmpty);
+      expect(v.activeSurfaces, isEmpty);
+      // Le createSurface valide qui suit n'est pas un doublon.
+      expect(v.check(_create('a')).verdict, const ValidationAccepted());
+      expect(v.activeSurfaces, {'a'});
+    });
+
+    test('les règles sans état passent avant : too_large reste too_large', () {
+      final big = <String, Object?>{
+        ..._create('a'),
+        'version': '1.0',
+        'pad': 'x' * (64 * 1024 + 1),
+      };
+      expect(_code(v.check(big, decodable: false)), 'too_large');
+    });
+
+    test('version refusée : bad_version, pas bad_operation', () {
+      final m = <String, Object?>{..._create('a'), 'version': 'v0.8'};
+      expect(_code(v.check(m, decodable: false)), 'bad_version');
+    });
+  });
+
   group('ValidatedEnvelope', () {
     test('égalité par valeur, raw comparé en profondeur', () {
       ValidatedEnvelope mk(Object? x) => ValidatedEnvelope(

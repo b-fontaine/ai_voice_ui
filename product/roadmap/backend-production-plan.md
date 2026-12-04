@@ -3,9 +3,9 @@ id: p-rm-backend-production-plan
 title: Plan de construction du backend orchestrateur Go (profil production)
 area: roadmap
 status: draft
-updated: 2026-10-29
+updated: 2026-12-04
 sources: [git:d8c66bd:knowledge/multi-agent/backend/phase1-plan.md, https://github.com/openai/openai-go/tree/main/live, https://github.com/modelcontextprotocol/go-sdk/releases/tag/v1.7.0, https://a2ui.org/specification/v1.0-a2ui/, https://developers.openai.com/api/docs/guides/live-delegation]
-links: [p-ar-backend, p-rm-roadmap, p-rm-beyond, p-rm-open-questions, p-rm-spikes, p-ar-quality, pdr-0001-conference-demo-deliverable, pdr-0005-frozen-fictional-dataset, adr-0003-backend-go, ma-backend-stack-recommendation, ma-backend-sdk-go, proj-sk-backend, rt-gemini-ephemeral-tokens, rt-gpt-live-delegation, ma-real-tool-results, ma-filler-acknowledgements, genui-a2ui-security, ma-mcp-security, test-tdd-red-green-refactor, ma-backend-stack-options, pdr-0012-voice-provider-openai, p-ar-stack, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0029-local-docker-compose-hosting, pdr-0031-github-actions-ci-linux, pdr-0048-session-log-only-no-otel-signoz, pdr-0050-gpt-live-client-delegation-recommended]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, p-ar-backend, p-rm-roadmap, p-rm-beyond, p-rm-open-questions, p-rm-spikes, p-ar-quality, pdr-0001-conference-demo-deliverable, pdr-0005-frozen-fictional-dataset, adr-0003-backend-go, ma-backend-stack-recommendation, ma-backend-sdk-go, proj-sk-backend, rt-gemini-ephemeral-tokens, rt-gpt-live-delegation, ma-real-tool-results, ma-filler-acknowledgements, genui-a2ui-security, ma-mcp-security, test-tdd-red-green-refactor, ma-backend-stack-options, pdr-0012-voice-provider-openai, p-ar-stack, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0029-local-docker-compose-hosting, pdr-0031-github-actions-ci-linux, pdr-0048-session-log-only-no-otel-signoz, pdr-0050-gpt-live-client-delegation-recommended]
 tags: [backend, go, plan, bdd, tdd, orchestrateur, deploiement]
 ---
 # Plan de construction du backend orchestrateur Go (profil production)
@@ -20,7 +20,7 @@ tags: [backend, go, plan, bdd, tdd, orchestrateur, deploiement]
 
 0. **Spikes (≤ 3 j)** : jetons Gemini (v1alpha / v1beta, `bidiGenerateContentSetup` vs `liveConnectConstraints`, compatibilité `firebase_ai` ou App Check) ; mode `decisions` vs `client` ; enregistrement de fixtures d'événements sideband réels.
 1. **Socle** : module `backend/agent_orchestrator` séparé (Go ≥ 1.26.10, OTel ≥ v1.47, Temporal v1.50) pour ne pas imposer le saut à `customer_service`. Middleware JWKS Keycloak (iss, aud, exp), allowlist d'origines Kong, `go test -race` + Godog dans `azure-pipelines.yml`, Renovate.
-2. **Contrat UI** : catalogue A2UI métier en JSON Schema versionné par URI, partagé avec l'app (package `ui_contract`). **A2UI épinglé v0.9** tant que genui 0.10.x dépend de `a2ui_core ^0.1` ; tests `conformance/`.
+2. **Contrat UI** : catalogue A2UI métier en JSON Schema versionné par URI, partagé avec l'app (package `ui_contract`). **A2UI épinglé v0.9** jusqu'à 024 (passage à v1.0, [pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) ; avant 022, contrainte de genui 0.10.x sur `a2ui_core ^0.1`) ; tests `conformance/`.
 3. **Gherkin d'abord** (Godog + testcontainers, faux serveur Live httptest + WS rejouant les fixtures) : relais SDP authentifié, délégation → commentary + A2UI valide, A2UI hors catalogue → rejet puis régénération, barge-in → annulation confirmée, quota dépassé. Les devs Flutter peuvent écrire ces scénarios.
 4. **voice-session** : `client.Live.New` (gpt-live-1, `delegation.type=client`, `acknowledgement_delay_ms`), table `live_sessions` (session, user, tenant, owner, statut), quotas.
 5. **sideband-supervisor** : `Sideband.Connect` par session, tampon des transcripts, lease Postgres, `Reconnect`, `close → closed`. Ne pas décoder l'audio du sideband.
