@@ -47,6 +47,7 @@ type testServer struct {
 	extraTags   atomic.Value // []string : tags ajoutés au skill « other » de la carte
 	httpStatus  atomic.Int32 // ≠ 0 : POST répond ce statut HTTP, sans corps JSON-RPC
 	unknownEv   atomic.Bool  // true : un événement de type inconnu précède l'état completed
+	unknownSent atomic.Int32 // nombre d'événements inconnus effectivement écrits
 }
 
 func (s *testServer) CardURL() string { return s.URL + a2asrv.WellKnownAgentCardPath }
@@ -74,7 +75,7 @@ func startServer(t *testing.T, sc script) *testServer {
 			return
 		}
 		if s.unknownEv.Load() {
-			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w}, r)
+			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w, sent: &s.unknownSent}, r)
 			return
 		}
 		if s.rewriteID.Load() {
@@ -1028,26 +1029,33 @@ func TestSendHTTPStatusWithoutJSONRPCBody(t *testing.T) {
 	}
 }
 
-// Caractérisation (021, T21) : un événement de flux de type inconnu reçu après la
-// tâche termine l'envoi en échec AgentFailed (« flux interrompu ») ; l'état
-// completed qui suit n'est pas relayé.
-func TestSendUnknownStreamEventFailsTask(t *testing.T) {
+// Événement de flux de type inconnu (021, T21) : depuis a2a-go 2.9.0 (#532,
+// compatibilité ascendante), le client A2A ignore une réponse de flux d'un type
+// qu'il ne connaît pas ; l'adaptateur ne la voit donc pas et la tâche se poursuit.
+// Avant 2.9.0, le flux s'arrêtait en erreur et la tâche échouait (AgentFailed).
+// Nos agents n'émettent pas de tel événement : ce cas ne vient que d'un agent tiers.
+func TestSendUnknownStreamEventIsSkipped(t *testing.T) {
 	s := startServer(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
 		emit(state(ec, a2a.TaskStateCompleted))
 	})
 	s.unknownEv.Store(true)
 	us := collect(t, newAgent(t, s), context.Background(), "q", "ctx")
-	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateFailed}
+	if n := s.unknownSent.Load(); n != 1 {
+		t.Fatalf("%d événements inconnus émis, attendu 1", n)
+	}
+	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateCompleted}
 	if got := kinds(us); !reflect.DeepEqual(got, want) {
 		t.Fatalf("natures = %v, attendu %v (%+v)", got, want, us)
 	}
-	last := us[1]
-	if last.TaskID == "" || last.TaskID != us[0].TaskID {
-		t.Errorf("TaskID de l'échec = %q, attendu %q", last.TaskID, us[0].TaskID)
+	done := us[1]
+	if done.TaskID == "" || done.TaskID != us[0].TaskID {
+		t.Errorf("TaskID de la fin = %q, attendu %q", done.TaskID, us[0].TaskID)
 	}
-	var ae *port.AgentError
-	if !errors.As(last.Err, &ae) || ae.Kind != port.AgentFailed || ae.Reason != "flux interrompu" {
-		t.Fatalf("Err = %#v, attendu *AgentError{Failed, « flux interrompu »}", last.Err)
+	if done.Err != nil {
+		t.Errorf("Err = %v, attendu nil", done.Err)
+	}
+	if n := s.cancelCalls.Load(); n != 0 {
+		t.Errorf("%d CancelTask pour une tâche terminée", n)
 	}
 }
 
@@ -1055,7 +1063,8 @@ func TestSendUnknownStreamEventFailsTask(t *testing.T) {
 // un événement JSON-RPC dont le résultat est d'un type inconnu du protocole.
 type unknownEventInjector struct {
 	http.ResponseWriter
-	buf []byte
+	sent *atomic.Int32
+	buf  []byte
 }
 
 var rpcIDField = regexp.MustCompile(`"id":("[^"]*"|[0-9]+)`)
@@ -1077,6 +1086,7 @@ func (u *unknownEventInjector) Write(p []byte) (int, error) {
 			if _, err := u.ResponseWriter.Write([]byte(unknown)); err != nil {
 				return 0, err
 			}
+			u.sent.Add(1)
 		}
 		if _, err := u.ResponseWriter.Write(ev); err != nil {
 			return 0, err
