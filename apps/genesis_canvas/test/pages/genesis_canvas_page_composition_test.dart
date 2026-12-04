@@ -571,8 +571,11 @@ void main() {
       await pumpMessages(tester);
 
       // (2) un ordre à chaque Bloc, (3) puis la requête au backend, une fois.
+      // Source vivante : la remise à vide du canevas passe par le flux accepté
+      // du gate (R1), au point du reset du validateur, et non par un
+      // `CanvasResetRequested` ajouté au Bloc ; son effet est vérifié plus bas
+      // (surface retirée).
       expect(events, <String>[
-        'CanvasResetRequested',
         'ProtocolFeedCleared',
         'CatalogShelfCleared',
         'AgentActivityReset',

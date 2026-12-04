@@ -10,11 +10,12 @@ sealed class CanvasCommand extends CanvasEvent {
   const CanvasCommand();
 }
 
-/// Souscription à une source de messages A2UI décodés : le Bloc consomme
-/// le flux, l'annule à la fermeture ou si une nouvelle source arrive.
+/// Souscription à une source de commandes (messages A2UI décodés et remises
+/// à vide, dans l'ordre du flux) : le Bloc consomme le flux, l'annule à la
+/// fermeture ou si une nouvelle source arrive.
 final class CanvasSourceSubscribed extends CanvasEvent {
   const CanvasSourceSubscribed(this.messages);
-  final Stream<AgentToRendererMessage> messages;
+  final Stream<CanvasCommand> messages;
 }
 
 /// Remise à vide du canevas (toutes les surfaces sont supprimées du moteur).

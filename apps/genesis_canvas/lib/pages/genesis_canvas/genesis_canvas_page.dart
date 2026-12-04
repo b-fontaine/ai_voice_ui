@@ -498,8 +498,10 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   /// sont touchés.
   void _clearScene({required bool keepPanelOpen}) {
     _generation.value = null;
-    _gate.reset();
-    _bloc.add(const CanvasResetRequested());
+    // La remise à vide du canevas passe par le flux accepté du gate, au point
+    // exact où le validateur repart de zéro ; si ce flux est terminé (source
+    // finie), le Bloc est vidé directement.
+    if (!_gate.reset()) _bloc.add(const CanvasResetRequested());
     _protocolBloc.add(
       keepPanelOpen
           ? const ProtocolFeedEntriesCleared()

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:a2ui_core/a2ui_core.dart' show AgentToRendererMessage;
 import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,11 +107,11 @@ void main() {
 
   group('CanvasSourceSubscribed', () {
     test('flux terminé : playing puis completed, messages appliqués', () async {
-      final source = StreamController<AgentToRendererMessage>();
+      final source = StreamController<CanvasCommand>();
       final states = await statesAfter(bloc, (b) async {
         b.add(CanvasSourceSubscribed(source.stream));
         await Future<void>.delayed(Duration.zero);
-        source.add(createSurface('s'));
+        source.add(A2uiMessageReceived(createSurface('s')));
         await source.close();
         await Future<void>.delayed(Duration.zero);
       });
@@ -126,7 +125,7 @@ void main() {
     });
 
     test('erreur du flux : failed avec le message', () async {
-      final source = StreamController<AgentToRendererMessage>();
+      final source = StreamController<CanvasCommand>();
       final states = await statesAfter(bloc, (b) async {
         b.add(CanvasSourceSubscribed(source.stream));
         await Future<void>.delayed(Duration.zero);
@@ -145,7 +144,7 @@ void main() {
 
     test("close() pendant le flux annule l'abonnement", () async {
       var cancelled = false;
-      final source = StreamController<AgentToRendererMessage>(
+      final source = StreamController<CanvasCommand>(
         onCancel: () => cancelled = true,
       );
       bloc.add(CanvasSourceSubscribed(source.stream));

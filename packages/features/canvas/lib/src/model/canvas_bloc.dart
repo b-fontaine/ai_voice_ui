@@ -47,12 +47,14 @@ class CanvasBloc extends Bloc<CanvasEvent, CanvasState> {
       emit(state.withSource(CanvasSourceStatus.failed, error: '$error'));
     }
 
-    await emit.onEach<a2ui.AgentToRendererMessage>(
+    await emit.onEach<CanvasCommand>(
       event.messages,
-      onData: (message) {
-        if (failed) return;
+      onData: (command) {
+        // Après un échec, les messages sont ignorés ; une remise à vide
+        // s'applique toujours.
+        if (failed && command is! CanvasResetRequested) return;
         try {
-          _onMessage(A2uiMessageReceived(message), emit);
+          _onCommand(command, emit);
         } on Object catch (error) {
           fail(error);
         }

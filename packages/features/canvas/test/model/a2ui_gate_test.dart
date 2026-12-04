@@ -60,6 +60,11 @@ Map<String, Object?> _data(String id, Object? value) => <String, Object?>{
   },
 };
 
+/// Messages A2UI du flux de commandes (sans les remises à vide).
+Stream<a2ui.AgentToRendererMessage> _messagesOf(Stream<CanvasCommand> s) => s
+    .where((CanvasCommand c) => c is A2uiMessageReceived)
+    .map((CanvasCommand c) => (c as A2uiMessageReceived).message);
+
 String _kind(a2ui.AgentToRendererMessage m) =>
     m.toJson().keys.firstWhere((k) => k != 'version');
 
@@ -79,7 +84,7 @@ void main() {
     validated = <ValidatedEnvelope>[];
     accepted = <a2ui.AgentToRendererMessage>[];
     gate.validatedBranch().listen(validated.add);
-    gate.accepted.listen(accepted.add);
+    _messagesOf(gate.accepted).listen(accepted.add);
     gate.attach(input.stream);
   });
   tearDown(() async {
@@ -247,6 +252,35 @@ void main() {
     expect(validated.last.verdict, const ValidationAccepted());
   });
 
+  test(
+    'reset pousse CanvasResetRequested dans le flux accepté, au point du reset',
+    () async {
+      final source = StreamController<SessionEvent>(sync: true);
+      final g = A2uiGate(catalogId: _catalog);
+      final commands = <CanvasCommand>[];
+      g.accepted.listen(commands.add);
+      g.attach(source.stream);
+
+      source.add(_event(_create('kpi')));
+      final bool inStream = g.reset();
+      source.add(_event(_create('kpi')));
+      await settle();
+
+      expect(inStream, isTrue);
+      expect(commands.map((c) => c.runtimeType), <Type>[
+        A2uiMessageReceived,
+        CanvasResetRequested,
+        A2uiMessageReceived,
+      ]);
+
+      await source.close();
+      await settle();
+      expect(g.reset(), isFalse, reason: 'source terminée');
+      await g.dispose();
+      expect(g.reset(), isFalse, reason: 'gate libéré');
+    },
+  );
+
   test('le rejeu passe par le même gate (raw = ligne brute)', () async {
     final replay = StreamController<Replayed>();
     final second = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
@@ -254,7 +288,7 @@ void main() {
     final out = <a2ui.AgentToRendererMessage>[];
     final seen = <ValidatedEnvelope>[];
     second.validatedBranch().listen(seen.add);
-    second.accepted.listen(out.add);
+    _messagesOf(second.accepted).listen(out.add);
     second.attach(A2uiGate.replayEvents(replay.stream));
 
     replay
@@ -538,5 +572,84 @@ void main() {
         expect(validated, hasLength(1));
       },
     );
+  });
+
+  group('remise à vide dans le flux du CanvasBloc (R1)', () {
+    late StreamController<SessionEvent> source;
+    late A2uiGate other;
+    late GenesisEngine engine;
+    late CanvasBloc bloc;
+    late List<String> engineErrors;
+
+    setUp(() {
+      // Source synchrone : le gate traite chaque brut dès son `add`, comme si
+      // le message était arrivé avant la remise à vide.
+      source = StreamController<SessionEvent>.broadcast(sync: true);
+      other = A2uiGate(catalogId: _catalog);
+      engine = GenesisEngine(catalog: genesisCatalog());
+      bloc = CanvasBloc(engine);
+      engineErrors = <String>[];
+      final a2ui.Subscription errors = engine.onError(
+        (a2ui.A2uiRendererError e) => engineErrors.add('${e.toJson()}'),
+      );
+      other.attach(source.stream);
+      addTearDown(() async {
+        errors.unsubscribe();
+        await other.dispose();
+        await source.close();
+        await bloc.close();
+        engine.dispose();
+      });
+    });
+
+    /// Remise à vide de la scène, comme `_clearScene` de la page.
+    void resetScene() {
+      if (!other.reset()) bloc.add(const CanvasResetRequested());
+    }
+
+    test('createSurface, reset, createSurface dans le même tour : une seule surface, aucune erreur', () async {
+      bloc.add(CanvasSourceSubscribed(other.accepted));
+      await settle();
+
+      source.add(_event(_create('kpi')));
+      resetScene();
+      source.add(_event(_create('kpi')));
+      await settle();
+      await settle();
+
+      expect(engineErrors, isEmpty);
+      expect(engine.surfaceIds, <String>['kpi']);
+      expect(bloc.state.surfaceIds, <String>['kpi']);
+    });
+
+    test('messages en mémoire avant le reset : le Bloc abonné ensuite les applique dans l\'ordre', () async {
+      source.add(_event(_create('kpi')));
+      source.add(_event(_components('kpi')));
+      resetScene();
+      source.add(_event(_create('kpi')));
+      bloc.add(CanvasSourceSubscribed(other.accepted));
+      await settle();
+      await settle();
+
+      expect(engineErrors, isEmpty);
+      expect(engine.surfaceIds, <String>['kpi']);
+      expect(bloc.state.surfaceIds, <String>['kpi']);
+      expect(bloc.state.phaseOf('kpi'), SurfacePhase.skeleton);
+    });
+
+    test('source terminée : reset rend false, le Bloc est vidé par CanvasResetRequested', () async {
+      bloc.add(CanvasSourceSubscribed(other.accepted));
+      await settle();
+      source.add(_event(_create('kpi')));
+      await source.close();
+      await settle();
+      expect(bloc.state.sourceStatus, CanvasSourceStatus.completed);
+
+      resetScene();
+      await settle();
+
+      expect(engine.surfaceIds, isEmpty);
+      expect(bloc.state.surfaceIds, isEmpty);
+    });
   });
 }

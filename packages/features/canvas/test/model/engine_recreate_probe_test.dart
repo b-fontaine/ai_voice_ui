@@ -103,9 +103,8 @@ void main() {
       final StreamSubscription<CanvasState> stateSub = bloc.stream.listen(
         states.add,
       );
-      final StreamSubscription<a2ui.AgentToRendererMessage> acceptedSub = gate
-          .accepted
-          .listen((m) => bloc.add(A2uiMessageReceived(m)));
+      final StreamSubscription<CanvasCommand> acceptedSub = gate.accepted
+          .listen(bloc.add);
       gate.attach(input.stream);
       addTearDown(() async {
         errors.unsubscribe();
@@ -149,10 +148,9 @@ void main() {
       expect(engineErrors, isEmpty);
 
       for (var round = 1; round <= 2; round++) {
-        // Remise à vide : surfaces du moteur, puis validateur.
-        bloc.add(const CanvasResetRequested());
+        // Remise à vide : validateur, puis surfaces du moteur dans le flux.
+        if (!gate.reset()) bloc.add(const CanvasResetRequested());
         await settle(tester);
-        gate.reset();
         expect(bloc.state.surfaceIds, isEmpty, reason: 'tour $round');
         expect(engine.surfaceIds, isEmpty, reason: 'tour $round');
         expect(find.byType(A2uiSurface), findsNothing, reason: 'tour $round');
