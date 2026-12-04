@@ -1,4 +1,5 @@
-import 'package:a2ui_core/a2ui_core.dart' show A2uiMessage, A2uiValidationError;
+import 'package:a2ui_core/a2ui_core.dart'
+    show A2uiValidationError, AgentToRendererMessage;
 
 /// Message A2UI v0.9 refusé par [A2uiDecoder].
 ///
@@ -12,20 +13,29 @@ class A2uiDecodeException implements Exception {
   String toString() => 'A2uiDecodeException : $message';
 }
 
-/// Convertit un JSON brut en [A2uiMessage] (A2UI v0.9).
+/// Convertit un JSON brut en [AgentToRendererMessage] (A2UI v0.9).
 ///
 /// Partagé par le rejeu et le flux vivant.
 abstract final class A2uiDecoder {
+  static const String _version = 'v0.9';
+
   /// Décode [raw], qui doit être un objet JSON (`Map` à clés texte).
   ///
   /// Lève [A2uiDecodeException] si l'entrée n'est pas un objet, si la version
-  /// est refusée ou si le corps est mal formé.
-  static A2uiMessage decode(Object? raw) {
+  /// n'est pas exactement `"v0.9"`, si le corps est mal formé ou porte un champ
+  /// inconnu.
+  static AgentToRendererMessage decode(Object? raw) {
     if (raw is! Map<String, Object?>) {
       throw const A2uiDecodeException('objet JSON attendu');
     }
+    // `a2ui_core` lit aussi `"v0.9.1"` et `"1.0"` : l'app reste sur v0.9
+    // exactement tant que le fil ne change pas (pdr-0096 D1). La valeur reçue
+    // n'est pas recopiée dans l'erreur (elle vient d'un modèle de langage).
+    if (raw['version'] != _version) {
+      throw const A2uiDecodeException('version "$_version" attendue');
+    }
     try {
-      return A2uiMessage.fromJson(raw);
+      return AgentToRendererMessage.fromJson(raw);
     } on A2uiValidationError catch (e) {
       throw A2uiDecodeException(e.message);
     } on TypeError catch (e) {

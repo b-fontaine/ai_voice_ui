@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:a2ui_core/a2ui_core.dart'
+    show AgentToRendererMessage, SurfaceModel;
+import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
+
 import 'package:feature_agent_activity/feature_agent_activity.dart';
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:feature_catalog_shelf/feature_catalog_shelf.dart';
@@ -121,6 +125,71 @@ void main() {
       'bloc.stage closed',
     ]);
     expect(rig.errors.toString(), isEmpty);
+  });
+
+  testWidgets('fermeture : Bloc du canevas, puis surveillance du moteur, '
+      'puis moteur A2UI', (tester) async {
+    final rig = PageRig(tester);
+    await rig.mount(tester);
+    await rig.start(tester);
+    rig.receive(<String, Object?>{
+      'version': 'v0.9',
+      'createSurface': <String, Object?>{
+        'surfaceId': 'kpi',
+        'catalogId': _catalog,
+      },
+    });
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
+    final page = tester.state(find.byType(GenesisCanvasPage)) as dynamic;
+    final GenesisEngine engine = page.engine as GenesisEngine;
+    final SurfaceModel<ComponentImplementation> surface = engine.surfaceOf(
+      'kpi',
+    )!;
+    // Message que le moteur refuse (surface inconnue) : l'erreur part
+    // aussitôt vers ses écouteurs.
+    final AgentToRendererMessage unknown = AgentToRendererMessage.fromJson(
+      <String, dynamic>{
+        'version': 'v0.9',
+        'updateDataModel': <String, dynamic>{
+          'surfaceId': 'inconnue',
+          'path': '/inconnue',
+          'value': 1,
+        },
+      },
+    );
+    final journal = rig.journal;
+    rig.context.read<CanvasBloc>().stream.listen(
+      null,
+      onDone: () {
+        journal.add('bloc.canvas closed');
+        // Bloc fermé : le moteur vit encore, et sa surveillance aussi.
+        journal.add('engine alive: ${!surface.isDisposed}');
+        engine.apply(unknown);
+        journal.add(
+          'watcher alive: ${rig.errors.toString().contains('Erreur du moteur A2UI')}',
+        );
+      },
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await drain(tester);
+
+    expect(
+      journal.skipWhile((e) => e != 'bloc.canvas closed').take(3).toList(),
+      <String>[
+        'bloc.canvas closed',
+        'engine alive: true',
+        'watcher alive: true',
+      ],
+    );
+    expect(surface.isDisposed, isTrue, reason: 'moteur libéré en dernier');
+    expect(engine.surfaceIds, isEmpty);
+    expect(
+      'Erreur du moteur A2UI'.allMatches(rig.errors.toString()),
+      hasLength(1),
+    );
   });
 
   testWidgets('fermeture : Bloc du rejeu en premier et une seule fois, '

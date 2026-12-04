@@ -24,7 +24,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - `session_event_converter_test` : un A2UI `"v0.8"` produit un `A2uiEnvelopeReceived` ; il n'est plus ignoré.
   - `a2ui_journal_test` : un `createSurface` refusé compte pour `hasCreateSurface`.
   - Le scénario (a) de T02 passe au vert.
-- [ ] T11 Flutter — **montée du moteur, en trois temps dans une seule tâche** (revue P4 ; un seul commit, le lock est commun).
+- [x] T11 Flutter — **montée du moteur, en trois temps dans une seule tâche** (revue P4 ; un seul commit, le lock est commun).
   - **(1) Dépendances.** Tous les `pubspec.yaml` du workspace passent à `a2ui_core: 0.10.0`. `a2ui_flutter: 0.6.0` est ajouté pour `features/canvas`, `apps/genesis_canvas` et `apps/genesis_widgetbook`. `genui` est retiré partout, lock compris.
   - **(2) Tests d'abord, sur la nouvelle API.** Ils doivent être rouges **par assertion** (une erreur de compilation ne compte pas) ; la sortie est citée dans `status.md`. Il faut donc d'abord une coquille de `GenesisEngine` qui compile.
     - `a2ui_decoder_test` refuse `"v0.9.1"`, `"1.0"`, une version absente et un champ inconnu.

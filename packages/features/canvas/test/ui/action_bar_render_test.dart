@@ -1,4 +1,5 @@
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
+import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:feature_canvas/src/ui/action_availability.dart'
@@ -7,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart' show Catalog, Surface, SurfaceController;
 import 'package:shared_design_system/shared_design_system.dart';
 
 import '../support/catalog_harness.dart';
@@ -16,7 +16,7 @@ import '../support/catalog_harness.dart';
 /// lisibilité et tenue dans le bandeau de 72 px.
 void main() {
   const SceneTheme theme = SceneTheme.dark();
-  late SurfaceController controller;
+  late GenesisEngine engine;
 
   Widget app(Widget child) => MaterialApp(
     theme: ThemeData(
@@ -44,7 +44,7 @@ void main() {
           );
         }
       }
-      controller.handleMessage(a2ui.A2uiMessage.fromJson(json));
+      engine.apply(a2ui.AgentToRendererMessage.fromJson(json));
     }
   }
 
@@ -56,8 +56,8 @@ void main() {
     bool enabled = true,
     double height = CanvasBoard.actionsBandHeight,
   }) async {
-    controller = SurfaceController(catalogs: <Catalog>[genesisCatalog()]);
-    addTearDown(controller.dispose);
+    engine = GenesisEngine(catalog: genesisCatalog());
+    addTearDown(engine.dispose);
     feed(alter, withData: withData);
     Widget surface = Align(
       alignment: Alignment.topLeft,
@@ -65,7 +65,7 @@ void main() {
         key: const Key('band'),
         width: 940,
         height: height,
-        child: Surface(surfaceContext: controller.contextFor('actions')),
+        child: A2uiSurface(surface: engine.surfaceOf('actions')!),
       ),
     );
     if (onAction != null) {
@@ -235,11 +235,11 @@ void main() {
     testWidgets('squelette peint par CanvasBoard dès createSurface', (
       tester,
     ) async {
-      controller = SurfaceController(catalogs: <Catalog>[genesisCatalog()]);
-      final CanvasBloc bloc = CanvasBloc(controller);
+      engine = GenesisEngine(catalog: genesisCatalog());
+      final CanvasBloc bloc = CanvasBloc(engine);
       addTearDown(() async {
         await bloc.close();
-        controller.dispose();
+        engine.dispose();
       });
       await tester.pumpWidget(
         app(
@@ -248,7 +248,7 @@ void main() {
             child: SizedBox(
               width: 940,
               height: 600 + CanvasBoard.actionsBandHeight,
-              child: CanvasBoard(controller: controller),
+              child: CanvasBoard(engine: engine),
             ),
           ),
         ),
@@ -258,7 +258,9 @@ void main() {
         GenesisContract.defaultCatalogId,
         variant: 'act2',
       ).first;
-      bloc.add(A2uiMessageReceived(a2ui.A2uiMessage.fromJson(create)));
+      bloc.add(
+        A2uiMessageReceived(a2ui.AgentToRendererMessage.fromJson(create)),
+      );
       for (var i = 0; i < 6; i++) {
         await tester.pump();
       }

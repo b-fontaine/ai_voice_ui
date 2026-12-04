@@ -60,7 +60,7 @@ Map<String, Object?> _data(String id, Object? value) => <String, Object?>{
   },
 };
 
-String _kind(a2ui.A2uiMessage m) =>
+String _kind(a2ui.AgentToRendererMessage m) =>
     m.toJson().keys.firstWhere((k) => k != 'version');
 
 void main() {
@@ -68,7 +68,7 @@ void main() {
   late List<String> rejected;
   late A2uiGate gate;
   late List<ValidatedEnvelope> validated;
-  late List<a2ui.A2uiMessage> accepted;
+  late List<a2ui.AgentToRendererMessage> accepted;
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
@@ -77,7 +77,7 @@ void main() {
     rejected = <String>[];
     gate = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
     validated = <ValidatedEnvelope>[];
-    accepted = <a2ui.A2uiMessage>[];
+    accepted = <a2ui.AgentToRendererMessage>[];
     gate.validatedBranch().listen(validated.add);
     gate.accepted.listen(accepted.add);
     gate.attach(input.stream);
@@ -251,7 +251,7 @@ void main() {
     final replay = StreamController<Replayed>();
     final second = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
     addTearDown(second.dispose);
-    final out = <a2ui.A2uiMessage>[];
+    final out = <a2ui.AgentToRendererMessage>[];
     final seen = <ValidatedEnvelope>[];
     second.validatedBranch().listen(seen.add);
     second.accepted.listen(out.add);

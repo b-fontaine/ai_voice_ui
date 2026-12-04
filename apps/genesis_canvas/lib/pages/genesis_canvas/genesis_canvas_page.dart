@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart' show CatalogImplementation;
 import 'package:feature_agent_activity/feature_agent_activity.dart'
     show
         AgentActivityBloc,
@@ -27,7 +28,8 @@ import 'package:feature_canvas/feature_canvas.dart'
         CanvasResetRequested,
         CanvasSourceStatus,
         CanvasSourceSubscribed,
-        CanvasState;
+        CanvasState,
+        GenesisEngine;
 import 'package:feature_catalog_shelf/feature_catalog_shelf.dart'
     show CatalogShelfBloc, CatalogShelfCleared, CatalogShelfSourceSubscribed;
 import 'package:feature_protocol_feed/feature_protocol_feed.dart'
@@ -81,7 +83,6 @@ import 'package:feature_voice_session/feature_voice_session.dart'
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:genui/genui.dart' show Catalog, SurfaceController;
 import 'package:get_it/get_it.dart';
 import 'package:shared_backend_channel/shared_backend_channel.dart'
     show CanvasActionClient, CanvasResetClient, CanvasResetResult;
@@ -126,30 +127,26 @@ class GenesisCanvasPage extends StatefulWidget {
   const GenesisCanvasPage({
     super.key,
     required this.getIt,
-    required this.catalogs,
+    required this.catalog,
     required this.snapshotFactory,
     required this.exitHandler,
     required this.errorSink,
     required this.settings,
     this.replay,
     this.onClosing,
-  }) : assert(
-         catalogs.length == 1,
-         'la page attend exactement un catalogue (source unique de son id)',
-       );
+  });
 
   /// Graphe de dépendances de cette app (instance propre, configurée par la
   /// couche `app`).
   final GetIt getIt;
 
-  /// Catalogue du moteur : exactement un.
-  final List<Catalog> catalogs;
+  /// Catalogue du moteur : un seul, sans catalogue de base (pdr-0007,
+  /// pdr-0014).
+  final CatalogImplementation catalog;
 
   /// Identifiant du catalogue que le validateur A2UI exige dans
-  /// `createSurface` : dérivé de [catalogs], jamais fourni à part.
-  String get catalogId =>
-      catalogs.single.catalogId ??
-      (throw StateError("le catalogue de la page n'a pas d'identifiant"));
+  /// `createSurface` : dérivé de [catalog], jamais fourni à part.
+  String get catalogId => catalog.id;
   final SnapshotFactory snapshotFactory;
   final ExitHandler exitHandler;
 
@@ -240,11 +237,9 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   // Affecté dans `initState` (abonné de la source, il porte un Ticker).
   late final OrbLevelController _orb;
 
-  // Canevas.
-  late final SurfaceController _controller = SurfaceController(
-    catalogs: widget.catalogs,
-  );
-  late final CanvasBloc _bloc = CanvasBloc(_controller);
+  // Canevas : la page construit le moteur et l'injecte (pdr-0057).
+  late final GenesisEngine _engine = GenesisEngine(catalog: widget.catalog);
+  late final CanvasBloc _bloc = CanvasBloc(_engine);
   // UNE instance du validateur A2UI pour la session, en direct comme en rejeu.
   late final A2uiGate _gate = A2uiGate(
     catalogId: widget.catalogId,
@@ -263,6 +258,10 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   /// Routeur du rejeu, pour observer l'ordre de fermeture dans les tests.
   @visibleForTesting
   ReplayRouter get router => _router;
+
+  /// Moteur A2UI, pour observer l'ordre de fermeture dans les tests.
+  @visibleForTesting
+  GenesisEngine get engine => _engine;
 
   // Seul flux qui entre dans le gate : vivant (ou scénario), enregistré au
   // passage ; le lecteur de rejeu s'y substituera. Créé dans `initState`.
@@ -319,7 +318,7 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
     super.initState();
     // Écoute dès la création : le moteur ne rejoue pas les erreurs passées.
     _engineErrors = EngineErrorWatcher(
-      onSubmit: _controller.onSubmit,
+      engine: _engine,
       errorSink: widget.errorSink,
     );
     _lifecycle = AppLifecycleListener(
@@ -690,8 +689,8 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   static const int _maxSettleFrames = 10;
 
   Future<void> _captureWhenSettled() async {
-    // Au moins une frame (genui construit la surface), puis tant qu'une frame
-    // reste programmée (validation asynchrone), dans la limite du plafond.
+    // Au moins une frame (le moteur construit la surface), puis tant qu'une
+    // frame reste programmée, dans la limite du plafond.
     final binding = WidgetsBinding.instance;
     var frames = 0;
     do {
@@ -781,7 +780,8 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   ///    écoute, par la page) puis du canevas ;
   /// 7. Blocs du panneau du protocole, de l'étagère et de la régie : ils
   ///    lisent le gate, donc ils ne se ferment qu'après lui ;
-  /// 8. moteur genui, une fois le Bloc du canevas fermé.
+  /// 8. surveillance des erreurs du moteur, puis moteur A2UI : une fois le
+  ///    Bloc du canevas fermé, plus rien ne lui applique de message.
   Future<void> _shutdown() async {
     final bound = _settings.sessionCloseTimeout;
     await _step('Bloc de session', _voiceBloc.close);
@@ -799,7 +799,7 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
     await _step('Bloc de l\'étagère', _shelfBloc.close);
     await _step('Bloc de la régie', _stageBloc.close);
     await _step('surveillance du moteur', _engineErrors.dispose);
-    _controller.dispose();
+    _engine.dispose();
   }
 
   Future<void> _step(
@@ -842,7 +842,7 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
         enabled: !_scenarioMode && !replaying,
         child: CanvasBoard(
           key: const Key('canvas-board'),
-          controller: _controller,
+          engine: _engine,
           highlight: _highlight,
           generation: _generation,
         ),

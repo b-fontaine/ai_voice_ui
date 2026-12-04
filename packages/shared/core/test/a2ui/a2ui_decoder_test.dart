@@ -10,7 +10,12 @@ void main() {
       },
       'updateComponents': {
         'version': 'v0.9',
-        'updateComponents': {'surfaceId': 's1', 'components': <Object?>[]},
+        'updateComponents': {
+          'surfaceId': 's1',
+          'components': <Object?>[
+            {'id': 'root', 'component': 'KeyIndicator'},
+          ],
+        },
       },
       'updateDataModel': {
         'version': 'v0.9',
@@ -46,6 +51,49 @@ void main() {
         () => A2uiDecoder.decode({
           'version': 'v0.8',
           'createSurface': <String, Object?>{},
+        }),
+        throwsA(isA<A2uiDecodeException>()),
+      );
+    });
+
+    // `a2ui_core` lit aussi v0.9.1 et 1.0 : la démo reste sur v0.9 exactement
+    // (pdr-0096 D1).
+    for (final String version in <String>['v0.9.1', '1.0']) {
+      test('refuse la version $version, pourtant lue par le moteur', () {
+        expect(
+          () => A2uiDecoder.decode({
+            'version': version,
+            'deleteSurface': {'surfaceId': 's1'},
+          }),
+          throwsA(isA<A2uiDecodeException>()),
+        );
+      });
+    }
+
+    test('refuse un message sans version', () {
+      expect(
+        () => A2uiDecoder.decode({
+          'deleteSurface': {'surfaceId': 's1'},
+        }),
+        throwsA(isA<A2uiDecodeException>()),
+      );
+    });
+
+    test('refuse un champ inconnu dans le corps', () {
+      expect(
+        () => A2uiDecoder.decode({
+          'version': 'v0.9',
+          'createSurface': {'surfaceId': 's1', 'catalogId': 'c', 'extra': 1},
+        }),
+        throwsA(isA<A2uiDecodeException>()),
+      );
+    });
+
+    test('refuse un updateComponents sans composant', () {
+      expect(
+        () => A2uiDecoder.decode({
+          'version': 'v0.9',
+          'updateComponents': {'surfaceId': 's1', 'components': <Object?>[]},
         }),
         throwsA(isA<A2uiDecodeException>()),
       );

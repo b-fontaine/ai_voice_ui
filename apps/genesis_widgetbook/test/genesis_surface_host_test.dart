@@ -55,7 +55,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('données : le texte du contrat apparaît (SurfaceController)', (
+  testWidgets('données : le texte du contrat apparaît (moteur A2UI)', (
     tester,
   ) async {
     await _pump(

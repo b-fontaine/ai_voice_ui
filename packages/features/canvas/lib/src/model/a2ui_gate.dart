@@ -37,12 +37,15 @@ class A2uiGate {
         writableSubPaths: GenesisContract.writableSubPaths,
       );
 
+  /// Version des `deleteSurface` locaux de compensation (pdr-0096 D1).
+  static const String _version = 'v0.9';
+
   /// Reçoit le code de refus (valeur de [ValidationCodes]).
   final void Function(String code)? onRejected;
 
   final GenesisMessageValidator _validator;
-  final StreamController<a2ui.A2uiMessage> _accepted =
-      StreamController<a2ui.A2uiMessage>();
+  final StreamController<a2ui.AgentToRendererMessage> _accepted =
+      StreamController<a2ui.AgentToRendererMessage>();
   final List<StreamController<ValidatedEnvelope>> _branches =
       <StreamController<ValidatedEnvelope>>[];
   StreamSubscription<SessionEvent>? _subscription;
@@ -64,7 +67,7 @@ class A2uiGate {
   }
 
   /// Messages à appliquer au canevas, dans l'ordre.
-  Stream<a2ui.A2uiMessage> get accepted => _accepted.stream;
+  Stream<a2ui.AgentToRendererMessage> get accepted => _accepted.stream;
 
   /// Adapte un flux de rejeu (des bruts) au flux unique de `SessionEvent`.
   /// `raw` est le JSON **brut** du message, tel qu'il a été lu (sans agent ni
@@ -96,7 +99,7 @@ class A2uiGate {
 
   void _onEvent(SessionEvent event) {
     if (event is! A2uiEnvelopeReceived || _disposed) return;
-    final a2ui.A2uiMessage? decoded = _decode(event.raw);
+    final a2ui.AgentToRendererMessage? decoded = _decode(event.raw);
     final ValidatedEnvelope envelope = _validator.check(
       event.raw,
       agent: event.agent,
@@ -116,15 +119,18 @@ class A2uiGate {
         break;
     }
     for (final String surfaceId in envelope.compensations) {
-      _accepted.add(a2ui.DeleteSurfaceMessage(surfaceId: surfaceId));
+      _accepted.add(
+        a2ui.DeleteSurfaceMessage(version: _version, surfaceId: surfaceId),
+      );
     }
   }
 
-  /// Décode une copie profonde et modifiable de [raw] (le moteur range les
-  /// valeurs par référence et les modifie en place ; le brut du journal est
-  /// gelé). `null` si le moteur refuse le message : le gate ne choisit
-  /// lui-même aucun code, le validateur s'en charge.
-  static a2ui.A2uiMessage? _decode(Map<String, Object?> raw) {
+  /// Décode une copie profonde et modifiable de [raw] : le message décodé
+  /// garde ses listes et objets par référence, et le moteur ne doit partager
+  /// aucune valeur avec le brut du journal, qui est gelé. `null` si le moteur
+  /// refuse le message : le gate ne choisit lui-même aucun code, le validateur
+  /// s'en charge.
+  static a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
     try {
       return A2uiDecoder.decode(_mutableCopy(raw));
     } on A2uiDecodeException {

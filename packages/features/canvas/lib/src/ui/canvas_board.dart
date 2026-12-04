@@ -1,8 +1,10 @@
+import 'package:a2ui_core/a2ui_core.dart' show SurfaceModel;
+import 'package:a2ui_flutter/a2ui_flutter.dart'
+    show A2uiSurface, ComponentImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:genui/genui.dart' show Surface, SurfaceController;
 import 'package:shared_design_system/shared_design_system.dart'
     show
         DsGenFrame,
@@ -13,6 +15,7 @@ import 'package:shared_design_system/shared_design_system.dart'
         SceneRadius,
         SceneTheme;
 
+import '../engine/genesis_engine.dart';
 import '../model/canvas_bloc.dart';
 import '../model/canvas_state.dart';
 import 'dashed_outline_painter.dart';
@@ -22,13 +25,12 @@ import 'surface_restored.dart';
 /// Grille des surfaces actives (FR-01). Vide tant qu'aucune surface n'existe.
 ///
 /// La disposition est tenue par l'app, pas par l'IA (pdr-0015). Le
-/// [controller] est celui que le `CanvasBloc` alimente ; il est injecté.
+/// [engine] est celui que le `CanvasBloc` alimente ; il est injecté.
 ///
 /// Chaque surface a sa cellule `surface-<id>` dès `createSurface`. Le board
-/// peint lui-même le squelette tant que la phase est `skeleton` : avec genui
-/// 0.10.4 le `defaultBuilder` de `Surface` ne s'affiche jamais après
-/// `createSurface` (la définition existe, sans `root`). `Surface` n'est montée
-/// qu'à partir de `updateComponents`.
+/// peint lui-même le squelette tant que la phase **du Bloc** est `skeleton` :
+/// `A2uiSurface` ne rend rien (`SizedBox.shrink`) tant que la surface n'a pas
+/// de `root`. `A2uiSurface` n'est montée qu'à partir de `updateComponents`.
 ///
 /// La Barre d'actions est un **bandeau** sous la grille, de largeur égale et
 /// de hauteur [actionsBandHeight], réservée dès la première surface : la grille
@@ -48,7 +50,7 @@ import 'surface_restored.dart';
 class CanvasBoard extends StatefulWidget {
   const CanvasBoard({
     super.key,
-    required this.controller,
+    required this.engine,
     this.highlight = const _NoHighlight(),
     this.generation = const _NoGeneration(),
   });
@@ -56,7 +58,7 @@ class CanvasBoard extends StatefulWidget {
   /// Hauteur réservée au bandeau de la Barre d'actions.
   static const double actionsBandHeight = 72;
 
-  final SurfaceController controller;
+  final GenesisEngine engine;
 
   /// Surface du message en cours du panneau du protocole (D2) : elle reçoit un
   /// contour pointillé `highlight-<id>` si elle est présente dans le canevas
@@ -117,7 +119,7 @@ class _CanvasBoardState extends State<CanvasBoard> {
     id,
     () => _SurfaceCell(
       id: id,
-      controller: widget.controller,
+      engine: widget.engine,
       highlight: widget.highlight,
       generation: widget.generation,
       restored: _firstBuild,
@@ -131,7 +133,7 @@ class _CanvasBoardState extends State<CanvasBoard> {
   @override
   void didUpdateWidget(CanvasBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller ||
+    if (oldWidget.engine != widget.engine ||
         oldWidget.highlight != widget.highlight ||
         oldWidget.generation != widget.generation) {
       _cells.clear();
@@ -194,14 +196,14 @@ class _CanvasBoardState extends State<CanvasBoard> {
 class _SurfaceCell extends StatelessWidget {
   const _SurfaceCell({
     required this.id,
-    required this.controller,
+    required this.engine,
     required this.highlight,
     required this.generation,
     required this.restored,
   });
 
   final String id;
-  final SurfaceController controller;
+  final GenesisEngine engine;
   final ValueListenable<String?> highlight;
   final ValueListenable<GenerationTarget?> generation;
 
@@ -245,7 +247,7 @@ class _SurfaceCell extends StatelessWidget {
               child: ClipRect(
                 child: _SurfaceAppearance(
                   id: id,
-                  controller: controller,
+                  engine: engine,
                   phase: phase,
                   restored: restored,
                 ),
@@ -276,7 +278,7 @@ class _SurfaceCell extends StatelessWidget {
 /// Passage du squelette aux composants d'une surface (D-06, pdr-0075 D3).
 ///
 /// Tant que la phase est `skeleton`, le squelette est seul à l'écran. Au
-/// passage aux composants, le squelette part aussitôt et la `Surface` est
+/// passage aux composants, le squelette part aussitôt et l'`A2uiSurface` est
 /// montée une fois pour toutes dans un [DsRise] (son `State` n'est jamais
 /// recréé) : elle apparaît en fondu, de flou et de 10 px
 /// vers sa place (`gc-rise`, pdr-0087 / pdr-0088 F5). La durée vient de
@@ -290,13 +292,13 @@ class _SurfaceCell extends StatelessWidget {
 class _SurfaceAppearance extends StatefulWidget {
   const _SurfaceAppearance({
     required this.id,
-    required this.controller,
+    required this.engine,
     required this.phase,
     required this.restored,
   });
 
   final String id;
-  final SurfaceController controller;
+  final GenesisEngine engine;
   final SurfacePhase phase;
 
   /// Surface déjà présente au premier rendu du canevas : pas d'apparition.
@@ -320,15 +322,20 @@ class _SurfaceAppearanceState extends State<_SurfaceAppearance> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.phase == SurfacePhase.skeleton) {
+    // Une surface absente du moteur garde son squelette : jamais une cellule
+    // vide sans explication (spec 022, point 4).
+    final SurfaceModel<ComponentImplementation>? surface = widget.engine
+        .surfaceOf(widget.id);
+    if (widget.phase == SurfacePhase.skeleton || surface == null) {
       return DsSkeleton(key: ValueKey<String>('skeleton-${widget.id}'));
     }
     return DsRise(
       settled: _settled,
-      // La `Surface` est construite une fois : seul l'habillage suit l'image.
+      // L'`A2uiSurface` est construite une fois : seul l'habillage suit
+      // l'image.
       child: SurfaceRestored(
         restored: _settled,
-        child: Surface(surfaceContext: widget.controller.contextFor(widget.id)),
+        child: A2uiSurface(surface: surface),
       ),
     );
   }

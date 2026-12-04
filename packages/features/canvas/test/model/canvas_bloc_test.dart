@@ -1,26 +1,23 @@
 import 'dart:async';
 
-import 'package:a2ui_core/a2ui_core.dart' show A2uiMessage;
+import 'package:a2ui_core/a2ui_core.dart' show AgentToRendererMessage;
+import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:genui/genui.dart'
-    show BasicCatalogItems, Catalog, SurfaceController;
 
 import 'package:testing_bloc_harness/testing_bloc_harness.dart';
 
 import '../support/messages.dart';
 
 void main() {
-  late SurfaceController controller;
+  late GenesisEngine engine;
   late CanvasBloc bloc;
 
   setUp(() {
-    controller = SurfaceController(
-      catalogs: <Catalog>[BasicCatalogItems.asCatalog()],
-    );
-    bloc = CanvasBloc(controller);
+    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    bloc = CanvasBloc(engine);
   });
-  tearDown(() => controller.dispose());
+  tearDown(() => engine.dispose());
 
   test("l'état initial est un canevas vide", () async {
     expect(bloc.state.surfaceIds, isEmpty);
@@ -44,7 +41,7 @@ void main() {
       SurfacePhase.components,
       SurfacePhase.data,
     ]);
-    expect(controller.activeSurfaceIds, <String>['s']);
+    expect(engine.surfaceIds, <String>['s']);
   });
 
   test("A2uiMessageReceived deleteSurface retire la surface du moteur et de l'état", () async {
@@ -58,7 +55,7 @@ void main() {
       <String>['s'],
       <String>[],
     ]);
-    expect(controller.activeSurfaceIds, isEmpty);
+    expect(engine.surfaceIds, isEmpty);
   });
 
   test(
@@ -72,13 +69,46 @@ void main() {
       });
 
       expect(states.last.surfaceIds, isEmpty);
-      expect(controller.activeSurfaceIds, isEmpty);
+      expect(engine.surfaceIds, isEmpty);
     },
   );
 
+  group('message refusé par le moteur : état du Bloc inchangé', () {
+    test('updateComponents refusé : la surface reste en squelette', () async {
+      final states = await statesAfter(bloc, (b) {
+        b
+          ..add(A2uiMessageReceived(createSurface('s')))
+          ..add(A2uiMessageReceived(updateUnknownComponent('s')));
+      });
+
+      expect(states.last.phaseOf('s'), SurfacePhase.skeleton);
+    });
+
+    test('createSurface refusé : aucune surface ajoutée', () async {
+      final states = await statesAfter(bloc, (b) {
+        b.add(A2uiMessageReceived(createSurfaceOnUnknownCatalog('s')));
+      });
+
+      expect(states.map((s) => s.surfaceIds), everyElement(isEmpty));
+      expect(bloc.state.surfaceIds, isEmpty);
+    });
+
+    test('createSurface en double : la phase atteinte est gardée', () async {
+      final states = await statesAfter(bloc, (b) {
+        b
+          ..add(A2uiMessageReceived(createSurface('s')))
+          ..add(A2uiMessageReceived(updateComponents('s', 'Texte')))
+          ..add(A2uiMessageReceived(createSurface('s')));
+      });
+
+      expect(states.last.phaseOf('s'), SurfacePhase.components);
+      expect(engine.surfaceIds, <String>['s']);
+    });
+  });
+
   group('CanvasSourceSubscribed', () {
     test('flux terminé : playing puis completed, messages appliqués', () async {
-      final source = StreamController<A2uiMessage>();
+      final source = StreamController<AgentToRendererMessage>();
       final states = await statesAfter(bloc, (b) async {
         b.add(CanvasSourceSubscribed(source.stream));
         await Future<void>.delayed(Duration.zero);
@@ -96,7 +126,7 @@ void main() {
     });
 
     test('erreur du flux : failed avec le message', () async {
-      final source = StreamController<A2uiMessage>();
+      final source = StreamController<AgentToRendererMessage>();
       final states = await statesAfter(bloc, (b) async {
         b.add(CanvasSourceSubscribed(source.stream));
         await Future<void>.delayed(Duration.zero);
@@ -115,7 +145,7 @@ void main() {
 
     test("close() pendant le flux annule l'abonnement", () async {
       var cancelled = false;
-      final source = StreamController<A2uiMessage>(
+      final source = StreamController<AgentToRendererMessage>(
         onCancel: () => cancelled = true,
       );
       bloc.add(CanvasSourceSubscribed(source.stream));
