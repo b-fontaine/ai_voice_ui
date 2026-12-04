@@ -64,8 +64,8 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 - [x] T16 Flutter — **Widgetbook** : les stories des 6 composants et des surfaces rejouées s'affichent par le nouveau moteur · test d'abord : `genesis_surface_host_test` et `widgetbook_test` sans erreur sur `onError`, et moteur libéré au démontage.
 
 ## Clôture
-- [ ] T90 `tools/loop/gate.sh --full` vert ; `app-smoke.sh act1-replay` et `act2-replay` comparés à la capture de `main` (rejeu d'un journal enregistré avant la migration)
-- [ ] T91 Revue architect-reviewer + refactorisations
+- [x] T90 `tools/loop/gate.sh --full` vert ; `app-smoke.sh act1-replay` et `act2-replay` comparés à la capture de `main` (rejeu d'un journal enregistré avant la migration)
+- [x] T91 Revue architect-reviewer + refactorisations
 - [ ] T92 Docs (session principale) :
   - compléter la PDR de T03 (configuration `strict` ou `relaxed` retenue, faits constatés) ;
   - `product/architecture/` (stack, frontend, frontend-screen, replay, overview, security) ;
