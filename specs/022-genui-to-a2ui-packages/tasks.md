@@ -53,15 +53,15 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - « Remettre à vide » suivi aussitôt d'un `createSurface` vivant de même id.
 
   Attendu : `EngineErrorWatcher.count == 0` et la surface rendue. En plus, l'acte 2 met à jour sur place sans recréer : même `State` d'`A2uiSurface`. Si un test est rouge, la remise à vide du moteur passe par le handler `sequential` du Bloc.
-- [ ] T14 Flutter — **message accepté par le validateur, refusé par le moteur** (points 4 et 5, revue P6) · test d'abord : test de page avec un validateur qui accepte et un message que le moteur refuse. Attendu :
+- [x] T14 Flutter — **message accepté par le validateur, refusé par le moteur** (points 4 et 5, revue P6) · test d'abord : test de page avec un validateur qui accepte et un message que le moteur refuse. Attendu :
   - rien au canevas, qui garde son squelette et jamais une cellule vide muette ;
   - une ligne sur `errorSink` ;
   - le panneau montre « accepté » ;
   - en mode capture, le code de sortie vaut 1.
-- [ ] T15 Flutter — **liaison et copie du data model** (point 6) · test d'abord :
+- [x] T15 Flutter — **liaison et copie du data model** (point 6) · test d'abord :
   - un `updateDataModel` sur un sous-chemin (cascade de la checklist) re-rend la cellule ;
   - `a2ui_journal_test` : modifier le data model du moteur ne change pas l'entrée du journal, qui redécode depuis le brut.
-- [ ] T16 Flutter — **Widgetbook** : les stories des 6 composants et des surfaces rejouées s'affichent par le nouveau moteur · test d'abord : `genesis_surface_host_test` et `widgetbook_test` sans erreur sur `onError`, et moteur libéré au démontage.
+- [x] T16 Flutter — **Widgetbook** : les stories des 6 composants et des surfaces rejouées s'affichent par le nouveau moteur · test d'abord : `genesis_surface_host_test` et `widgetbook_test` sans erreur sur `onError`, et moteur libéré au démontage.
 
 ## Clôture
 - [ ] T90 `tools/loop/gate.sh --full` vert ; `app-smoke.sh act1-replay` et `act2-replay` comparés à la capture de `main` (rejeu d'un journal enregistré avant la migration)
