@@ -3,9 +3,9 @@ id: proto-a2a-go-v03-compat
 title: a2a-go v2 face à un client A2A v0.3 (genui_a2a) — binding a2av0
 tags: [a2a, go, a2acompat, json-rpc, genui, compat]
 status: verified
-updated: 2026-10-29
-sources: [https://github.com/a2aproject/a2a-go, https://pub.dev/packages/genui_a2a]
-links: [ma-backend-sdk-go, genui-a2a-connector, proto-a2a-bindings, proto-a2a-dart-sdk, proto-a2a-agent-card]
+updated: 2026-12-04
+sources: [https://github.com/a2aproject/a2a-go, https://pub.dev/packages/genui_a2a, https://github.com/a2aproject/a2a-go/releases/tag/v2.9.0]
+links: [ma-backend-sdk-go, proto-a2a-go-v2-9-changes, genui-a2a-connector, proto-a2a-bindings, proto-a2a-dart-sdk, proto-a2a-agent-card]
 ---
 # Servir `genui_a2a` avec `a2a-go/v2` : monter le handler `a2av0`, pas le natif
 
@@ -25,3 +25,4 @@ Vérifié le 2026-10-29 (code lu et essai de bout en bout) avec `github.com/a2ap
 - Le magasin de tâches en mémoire copie les tâches par `gob` : un `[]map[string]any` dans une part fait passer la tâche en `failed` (`gob: type not registered…`). N'utiliser que `map[string]any` et `[]any`.
 - `genui_a2a` ne pose jamais `message.taskId`, seulement `referenceTaskIds` : chaque tour crée une nouvelle tâche dans le même `contextId`.
 - `A2uiAgentConnector.sendEvent` (`message/send`) jette la réponse : une mise à jour A2UI renvoyée par ce chemin n'atteint jamais `connector.stream`. Passer par `connectAndSend`.
+- **Non revérifié en a2a-go 2.9.0 (2026-12-04).** Ce chemin v0.3 a été validé en v2.7.0. 2.9.0 change le serveur (historique borné par `Config.HistoryLength`, `contextId` posé sur une réponse `Message` qui n'en a pas et `taskId` effacé, push config absente → `TaskNotFound`) et le client ([[proto-a2a-go-v2-9-changes]]) : rejouer l'essai de bout en bout avec `genui_a2a` avant de monter.

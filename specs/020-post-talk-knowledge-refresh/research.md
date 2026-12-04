@@ -75,6 +75,8 @@ Non revérifié (pistes de la recherche, à confirmer par 020) : spécification 
 | `bdd_widget_test` | 3.0.4 | 3.1.0 (2026-11-13) | mineure | pub.dev |
 | `widgetbook` | 4.0.0-beta.14 | 4.0.0-beta.15 (2026-11-02) ; **pas de 4.0 stable** (stable = 3.25.0) | pré-version | pub.dev |
 | `test` | 1.31.1 | 1.33.0 | mineure, liée à `test_api` du SDK | pub.dev |
+
+> **Corrigé par 021 (2026-12-04, essais de résolution sous le SDK 3.50.1, `specs/021-flutter-3-50-dependency-bump/research.md` § 4-5)** : `test` 1.33.0 exige `test_api` 0.7.15, le SDK 3.50.1 épingle 0.7.14 → la version retenue est **1.32.0** ; `build_runner` 2.17.1 et `bdd_widget_test` 3.1.0 exigent `build` 5, bloqué par `injectable_generator` 3.1.3 et `widgetbook` (`build ^4`) → `build_runner` reste 2.16.1, `bdd_widget_test` passe à 3.0.5. Les changements cassants de Flutter 3.50 (dépréciation de `package:flutter/material.dart`, `material_ui`) et les changelogs de `widgetbook` beta.15, `bdd_widget_test` 3.1.0 et `flutter_webrtc` 1.7.0 ont été lus par 021.
 | `get_it`, `injectable`, `injectable_generator`, `freezed`, `http`, `web_socket_channel`, `flutter_lints`, `collection`, `meta`, `crypto`, `fake_async` | — | inchangés | à jour | pub.dev |
 
 Non vérifié : la liste des changements cassants de Flutter 3.50 et Dart 3.14 (page « breaking changes » de docs.flutter.dev), dont le découplage Material (`material_ui`). À lire par 021 avant la montée.

@@ -4,8 +4,8 @@ publish_to: none
 version: 0.1.0+1
 
 environment:
-  sdk: 3.13.7
-  flutter: 3.47.9
+  sdk: 3.14.0
+  flutter: 3.50.1
 resolution: workspace
 
 dependencies:
@@ -30,11 +30,12 @@ dependencies:
     path: ../../packages/features/voice_session
   flutter:
     sdk: flutter
-  flutter_bloc: 9.1.1
-  flutter_webrtc: 1.6.3
+  flutter_bloc: 9.1.2
+  flutter_webrtc: 1.7.0
   genui: 0.10.4
   get_it: 9.3.0
   injectable: 3.0.0
+  material_ui: 1.12.0
   shared_backend_channel:
     path: ../../packages/shared/backend_channel
   shared_core:
@@ -43,7 +44,7 @@ dependencies:
     path: ../../packages/shared/design_system
 
 dev_dependencies:
-  bdd_widget_test: 3.0.4
+  bdd_widget_test: 3.0.5
   build_runner: 2.16.1
   flutter_lints: 6.0.0
   flutter_test:

@@ -5,7 +5,7 @@ tags: [fake_async, time, streams, realtime-voice, reconnect]
 status: verified
 updated: 2026-10-26
 sources: [https://pub.dev/packages/fake_async, https://pub.dev/documentation/fake_async/latest/fake_async/FakeAsync-class.html]
-links: [test-realtime-fake-runner, test-bloc-test, bloc-emit-foreach]
+links: [test-realtime-fake-runner, test-bloc-test, bloc-emit-foreach, test-flutter-teardown-invariants]
 ---
 # Contrôler le temps plutôt que l'attendre
 

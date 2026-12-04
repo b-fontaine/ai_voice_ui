@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:entity_session/entity_session.dart';
 import 'package:feature_agent_activity/feature_agent_activity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart'
@@ -239,7 +239,7 @@ void main() {
   );
 
   testWidgets('ordre fixe, rail de 96 px, noms jamais abrégés', (tester) async {
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     await plan(tester);
     expect(tester.getSize(key('agents-rail')).height, 96);
     final List<double> lefts = <double>[

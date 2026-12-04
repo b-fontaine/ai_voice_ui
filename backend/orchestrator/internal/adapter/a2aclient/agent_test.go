@@ -2,6 +2,7 @@ package a2aclient_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -45,6 +46,10 @@ type testServer struct {
 	rewriteID   atomic.Bool  // true : le taskId des événements est modifié après la tâche initiale
 	truncate    atomic.Bool  // true : le flux SSE est fermé proprement après son premier événement
 	extraTags   atomic.Value // []string : tags ajoutés au skill « other » de la carte
+	httpStatus  atomic.Int32 // ≠ 0 : POST répond ce statut HTTP, sans corps JSON-RPC
+	unknownEv   atomic.Bool  // true : un événement de type inconnu précède l'état completed
+	unknownSent atomic.Int32 // nombre d'événements inconnus effectivement écrits
+	unknownRepl atomic.Bool  // true : l'événement inconnu remplace l'état completed
 }
 
 func (s *testServer) CardURL() string { return s.URL + a2asrv.WellKnownAgentCardPath }
@@ -67,6 +72,14 @@ func startServer(t *testing.T, sc script) *testServer {
 	mux := http.NewServeMux()
 	rpc := a2asrv.NewJSONRPCHandler(handler)
 	mux.HandleFunc("POST /{$}", func(w http.ResponseWriter, r *http.Request) {
+		if code := int(s.httpStatus.Load()); code != 0 {
+			http.Error(w, http.StatusText(code), code)
+			return
+		}
+		if s.unknownEv.Load() {
+			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w, sent: &s.unknownSent, replace: s.unknownRepl.Load()}, r)
+			return
+		}
 		if s.rewriteID.Load() {
 			rpc.ServeHTTP(&idRewriter{ResponseWriter: w}, r)
 			return
@@ -985,3 +998,150 @@ func TestCardNameSanitized(t *testing.T) {
 		})
 	}
 }
+
+// Caractérisation (021, T21) : comportement observable par l'orchestrateur quand le
+// flux est refusé par un statut HTTP sans corps JSON-RPC. a2a-go 2.9.0 (#595) en
+// fait un *a2a.Error au lieu d'une erreur simple ; la classification ne doit pas
+// changer : un seul UpdateFailed, AgentUnreachable, sans tâche ni hôte.
+func TestSendHTTPStatusWithoutJSONRPCBody(t *testing.T) {
+	for _, code := range []int{http.StatusInternalServerError, http.StatusUnauthorized, http.StatusForbidden} {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			s := startServer(t, func(context.Context, *a2asrv.ExecutorContext, func(a2a.Event) bool) {
+				t.Errorf("l'exécuteur ne doit pas être appelé")
+			})
+			s.httpStatus.Store(int32(code))
+			us := collect(t, newAgent(t, s), context.Background(), "q", "ctx")
+			if len(us) != 1 || us[0].Kind != port.UpdateFailed {
+				t.Fatalf("mises à jour = %+v, attendu un seul UpdateFailed", us)
+			}
+			if us[0].TaskID != "" {
+				t.Errorf("TaskID = %q, attendu vide", us[0].TaskID)
+			}
+			var ae *port.AgentError
+			if !errors.As(us[0].Err, &ae) || ae.Kind != port.AgentUnreachable || ae.Reason != "flux interrompu" {
+				t.Fatalf("Err = %#v, attendu *AgentError{Unreachable, « flux interrompu »}", us[0].Err)
+			}
+			if msg := us[0].Err.Error(); strings.Contains(msg, "127.0.0.1") || strings.Contains(msg, "HTTP") {
+				t.Errorf("le message d'erreur expose le transport : %q", msg)
+			}
+			if n := s.cancelCalls.Load(); n != 0 {
+				t.Errorf("%d CancelTask sans tâche connue", n)
+			}
+		})
+	}
+}
+
+// Événement de flux de type inconnu (021, T21) : depuis a2a-go 2.9.0 (#532,
+// compatibilité ascendante), le client A2A ignore une réponse de flux d'un type
+// qu'il ne connaît pas ; l'adaptateur ne la voit donc pas et la tâche se poursuit.
+// Avant 2.9.0, le flux s'arrêtait en erreur et la tâche échouait (AgentFailed).
+// Nos agents n'émettent pas de tel événement : ce cas ne vient que d'un agent tiers.
+func TestSendUnknownStreamEventIsSkipped(t *testing.T) {
+	s := startServer(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
+		emit(state(ec, a2a.TaskStateCompleted))
+	})
+	s.unknownEv.Store(true)
+	us := collect(t, newAgent(t, s), context.Background(), "q", "ctx")
+	if n := s.unknownSent.Load(); n != 1 {
+		t.Fatalf("%d événements inconnus émis, attendu 1", n)
+	}
+	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateCompleted}
+	if got := kinds(us); !reflect.DeepEqual(got, want) {
+		t.Fatalf("natures = %v, attendu %v (%+v)", got, want, us)
+	}
+	done := us[1]
+	if done.TaskID == "" || done.TaskID != us[0].TaskID {
+		t.Errorf("TaskID de la fin = %q, attendu %q", done.TaskID, us[0].TaskID)
+	}
+	if done.Err != nil {
+		t.Errorf("Err = %v, attendu nil", done.Err)
+	}
+	if n := s.cancelCalls.Load(); n != 0 {
+		t.Errorf("%d CancelTask pour une tâche terminée", n)
+	}
+}
+
+// Sous-cas du précédent : l'événement inconnu remplace l'état completed. Le saut
+// introduit par a2a-go 2.9.0 (#532) ne doit pas devenir un succès silencieux :
+// le flux se termine sans état final et la tâche échoue (AgentProtocol).
+func TestSendUnknownStreamEventReplacingCompletedFails(t *testing.T) {
+	s := startServer(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
+		emit(state(ec, a2a.TaskStateCompleted))
+	})
+	s.unknownEv.Store(true)
+	s.unknownRepl.Store(true)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	us := collect(t, newAgent(t, s), ctx, "q", "ctx")
+	if n := s.unknownSent.Load(); n != 1 {
+		t.Fatalf("%d événements inconnus émis, attendu 1", n)
+	}
+	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateFailed}
+	if got := kinds(us); !reflect.DeepEqual(got, want) {
+		t.Fatalf("natures = %v, attendu %v (%+v)", got, want, us)
+	}
+	var ae *port.AgentError
+	if !errors.As(us[1].Err, &ae) || ae.Kind != port.AgentProtocol || ae.Reason != "flux terminé sans état final" {
+		t.Fatalf("Err = %#v, attendu *AgentError{Protocol, « flux terminé sans état final »}", us[1].Err)
+	}
+}
+
+// unknownEventInjector insère, avant l'événement SSE qui porte l'état completed,
+// un événement JSON-RPC dont le résultat est d'un type inconnu du protocole.
+// Avec replace, l'événement inconnu prend la place de l'état completed, qui
+// n'est pas transmis.
+type unknownEventInjector struct {
+	http.ResponseWriter
+	sent    *atomic.Int32
+	replace bool
+	buf     []byte
+}
+
+// rpcID renvoie l'id JSON-RPC brut de la ligne « data: » d'un événement SSE,
+// quel que soit l'ordre des champs (la tâche du résultat a aussi un champ id).
+func rpcID(ev []byte) (json.RawMessage, bool) {
+	for line := range strings.Lines(string(ev)) {
+		data, ok := strings.CutPrefix(strings.TrimRight(line, "\r\n"), "data:")
+		if !ok {
+			continue
+		}
+		var env struct {
+			ID json.RawMessage `json:"id"`
+		}
+		if err := json.Unmarshal([]byte(strings.TrimSpace(data)), &env); err != nil || len(env.ID) == 0 {
+			return nil, false
+		}
+		return env.ID, true
+	}
+	return nil, false
+}
+
+func (u *unknownEventInjector) Write(p []byte) (int, error) {
+	u.buf = append(u.buf, p...)
+	for {
+		i := strings.Index(string(u.buf), "\n\n")
+		if i < 0 {
+			return len(p), nil
+		}
+		ev := u.buf[:i+2]
+		completed := strings.Contains(string(ev), string(a2a.TaskStateCompleted))
+		if completed {
+			// Sans id lisible, rien n'est injecté : le compteur sent le révèle.
+			if id, ok := rpcID(ev); ok {
+				unknown := `data: {"jsonrpc":"2.0","id":` + string(id) + `,"result":{"futureEvent":{"taskId":"x"}}}` + "\n\n"
+				if _, err := u.ResponseWriter.Write([]byte(unknown)); err != nil {
+					return 0, err
+				}
+				u.sent.Add(1)
+			}
+		}
+		if !completed || !u.replace {
+			if _, err := u.ResponseWriter.Write(ev); err != nil {
+				return 0, err
+			}
+		}
+		u.buf = u.buf[i+2:]
+	}
+}
+
+func (u *unknownEventInjector) Flush() { u.ResponseWriter.(http.Flusher).Flush() }

@@ -1,6 +1,6 @@
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
 import 'package:feature_canvas/feature_canvas.dart' show A2uiMessageReceived;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genui/genui.dart' show Surface;

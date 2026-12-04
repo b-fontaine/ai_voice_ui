@@ -1,6 +1,6 @@
 # Orchestrateur Genesis Canvas : image minimale, non-root (pdr-0029, pdr-0047).
 # Contexte de build : backend/orchestrator.
-FROM golang:1.27.3@sha256:2920bb124f1a2e12a1d39f0cab756ae0068441ee1da7655dec7f5e374944095b AS build
+FROM golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

@@ -3,8 +3,8 @@ description: Workspace pub racine de Genesis Canvas (une seule r√©solution de d√
 publish_to: none
 
 environment:
-  sdk: 3.13.7
-  flutter: 3.47.9
+  sdk: 3.14.0
+  flutter: 3.50.1
 
 workspace:
   - apps/genesis_canvas

@@ -3,9 +3,9 @@ id: bloc-event-transformers
 title: Event transformers (bloc_concurrency)
 tags: [bloc, concurrency, transformer, voice, race-condition]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/bloc_concurrency, https://engineering.verygood.ventures/development/state_management/bloc_event_transformers/, https://github.com/felangel/bloc/blob/master/packages/bloc/lib/src/bloc.dart]
-links: [bloc-emit-foreach, bloc-no-cubit, test-bloc-test]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/bloc_concurrency, https://pub.dev/packages/bloc_concurrency/changelog, https://engineering.verygood.ventures/development/state_management/bloc_event_transformers/, https://github.com/felangel/bloc/blob/master/packages/bloc/lib/src/bloc.dart]
+links: [bloc-emit-foreach, bloc-no-cubit, test-bloc-test, bloc-packages-versions]
 ---
 # Transformers : contrôler la concurrence des handlers
 
@@ -30,6 +30,7 @@ Si aucun des quatre ne convient, écrire un `EventTransformer<E>` personnalisé 
 
 ## ⚠️ Pièges
 - `droppable` **perd** les données de l'event ignoré. Ne jamais l'utiliser pour des tool calls.
+- Avant `bloc_concurrency` 0.3.1 (2026-11-25), `droppable` propageait mal les erreurs et ne fermait pas son flux quand la source se terminait pendant un event : exiger ≥ 0.3.1 ([[bloc-packages-versions]]).
 - `sequential` ajoute de la latence quand la concurrence aurait été sûre.
 - Les tests deviennent non déterministes en mode concurrent. VGV conseille `await Future<void>.delayed(Duration.zero)` entre deux `add` dans `act`.
 - Le code async après un `await` continue malgré l'annulation : tester `emit.isDone` avant tout effet de bord.

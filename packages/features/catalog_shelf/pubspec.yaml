@@ -4,13 +4,13 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: 3.13.7
-  flutter: 3.47.9
+  sdk: 3.14.0
+  flutter: 3.50.1
 resolution: workspace
 
 dependencies:
-  bloc: 9.2.1
-  bloc_concurrency: 0.3.0
+  bloc: 9.2.2
+  bloc_concurrency: 0.3.1
   meta: 1.19.0
   entity_catalog:
     path: ../../entities/catalog

@@ -13,7 +13,7 @@ import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas_page_settings.dart';
 import 'package:genesis_canvas/widgets/top_bar/top_bar.dart';
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show Material, MaterialApp, MaterialType, ThemeData;
 import 'package:genui/genui.dart' show Catalog;
 import 'package:shared_design_system/shared_design_system.dart'
@@ -27,6 +27,11 @@ import 'page_settings.dart';
 import 'replay_rig.dart' show withOverlay;
 
 const rigCatalog = GenesisContract.defaultCatalogId;
+
+/// Étapes de `_GenesisCanvasPageState._shutdown` bornées par
+/// `sessionCloseTimeout` : l'arrêt de la session (`stop`) puis sa libération
+/// (`dispose`). À tenir à jour avec la page.
+const int _boundedShutdownSteps = 2;
 
 /// Faux client de remise à vide du backend (frontière réseau) : il consigne
 /// l'appel dans le journal commun des faux.
@@ -114,6 +119,19 @@ class PageRig {
     addTearDown(() async {
       for (final controller in harness.channel.controllers) {
         await controller.close();
+      }
+      // Le démontage de la page lance sa fermeture ordonnée, et la fin du
+      // canal la libération de la session : deux chaînes bornées par des
+      // délais. Depuis Flutter 3.50, les minuteries en attente sont vérifiées
+      // après les `addTearDown` : on laisse ces chaînes aller à leur terme.
+      await drain(tester);
+      if (stopNeverEnds) {
+        // `stop`, puis `dispose` qui l'attend, ne finissent qu'à l'expiration
+        // de leur délai : on le fait expirer, étape par étape.
+        for (var step = 0; step < _boundedShutdownSteps; step++) {
+          await tester.pump(cfg.sessionCloseTimeout);
+          await drain(tester);
+        }
       }
       await getIt.reset();
     });

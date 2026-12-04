@@ -4,19 +4,19 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: 3.13.7
-  flutter: 3.47.9
+  sdk: 3.14.0
+  flutter: 3.50.1
 resolution: workspace
 
 dependencies:
-  bloc: 9.2.1
-  bloc_concurrency: 0.3.0
+  bloc: 9.2.2
+  bloc_concurrency: 0.3.1
   entity_session:
     path: ../../entities/session
   flutter:
     sdk: flutter
-  flutter_bloc: 9.1.1
-  flutter_webrtc: 1.6.3
+  flutter_bloc: 9.1.2
+  flutter_webrtc: 1.7.0
   shared_backend_channel:
     path: ../../shared/backend_channel
   shared_core:

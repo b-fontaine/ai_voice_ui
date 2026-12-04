@@ -301,7 +301,7 @@ void main() {
         maxInterruption: const Duration(seconds: 10),
         stopSpan: const Duration(seconds: 3),
       );
-      await loadRealFonts();
+      await loadRealFontsInTest(tester);
       tester.view.physicalSize = const Size(1920, 1080);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

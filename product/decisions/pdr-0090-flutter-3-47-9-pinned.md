@@ -2,17 +2,17 @@
 id: pdr-0090-flutter-3-47-9-pinned
 title: "PDR-0090 — Flutter figé à 3.47.9 (Dart 3.13.7)"
 area: decisions
-status: validated
-updated: 2026-11-09
+status: superseded
+updated: 2026-12-04
 sources: [pubspec.yaml, pubspec.lock, .github/workflows/ci.yaml, tools/flutter-upgrade.sh, knowledge:test-bloc-test, knowledge:di-setup-versions]
-links: [pdr-0046-flutter-3-47-8-pinned, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0031-github-actions-ci-linux, p-ar-stack, p-fn-nfr, p-rm-open-questions, test-bloc-test, di-setup-versions, adr-0008-ds-widgetbook-4-beta]
+links: [pdr-0093-flutter-3-50-1-pinned, pdr-0046-flutter-3-47-8-pinned, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0031-github-actions-ci-linux, p-ar-stack, p-fn-nfr, p-rm-open-questions, test-bloc-test, di-setup-versions, adr-0008-ds-widgetbook-4-beta]
 tags: [pdr, decision, versions, flutter, reproducibility]
-decision_status: acceptée
+decision_status: remplacée par pdr-0093-flutter-3-50-1-pinned
 decided_on: 2026-11-09
 decided_by: "Benoît FONTAINE (porteur), conversation avec l'assistant du 2026-11-09"
 scope: technique
 supersedes: [pdr-0046-flutter-3-47-8-pinned]
-superseded_by: null
+superseded_by: pdr-0093-flutter-3-50-1-pinned
 ---
 # PDR-0090 — Flutter figé à 3.47.9
 
@@ -63,5 +63,6 @@ Part de l'assistant : exécution et vérification de la demande du porteur ; mis
 | Date | Événement | Qui |
 |---|---|---|
 | 2026-11-09 | Acceptée ; remplace pdr-0046. Parole du porteur (conversation avec l'assistant, 2026-11-09) : « J'ai mis à jour ma version locale de Flutter. Tu peux mettre à jour le projets et ses dépendances et vérifier que tout va bien ? Et n'oublies pas la CI. » | Benoît FONTAINE (porteur), conversation |
+| 2026-12-04 | Remplacée par [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md) (Flutter 3.50.1 / Dart 3.14.0, fonctionnalité 021). Parole du porteur (conversation avec l'assistant, 2026-12-04, consignée dans [pdr-0092](pdr-0092-post-talk-update-scope-and-order.md)) : option retenue « Monter à 3.50.1 » ; décision 6 : « Chaque fonctionnalité crée la PDR qui remplace celle dont elle change la version (021 → pdr-0090 et pdr-0047 […]) » | Benoît FONTAINE (porteur), conversation |
 
 Pas d'archive brute.

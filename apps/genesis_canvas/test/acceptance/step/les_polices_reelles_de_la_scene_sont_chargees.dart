@@ -13,6 +13,6 @@ import '../support/design_harness.dart';
 /// le même appel, et les licences OFL sont enregistrées comme le fera `main()`.
 Future<void> lesPolicesReellesDeLaSceneSontChargees(WidgetTester tester) async {
   DesignHarness.reset();
-  await DesignHarness.ensureRealFonts();
+  await DesignHarness.ensureRealFonts(tester);
   registerSceneFontLicenses();
 }

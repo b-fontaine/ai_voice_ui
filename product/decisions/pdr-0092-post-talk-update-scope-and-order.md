@@ -29,7 +29,7 @@ Part de l'assistant : relevé des versions à la source, recommandation sur chaq
 ## Hypothèses
 - ✅ `a2ui_flutter` 0.6.0 se résout sous Flutter 3.47.9 comme sous 3.50.1 (contrainte `flutter: >=3.47.0`, pub.dev, 2026-12-04).
 - ⚠️ Hypothèse non confirmée : `gpt-live-1.1` se comporte comme `gpt-live-1` pour la démo (délégation, « Stop », chevauchement). Seul l'essai réel de 023 le dira.
-- ⚠️ Hypothèse non confirmée : Widgetbook 4.0.0-beta.15 et les paquets plafonnés (`build_runner`, `bloc_test`) se résolvent sous Flutter 3.50.1. À établir par 021.
+- ~~⚠️ Hypothèse non confirmée : Widgetbook 4.0.0-beta.15 et les paquets plafonnés (`build_runner`, `bloc_test`) se résolvent sous Flutter 3.50.1. À établir par 021.~~ Établi par 021 (2026-12-04) : beta.15 et `bloc_test` 10.0.1 se résolvent ; `build_runner` reste plafonné à 2.16.1 (`build` 5 bloqué). Voir [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md).
 
 ## Options
 Posées au porteur le 2026-12-04, option retenue en gras.
@@ -78,5 +78,6 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 | 2026-12-04 | Acceptée : quatre choix du porteur (« v0.9 puis v1.0 », « Monter à 3.50.1 », « Deck vivant mis à jour », « Oui, un essai plafonné »), en réponse aux questions de l'assistant | Benoît FONTAINE (porteur), conversation |
 | 2026-12-04 | Consignée en PDR ; fonctionnalités 020 à 025 inscrites | Assistant (mise en forme) |
 | 2026-12-04 | Ordre d'exécution corrigé : **021 avant 020**, le reste inchangé (021 → 020 → 022 → 023 → 024 → 025). Fait constaté : seul Flutter 3.50.1 est installé sur la machine et le dépôt exige 3.47.9, donc la porte de qualité ne tourne pas avant la montée de 021. Correction contrainte par ce fait ; les quatre choix du porteur ne changent pas | Assistant (correction contrainte, signalée au porteur) |
+| 2026-12-04 | Hypothèse de résolution (beta.15, paquets plafonnés) établie par 021 ; versions figées par [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md) et [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md), décision inchangée | Assistant (constat de 021) |
 
 Pas d'archive brute.

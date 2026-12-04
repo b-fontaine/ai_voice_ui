@@ -3,8 +3,8 @@ id: adr-0008-ds-widgetbook-4-beta
 title: "ADR-0008 — Widgetbook 4.0 bêta adopté dès maintenant"
 tags: [adr, decision, widgetbook, beta, design-system]
 status: opinion
-updated: 2026-10-28
-sources: [https://pub.dev/api/packages/widgetbook, https://docs.widgetbook.io/~v4/whats-new-in-v4]
+updated: 2026-12-04
+sources: [https://pub.dev/api/packages/widgetbook, https://pub.dev/packages/widgetbook/changelog, https://docs.widgetbook.io/~v4/whats-new-in-v4]
 links: [ds-widgetbook-4-beta, ds-widgetbook-4-setup, ds-widgetbook-4-risks, ds-widgetbook-4-genui, ds-widgetbook-versions, ds-widgetbook-4-spike]
 ---
 # ADR-0008 — Widgetbook 4.0.0-beta.14, version épinglée exacte
@@ -43,3 +43,4 @@ Décision **maintenue** : la beta.14 tient sous Flutter 3.47.8 avec `material_ui
 
 ## Historique
 - 2026-10-28 — portée précisée lors du nettoyage de knowledge/ (porteur).
+- 2026-12-04 — montée vers **4.0.0-beta.15** (2026-11-02), toujours épinglée exacte, après lecture du changelog (liens profonds de l'arbre de navigation) : code généré identique et tests du catalogue verts sous Flutter 3.50.1 / `material_ui` 1.12.0. Décision maintenue ; la bêta impose `build ^4`, ce qui exclut `build_runner` ≥ 2.17 ([[ds-widgetbook-versions]]). Montée faite dans la mise à jour d'ensemble des dépendances demandée par le porteur (aucune parole du porteur propre à la beta.15).

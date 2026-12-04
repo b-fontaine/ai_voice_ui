@@ -3,9 +3,9 @@ id: test-flutter-real-fonts-overflow
 title: La police de test Ahem masque les débordements dus au repli de glyphes
 tags: [flutter, widget-test, fonts, overflow, layout]
 status: verified
-updated: 2026-10-30
+updated: 2026-12-04
 sources: [https://api.flutter.dev/flutter/services/FontLoader-class.html]
-links: [test-mock-boundaries-only, test-golden-alchemist, test-flutter-hit-test-reachability]
+links: [test-mock-boundaries-only, test-golden-alchemist, test-flutter-hit-test-reachability, test-flutter-teardown-invariants]
 ---
 # Un test de widget en police Ahem ne voit pas le débordement d'une cellule qui s'affiche trop haute sur la vraie police
 
@@ -27,3 +27,4 @@ await loader.load();
 ⚠️ Pièges
 - Les fixtures de polices ne doivent pas être déclarées comme assets de l'application.
 - Une police système différente donne un rendu différent : figer les fichiers, pas la famille.
+- **Flutter ≥ 3.50** : chargé directement dans le corps d'un `testWidgets`, `FontLoader.load` laisse une notification `fontsChange` livrée après le test, qui échoue. Charger dans `tester.runAsync` et attendre les notifications ([[test-flutter-teardown-invariants]]).

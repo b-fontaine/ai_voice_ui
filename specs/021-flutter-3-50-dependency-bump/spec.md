@@ -5,7 +5,7 @@
 - **Jalon** : après le talk ([pdr-0092](../../product/decisions/pdr-0092-post-talk-update-scope-and-order.md), décision 2)
 - **Exigences visées** : NFR-10 (versions figées, build propre sur machine vierge) ; aucune exigence fonctionnelle
 - **Décisions applicables** : pdr-0092, pdr-0010 (épinglage exact, conservé), pdr-0090 et pdr-0047 (à remplacer), pdr-0031 (CI), adr-0008 (Widgetbook bêta épinglé)
-- **Hors périmètre** : `genui`, `a2ui_core`, `a2ui_flutter` (022) ; `openai-go` v4 et le modèle voix (023) ; tout changement de comportement ; `spikes/` (datés, hors CI)
+- **Hors périmètre** : `genui`, `a2ui_core`, `a2ui_flutter` (022) ; `openai-go` v4 et le modèle voix (023) ; tout changement de comportement, **sauf une exception nommée** : a2a-go 2.9.0 #532 (voir ci-dessous) ; `spikes/` (datés, hors CI)
 
 ## Première de la série
 Cette fonctionnalité passe **avant 020** (ordre corrigé le 2026-12-04). La machine n'a que Flutter 3.50.1 (Dart 3.14.0) alors que le dépôt exige 3.47.9 (Dart 3.13.7) : `flutter pub get` échoue, donc `gate.sh` est rouge sur `main` tel quel, côté Flutter. Conséquences :
@@ -15,6 +15,10 @@ Cette fonctionnalité passe **avant 020** (ordre corrigé le 2026-12-04). La mac
 
 ## Versions visées
 Relevé du 2026-12-04 : [`../020-post-talk-knowledge-refresh/research.md`](../020-post-talk-knowledge-refresh/research.md) § 5 et 6. À revérifier le jour de la montée ; prendre la dernière version **stable** si elle a bougé.
+
+> **Amendé par la revue du plan (2026-12-04, essais de résolution sous le SDK 3.50.1)** : `test` → 1.32.0 (1.33.0 exige `test_api` 0.7.15) ; `bdd_widget_test` → 3.0.5 et `build_runner` reste 2.16.1 (3.1.0 et 2.17.x exigent `build` 5, bloqué par `injectable_generator` 3.1.3 et `widgetbook`) ; migration `material_ui` ajoutée (116 dépréciations Material en 3.50) ; règle d'annulation précisée. Détail : [`plan.md`](plan.md), [`tasks.md`](tasks.md).
+>
+> **Exception de comportement acceptée (2026-12-04, décision contrainte de la boucle, revue du code R1)** : avec a2a-go 2.9.0 (#532), le client A2A ignore un événement de flux de **type inconnu** ; la tâche se termine alors selon les événements connus (succès si un `completed` suit), là où v2.7.0 la faisait échouer. `constraint_basis` : pdr-0092 vise 2.9.0 ; aucune option du client ne rétablit le mode strict (paquet interne) et la seule parade, réanalyser le SSE dans un `RoundTripper`, est disproportionnée ; nos agents n'émettent jamais de type inconnu (aucun effet sur la démo). Figé par `TestSendUnknownStreamEventIsSkipped`. Réexaminer si un agent tiers entre dans la démo. Contestable par le porteur (rester en 2.8.0).
 
 | Élément | De | Vers | Remarque |
 |---|---|---|---|

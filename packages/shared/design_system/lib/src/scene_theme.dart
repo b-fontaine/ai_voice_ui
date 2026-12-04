@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'generated/scene_tokens.g.dart';
 import 'scene_micro_styles.dart';

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:feature_catalog_shelf/feature_catalog_shelf.dart';
-import 'package:flutter/material.dart' show Icon, Icons;
+import 'package:material_ui/material_ui.dart' show Icon, Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
@@ -131,7 +131,7 @@ void main() {
 
   testWidgets('polices réelles : six noms entiers, aucun paragraphe tronqué, '
       'texte de 11 px au moins, en 6/6 comme en 0/6', (tester) async {
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     await pumpShelf(tester);
     expect(paragraphsTruncated(tester), isEmpty, reason: '0 / 6');
     for (final component in all) {
@@ -154,7 +154,7 @@ void main() {
   });
 
   testWidgets('deux rangées de trois puces dans 900 x 140 px', (tester) async {
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     await pumpShelf(tester);
 
     final tops = <double>{

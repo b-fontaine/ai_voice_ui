@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show Listenable;
+import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart' show WidgetTester;
 
 /// Police du texte courant de la scène (celle de la capture Linux).
 const String realFontFamily = 'Noto Sans';
@@ -71,7 +75,9 @@ Future<Directory> _packageDirectory(String name, String subdirectory) async {
 /// thème Material, pour qu'une app qui ne fixe pas sa police s'affiche avec
 /// elle). [sceneFonts] charge aussi les trois familles de l'app sous leurs
 /// noms préfixés (`FontLoader` depuis les octets du paquet de design).
-Future<void> loadRealFonts({
+/// Renvoie le nombre de polices chargées (une notification `fontsChange`
+/// chacune).
+Future<int> loadRealFonts({
   List<String> alsoAs = const <String>[],
   bool sceneFonts = true,
 }) async {
@@ -80,7 +86,9 @@ Future<void> loadRealFonts({
     for (final MapEntry<String, String> font in realFontFiles.entries)
       font.key: File('${dir.path}/${font.value}').readAsBytesSync(),
   };
+  var loaded = 0;
   Future<void> load(String family, Uint8List bytes) async {
+    loaded++;
     final FontLoader loader = FontLoader(family)
       ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
     await loader.load();
@@ -101,4 +109,48 @@ Future<void> loadRealFonts({
       );
     }
   }
+  return loaded;
+}
+
+/// [loadRealFonts] depuis le corps d'un `testWidgets`.
+///
+/// Chaque police chargée émet une notification `fontsChange`, livrée par la
+/// zone racine et non par la zone FakeAsync du test : appelée directement,
+/// [loadRealFonts] rend la main avant leur livraison, qui tombe alors sur
+/// l'arbre de fin de test et y laisse un rappel de trame. Depuis Flutter 3.50,
+/// ce rappel est vérifié après le corps du test et le fait échouer. Ici, le
+/// chargement tourne hors de FakeAsync et attend que chaque notification soit
+/// livrée ; la trame suivante du test traite les rappels qu'elle a posés.
+Future<void> loadRealFontsInTest(
+  WidgetTester tester, {
+  List<String> alsoAs = const <String>[],
+  bool sceneFonts = true,
+}) async {
+  await tester.runAsync(() async {
+    var received = 0;
+    // Nombre attendu, connu au retour de [loadRealFonts] (seule source).
+    int? expected;
+    final Completer<void> delivered = Completer<void>();
+    void checkDelivered() {
+      final int? target = expected;
+      if (target != null && received >= target && !delivered.isCompleted) {
+        delivered.complete();
+      }
+    }
+
+    void onFontsChange() {
+      received++;
+      checkDelivered();
+    }
+
+    final Listenable systemFonts = PaintingBinding.instance.systemFonts;
+    systemFonts.addListener(onFontsChange);
+    try {
+      expected = await loadRealFonts(alsoAs: alsoAs, sceneFonts: sceneFonts);
+      checkDelivered();
+      await delivered.future.timeout(const Duration(seconds: 10));
+    } finally {
+      systemFonts.removeListener(onFontsChange);
+    }
+  });
 }

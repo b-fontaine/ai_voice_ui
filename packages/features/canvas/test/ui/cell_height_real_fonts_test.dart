@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Key, RichText, Text;
+import 'package:material_ui/material_ui.dart' show Key, RichText, Text;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_real_fonts/testing_real_fonts.dart';

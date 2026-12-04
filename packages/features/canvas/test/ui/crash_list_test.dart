@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_design_system/shared_design_system.dart';
@@ -195,7 +195,7 @@ void main() {
 
   testWidgets('titre très long : retour à la ligne sans ellipse, les libellés '
       'de crash gardent leur ligne unique', (tester) async {
-    await loadRealFonts();
+    await loadRealFontsInTest(tester);
     final h = CatalogHarness(
       'crashes',
       'global',

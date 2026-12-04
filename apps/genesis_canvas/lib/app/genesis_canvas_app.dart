@@ -4,7 +4,7 @@ import 'dart:io' as io;
 import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
 import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:genui/genui.dart' show Catalog;
 import 'package:get_it/get_it.dart';

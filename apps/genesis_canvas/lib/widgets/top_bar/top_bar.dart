@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:feature_voice_session/feature_voice_session.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_design_system/shared_design_system.dart'
     show DsBlink, DsCaps, SceneMotion, SceneTheme;

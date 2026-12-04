@@ -2,7 +2,7 @@
 # Contexte de build : backend/agents. L'agent est choisi par --build-arg AGENT=<nom>
 # (binaire ./cmd/agent-<nom>) ; sans valeur, la construction échoue. Un autre binaire de
 # cmd/ (l'outil de mesure composer-bench) se construit avec --build-arg CMD=<dossier>.
-FROM golang:1.27.3@sha256:2920bb124f1a2e12a1d39f0cab756ae0068441ee1da7655dec7f5e374944095b AS build
+FROM golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS build
 ARG AGENT
 ARG CMD
 RUN test -n "$AGENT" || test -n "$CMD"

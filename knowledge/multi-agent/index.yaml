@@ -11,7 +11,7 @@ notes:
   # ops/
   - {id: ma-guardrails, path: ops/guardrails.md, summary: "Output guardrails transcript (debounce 100), needsApproval, couches internes", tags: [guardrails, security]}
   - {id: ma-otel-genai-spans, path: ops/otel-genai-spans.md, summary: "invoke_agent / execute_tool / conversation.id (statut Development)", tags: [observability, opentelemetry]}
-  - {id: ma-package-versions, path: ops/package-versions.md, summary: "Versions pub.dev / SDK observées le 2026-10-26 ; genui_* 0.7 discontinued", tags: [versions, pub.dev]}
+  - {id: ma-package-versions, path: ops/package-versions.md, summary: "Versions pub.dev / SDK observées le 2026-10-26 ; socle 2026-12-04 : Flutter 3.50.1, Dart 3.14.0, Go 1.27.4, flutter_webrtc 1.7.0, material_ui 1.12.0", tags: [versions, pub.dev]}
   - {id: ma-voice-agent-evals, path: ops/voice-agent-evals.md, summary: "Crawl/walk/run, graders déterministes + LLM, latence 1er audio", tags: [evaluation, testing]}
   # patterns/
   - {id: ma-adk-collaboration-modes, path: patterns/adk-collaboration-modes.md, summary: "ADK sub_agents, transfer_to_agent, AgentTool, modes chat/task/single_turn", tags: [google-adk, coordinator]}
@@ -29,7 +29,7 @@ notes:
   - {id: ma-openai-responses-structured-request, path: backend/openai-responses-structured-request.md, summary: "Responses API en net/http : corps minimal json_schema strict, règles du mode strict, raisonnement vs max_output_tokens, base URL, modèles rapides (2026-10-30)", tags: [openai, responses-api, structured-outputs, backend]}
   - {id: ma-openai-responses-structured-response, path: backend/openai-responses-structured-response.md, summary: "Responses API : lire output[].content[].text, status/incomplete_details, refusal, usage ; output_text SDK-only (2026-10-30)", tags: [openai, responses-api, structured-outputs, backend]}
   - {id: ma-openai-small-model-structured-latency, path: backend/openai-small-model-structured-latency.md, summary: "Mesure du 2026-10-30 : petit modèle texte en sortie structurée, p50 1,8 s / p90 2,7 s pour ~70 jetons ; effort minimal refusé sur luna ; squelette d'abord", tags: [openai, latence, mesure, reasoning, structured-outputs]}
-  - {id: ma-backend-sdk-go, path: backend/sdk-go.md, summary: "openai-go live/sideband, genai, go-sdk MCP, a2a-go/v2, ADK Go, Temporal, A2UI", tags: [backend, go, sdk]}
+  - {id: ma-backend-sdk-go, path: backend/sdk-go.md, summary: "openai-go live/sideband, genai, go-sdk MCP, a2a-go/v2 2.9.0, ADK Go, Temporal, A2UI ; Go 1.27.4, images épinglées par digest", tags: [backend, go, sdk]}
   - {id: ma-backend-sdk-python, path: backend/sdk-python.md, summary: "openai 3.39 live, ADK 2.13, a2ui-agent-sdk, conflits mcp<2/openai<3", tags: [backend, python, sdk]}
   - {id: ma-backend-sdk-typescript, path: backend/sdk-typescript.md, summary: "openai 7.45 live.create/SidebandWS, MCP v2, @a2ui/agent 0.0.2, zod 3/4", tags: [backend, typescript, sdk]}
   - {id: ma-backend-sdk-dart, path: backend/sdk-dart.md, summary: "openai_dart/googleai_dart communautaires, pas d'A2A v1.0 ni Temporal", tags: [backend, dart, sdk]}

@@ -134,7 +134,7 @@ void main() {
 
   testWidgets('cinq tuiles au pire cas : polices réelles, rien de tronqué '
       'sauf la tâche, aucun débordement', (tester) async {
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     await pumpRail(tester);
     await emit(
       tester,
@@ -652,7 +652,7 @@ void main() {
     testWidgets('l\'arc le plus long ne recouvre aucun libellé du rail', (
       tester,
     ) async {
-      await loadRealFonts(alsoAs: const <String>['Roboto']);
+      await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
       await pumpRail(tester);
       await plan(
         tester,

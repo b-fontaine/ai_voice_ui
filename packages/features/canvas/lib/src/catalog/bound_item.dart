@@ -1,5 +1,5 @@
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:genui/genui.dart'
     show BoundObject, CatalogItem, CatalogItemContext;
 import 'package:json_schema_builder/json_schema_builder.dart' show S, Schema;

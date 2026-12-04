@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:feature_protocol_feed/feature_protocol_feed.dart';
-import 'package:flutter/material.dart' show Theme, ThemeData;
+import 'package:material_ui/material_ui.dart' show Theme, ThemeData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
@@ -416,7 +416,7 @@ void main() {
   testWidgets('dans une zone plus basse que le panneau : la hauteur dépliée '
       'suit la zone, moins d\'entrées sont montrées, la plus récente reste, '
       'aucune exception', (tester) async {
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     await pumpPanel(tester, zoneHeight: 400);
     await toggle(tester);
     for (var i = 0; i < 4; i++) {

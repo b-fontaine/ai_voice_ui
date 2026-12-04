@@ -99,7 +99,7 @@ tasks:
   - task: "Enregistrer une dépendance (get_it / injectable)"
     notes: [di-setup-versions, di-registration-annotations, di-factory-method-module, di-named-implementations, di-environments-order, di-get-it-scopes, di-dispose-method, di-micro-packages, di-no-service-locator, di-testing]
   - task: "Écrire un test BDD (Gherkin / bdd_widget_test)"
-    notes: [test-tdd-red-green-refactor, test-bdd-widget-test, test-bdd-feature-syntax, test-bdd-gherkin-practices, test-bdd-build-yaml, test-bdd-hooks-steps, test-bdd-app-running-fixture, test-mock-boundaries-only, di-environments-order, proj-sk-patterns, test-flutter-hit-test-reachability]
+    notes: [test-tdd-red-green-refactor, test-bdd-widget-test, test-bdd-feature-syntax, test-bdd-gherkin-practices, test-bdd-build-yaml, test-bdd-hooks-steps, test-bdd-app-running-fixture, test-mock-boundaries-only, di-environments-order, proj-sk-patterns, test-flutter-hit-test-reachability, test-flutter-teardown-invariants]
   - task: "Écrire un test unitaire de Bloc ou de code temps réel"
     notes: [test-bloc-test, test-bloc-mockbloc-whenlisten, test-mocktail-essentials, test-mocktail-vs-mockito, test-fake-async-streams, test-realtime-fake-runner, test-mock-boundaries-only, di-testing]
   - task: "Ajouter un composant au catalogue GenUI"
@@ -111,7 +111,7 @@ tasks:
   - task: "Brancher un outil MCP"
     notes: [proto-mcp-overview, proto-mcp-primitives, proto-mcp-transports, proto-mcp-authorization, proto-mcp-elicitation, proto-mcp-deprecations, proto-mcp-dart-sdks, ma-mcp-security, ma-prompt-injection-tools, rt-tool-calling-voice]
   - task: "Intégrer un agent distant A2A"
-    notes: [proto-a2a-overview, proto-a2a-agent-card, proto-a2a-task-lifecycle, proto-a2a-message-parts-artifacts, proto-a2a-streaming-push, proto-a2a-bindings, proto-a2a-security, proto-a2a-dart-sdk, proto-a2a-go-v03-compat, proto-a2a-go-executor-lifecycle, genui-a2a-connector, genui-test-a2a-roundtrip]
+    notes: [proto-a2a-overview, proto-a2a-agent-card, proto-a2a-task-lifecycle, proto-a2a-message-parts-artifacts, proto-a2a-streaming-push, proto-a2a-bindings, proto-a2a-security, proto-a2a-dart-sdk, proto-a2a-go-v03-compat, proto-a2a-go-executor-lifecycle, proto-a2a-go-v2-9-changes, genui-a2a-connector, genui-test-a2a-roundtrip]
   - task: "Choisir un protocole ou un transport (AG-UI, WebSocket, SSE, WebRTC)"
     notes: [proto-protocol-map, proto-stack-recommendation, proto-rtc-transport-choice, proto-rtc-flutter-packages, proto-rtc-webtransport, proto-agui-overview, genui-a2ui-transports]
   - task: "Créer une feature / structurer le code"
@@ -132,6 +132,8 @@ tasks:
     notes: [test-coverage-ci, test-very-good-analysis, arch-analyzer-plugins, arch-import-lint, arch-dependency-validator, test-integration-test, test-patrol, test-golden-alchemist]
   - task: "Vérifier une version de package"
     notes: [ma-package-versions, bloc-packages-versions, di-setup-versions, perf-audio-packages, genui-overview, proto-rtc-flutter-packages, proto-a2a-dart-sdk, proto-mcp-dart-sdks]
+  - task: "Monter le SDK Flutter/Dart ou Go et les dépendances (montée de socle)"
+    notes: [ma-package-versions, ds-material-ui-decoupling, test-flutter-teardown-invariants, di-setup-versions, test-bdd-widget-test, test-bloc-test, bloc-packages-versions, ds-widgetbook-versions, adr-0008-ds-widgetbook-4-beta, proto-rtc-flutter-packages, ma-backend-sdk-go, proto-a2a-go-v2-9-changes, arch-pub-workspaces]
   - task: "Prendre, contester ou consulter une décision technologique / d'architecture"
     notes: [adr-0001-initial-constraints, adr-0002-orchestrator-backend, adr-0003-backend-go, adr-0004-ds-visual-base-m3, adr-0005-ds-tokens-style-dictionary, adr-0006-ds-no-widgetbook-cloud, adr-0007-ds-design-tool-claude-design, adr-0008-ds-widgetbook-4-beta, ma-backend-stack-options]
   - task: "Créer ou faire évoluer le design system (package, thème, tokens)"

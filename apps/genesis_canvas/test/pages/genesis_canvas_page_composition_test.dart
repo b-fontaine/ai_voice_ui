@@ -10,7 +10,7 @@ import 'package:feature_replay/feature_replay.dart'
     show ReplayBloc, ReplayRouter;
 import 'package:feature_stage_controls/feature_stage_controls.dart';
 import 'package:feature_voice_session/feature_voice_session.dart';
-import 'package:flutter/material.dart' show FilledButton, OutlinedButton;
+import 'package:material_ui/material_ui.dart' show FilledButton, OutlinedButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

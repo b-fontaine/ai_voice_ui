@@ -2,17 +2,17 @@
 id: pdr-0047-go-and-tool-versions-pinned
 title: "PDR-0047 — Versions hors Flutter : Go 1.27.3 figé au premier commit de code, Style Dictionary à l'introduction, genui reste 0.10.4"
 area: decisions
-status: validated
-updated: 2026-10-29
+status: superseded
+updated: 2026-12-04
 sources: [specs/001-sp-03-a2a-go-genui/notes-s1.md, specs/001-sp-03-a2a-go-genui/notes-s3.md, knowledge:proto-a2a-go-v03-compat, product/architecture/stack.md]
-links: [p-rm-open-questions, p-ar-stack, p-ar-backend, p-rm-roadmap, p-rm-backlog, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0041-backend-in-this-repo-local-no-auth, pdr-0046-flutter-3-47-8-pinned, adr-0003-backend-go, adr-0005-ds-tokens-style-dictionary, proto-a2a-go-v03-compat, ma-backend-sdk-go, genui-overview]
+links: [pdr-0094-go-1-27-4-and-tool-versions-pinned, p-rm-open-questions, p-ar-stack, p-ar-backend, p-rm-roadmap, p-rm-backlog, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0041-backend-in-this-repo-local-no-auth, pdr-0046-flutter-3-47-8-pinned, adr-0003-backend-go, adr-0005-ds-tokens-style-dictionary, proto-a2a-go-v03-compat, ma-backend-sdk-go, genui-overview]
 tags: [pdr, decision, versions, go, style-dictionary, genui, reproducibility]
-decision_status: acceptée
+decision_status: remplacée par pdr-0094-go-1-27-4-and-tool-versions-pinned
 decided_on: 2026-10-29
 decided_by: "Benoît FONTAINE (porteur), conversation avec l'assistant du 2026-10-29"
 scope: technique
 supersedes: []
-superseded_by: null
+superseded_by: pdr-0094-go-1-27-4-and-tool-versions-pinned
 ---
 # PDR-0047 — Versions hors Flutter
 
@@ -59,5 +59,6 @@ Part de l'assistant : recommandation acceptée par le porteur.
 | Date | Événement | Qui |
 |---|---|---|
 | 2026-10-29 | Acceptée ; Q-46 tranchée. Parole du porteur (conversation avec l'assistant, 2026-10-29), en réponse au tableau des questions présenté juste avant : « Pour les questions, utilise tes recommandations » | Benoît FONTAINE (porteur), conversation |
+| 2026-12-04 | Remplacée par [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md) (Go 1.27.4, a2a-go v2.9.0 ; Style Dictionary et `genui` repris tels quels ; fonctionnalité 021). Parole du porteur (conversation avec l'assistant, 2026-12-04, consignée dans [pdr-0092](pdr-0092-post-talk-update-scope-and-order.md)) : décision 2 « […] avec les montées mineures des paquets et de Go. » ; décision 6 : « Chaque fonctionnalité crée la PDR qui remplace celle dont elle change la version (021 → pdr-0090 et pdr-0047 […]) » | Benoît FONTAINE (porteur), conversation |
 
 Pas d'archive brute.
