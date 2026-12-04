@@ -16,7 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: 9.1.2
-  flutter_webrtc: 1.6.3
+  flutter_webrtc: 1.7.0
   shared_backend_channel:
     path: ../../shared/backend_channel
   shared_core:

@@ -31,7 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: 9.1.2
-  flutter_webrtc: 1.6.3
+  flutter_webrtc: 1.7.0
   genui: 0.10.4
   get_it: 9.3.0
   injectable: 3.0.0
