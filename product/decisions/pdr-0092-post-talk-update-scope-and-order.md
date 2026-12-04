@@ -5,7 +5,7 @@ area: decisions
 status: validated
 updated: 2026-12-04
 sources: [specs/020-post-talk-knowledge-refresh/research.md, specs/progress.md, knowledge:genui-overview, knowledge:ma-package-versions, knowledge:genui-a2ui-v1-rc]
-links: [pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
 tags: [pdr, decision, versions, migration, a2ui, flutter, slides, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
