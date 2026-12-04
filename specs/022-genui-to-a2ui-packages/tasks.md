@@ -46,8 +46,8 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
     - Harnais et steps portés. Fixtures `components: []` corrigées. `canvas_board_fallback_test.dart` est supprimé (caractérisation Q-95 de genui). `genui_recreate_probe_test.dart` est renommé `engine_recreate_probe_test.dart`.
     - Registre Linux régénéré, sans `audioplayers_linux` ni `url_launcher_linux`. Vérifier que `tools/loop/app-smoke.sh`, le `Dockerfile` et la CI ne font pas référence à ces plugins.
   - **Sortie.** La suite existante est verte, sans scénario retiré ni affaibli. `grep -r "package:genui" apps packages testing` ne trouve rien.
-- [ ] T12 Flutter — **champ inconnu de bout en bout** (point 2) : le scénario (b) de T02 passe au vert · test d'abord : `a2ui_gate_test` sur un `createSurface` avec `"extra": 1` donne `rejected/bad_operation`, rien dans `accepted`, et aucune exception.
-- [ ] T13 Flutter — **remise à vide et ordre des messages** (point 3, revue P5) · test d'abord : tests de page (`page_rig`) pour trois enchaînements :
+- [x] T12 Flutter — **champ inconnu de bout en bout** (point 2) : le scénario (b) de T02 passe au vert · test d'abord : `a2ui_gate_test` sur un `createSurface` avec `"extra": 1` donne `rejected/bad_operation`, rien dans `accepted`, et aucune exception.
+- [x] T13 Flutter — **remise à vide et ordre des messages** (point 3, revue P5) · test d'abord : tests de page (`page_rig`) pour trois enchaînements :
   - seek arrière pendant un rejeu ;
   - « Recommencer » ;
   - « Remettre à vide » suivi aussitôt d'un `createSurface` vivant de même id.
