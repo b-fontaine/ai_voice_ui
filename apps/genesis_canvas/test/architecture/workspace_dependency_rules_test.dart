@@ -110,6 +110,33 @@ void main() {
     }
   });
 
+  test('le moteur A2UI n\'est importé que par les couches permises', () {
+    // pdr-0096 D3 : a2ui_core dans shared/core, features/canvas et apps/* ;
+    // a2ui_flutter dans features/canvas et apps/* seulement.
+    const allowed = <String, List<String>>{
+      'a2ui_core': [
+        'packages/shared/core',
+        'packages/features/canvas',
+        'apps/',
+      ],
+      'a2ui_flutter': ['packages/features/canvas', 'apps/'],
+    };
+    for (final p in pkgs) {
+      for (final rule in allowed.entries) {
+        if (!p.deps.contains(rule.key)) continue;
+        expect(
+          rule.value.any(
+            (prefix) => prefix.endsWith('/')
+                ? p.dir.startsWith(prefix)
+                : p.dir == prefix,
+          ),
+          isTrue,
+          reason: '${p.name} (${p.dir}) dépend de ${rule.key}',
+        );
+      }
+    }
+  });
+
   test('shared/* ne dépend ni de entities/* ni de feature_*', () {
     final shared = under('packages/shared/').toList();
     expect(shared, isNotEmpty);

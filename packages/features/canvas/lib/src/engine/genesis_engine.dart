@@ -10,6 +10,7 @@ import 'package:a2ui_core/a2ui_core.dart'
         ValidationConfig;
 import 'package:a2ui_flutter/a2ui_flutter.dart'
     show CatalogImplementation, ComponentImplementation;
+import 'package:shared_core/shared_core.dart' show A2uiDecoder;
 
 /// Couture mince autour du moteur A2UI (`a2ui_core` + `a2ui_flutter`).
 ///
@@ -28,9 +29,6 @@ final class GenesisEngine {
         catalogs: <CatalogImplementation>[catalog],
         validationConfig: ValidationConfig.strict,
       );
-
-  /// Version des messages produits localement (remise à vide).
-  static const String _version = 'v0.9';
 
   final MessageProcessor<ComponentImplementation> _processor;
 
@@ -63,7 +61,7 @@ final class GenesisEngine {
   /// erreur.
   void clear() {
     for (final String id in surfaceIds) {
-      apply(DeleteSurfaceMessage(version: _version, surfaceId: id));
+      apply(DeleteSurfaceMessage(version: A2uiDecoder.version, surfaceId: id));
     }
   }
 

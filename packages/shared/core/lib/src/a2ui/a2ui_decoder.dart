@@ -17,7 +17,9 @@ class A2uiDecodeException implements Exception {
 ///
 /// Partagé par le rejeu et le flux vivant.
 abstract final class A2uiDecoder {
-  static const String _version = 'v0.9';
+  /// Seule version A2UI acceptée par l'app (pdr-0096 D1), aussi celle des
+  /// messages produits localement.
+  static const String version = 'v0.9';
 
   /// Décode [raw], qui doit être un objet JSON (`Map` à clés texte).
   ///
@@ -31,8 +33,8 @@ abstract final class A2uiDecoder {
     // `a2ui_core` lit aussi `"v0.9.1"` et `"1.0"` : l'app reste sur v0.9
     // exactement tant que le fil ne change pas (pdr-0096 D1). La valeur reçue
     // n'est pas recopiée dans l'erreur (elle vient d'un modèle de langage).
-    if (raw['version'] != _version) {
-      throw const A2uiDecodeException('version "$_version" attendue');
+    if (raw['version'] != version) {
+      throw const A2uiDecodeException('version "$version" attendue');
     }
     try {
       return AgentToRendererMessage.fromJson(raw);

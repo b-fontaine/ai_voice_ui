@@ -43,9 +43,6 @@ class A2uiGate {
         writableSubPaths: GenesisContract.writableSubPaths,
       );
 
-  /// Version des `deleteSurface` locaux de compensation (pdr-0096 D1).
-  static const String _version = 'v0.9';
-
   /// Reçoit le code de refus (valeur de [ValidationCodes]).
   final void Function(String code)? onRejected;
 
@@ -78,12 +75,10 @@ class A2uiGate {
 
   /// Adapte un flux de rejeu (des bruts) au flux unique de `SessionEvent`.
   /// `raw` est le JSON **brut** du message, tel qu'il a été lu (sans agent ni
-  /// tâche) : le gate le décode et le valide comme en direct.
+  /// tâche), transmis sans copie : le gate décode tel quel ce brut gelé, puis
+  /// le valide, comme en direct.
   static Stream<SessionEvent> replayEvents(Stream<ReplayedMessage> replay) =>
-      replay.map(
-        (entry) =>
-            A2uiEnvelopeReceived(raw: Map<String, Object?>.from(entry.raw)),
-      );
+      replay.map((entry) => A2uiEnvelopeReceived(raw: entry.raw));
 
   /// Branche la source (une seule fois). Les événements qui ne sont pas des
   /// messages A2UI sont ignorés.
@@ -138,7 +133,10 @@ class A2uiGate {
     for (final String surfaceId in envelope.compensations) {
       _accepted.add(
         A2uiMessageReceived(
-          a2ui.DeleteSurfaceMessage(version: _version, surfaceId: surfaceId),
+          a2ui.DeleteSurfaceMessage(
+            version: A2uiDecoder.version,
+            surfaceId: surfaceId,
+          ),
         ),
       );
     }

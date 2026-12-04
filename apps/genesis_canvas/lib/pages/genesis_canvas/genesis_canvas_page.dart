@@ -782,8 +782,9 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   ///    écoute, par la page) puis du canevas ;
   /// 7. Blocs du panneau du protocole, de l'étagère et de la régie : ils
   ///    lisent le gate, donc ils ne se ferment qu'après lui ;
-  /// 8. surveillance des erreurs du moteur, puis moteur A2UI : une fois le
-  ///    Bloc du canevas fermé, plus rien ne lui applique de message.
+  /// 8. surveillance des erreurs du moteur et moteur A2UI : seule exigence,
+  ///    le Bloc du canevas est fermé avant eux, plus rien ne leur applique de
+  ///    message. Leur ordre relatif n'a pas d'effet observable.
   Future<void> _shutdown() async {
     final bound = _settings.sessionCloseTimeout;
     await _step('Bloc de session', _voiceBloc.close);
@@ -801,7 +802,7 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
     await _step('Bloc de l\'étagère', _shelfBloc.close);
     await _step('Bloc de la régie', _stageBloc.close);
     await _step('surveillance du moteur', _engineErrors.dispose);
-    _engine.dispose();
+    await _step('moteur A2UI', () async => _engine.dispose());
   }
 
   Future<void> _step(
