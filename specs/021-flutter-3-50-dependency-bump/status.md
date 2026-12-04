@@ -2,7 +2,7 @@
 
 - **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
 - **Tentatives** : 1/3
-- **Tâche en cours** : T14 (Flutter)
+- **Tâche en cours** : T15, T16 (Flutter)
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
@@ -26,6 +26,7 @@
 | 2026-12-04 | TDD (T11) | `bloc` 9.2.2, `flutter_bloc` 9.1.2, `bloc_concurrency` 0.3.1 (9 pubspec) ; lock : ces 3 paquets seulement ; le changement de `droppable` ne casse aucun test des Blocs concernés (`CanvasActionBloc`, `ProtocolFeedBloc`, `VoiceSessionBloc`) ; aucun code ni test modifié ; acceptation 137 / 137. `spikes/widgetbook4` (en `^9.1.0`) non touché : hors périmètre (spec) | `.omc/state/loop/gates/20261204-200334-unit-flutter.log` (avant), `…200549-unit-flutter.log` (après) |
 | 2026-12-04 | TDD (T13) | Sans tentative, conformément à la matrice T05 : `build_runner` reste 2.16.1 (2.17.x exige `build` 5, contre `injectable_generator` 3.1.3 et `widgetbook` en `build ^4`) ; aucun fichier modifié | `research.md` § 4 |
 | 2026-12-04 | TDD (T12) | `flutter_webrtc` 1.7.0 ; lock : `flutter_webrtc`, `webrtc_interface` 1.6.0, `dart_webrtc` 1.9.0 seulement. Changelog et `diff -r` 1.6.3/1.7.0 lus contre `flutter_web_rtc_platform.dart` : aucune API retirée ni dépréciée, `stop`/`close`/`dispose` intouchés, `linux/CMakeLists.txt` du plugin identique ; points 1 à 3 de [proj-avw-risks] inchangés ; adaptateur non modifié. Acceptation 137 / 137 ; `flutter build linux --debug` OK, aucun fichier de `linux/` régénéré ; capture act1 conforme. **À vérifier en 023 (essai au micro)** : binaire natif m150.7871.07 → .09, désormais téléchargé depuis `webrtc-sdk/webrtc-build` (au lieu de `webrtc-sdk/libwebrtc`) au premier build ; négociation SDP, annulation d'écho, `stop`/`close`/redémarrage avec micro libéré. Avertissement CMake « libpulse NOT found » antérieur (audio de `getDisplayMedia`, inutilisé) | `.omc/state/loop/gates/20261204-201122-unit-flutter.log` (avant), `…201412-unit-flutter.log` (après), `.omc/state/loop/snapshots/20261204-201739-act1-replay.png` |
+| 2026-12-04 | TDD (T14) | `bdd_widget_test` 3.0.5 (3.1.0 non tentée, `build` 5) ; lock : ce seul paquet ; `build_runner` puis `dart format` : 16 tests générés et `injection.config.dart` identiques au commit, `literalParameters` désactivée ; acceptation 137 / 137 ; avertissement `injectable` (« Did you forget to annotate… ») au build, config générée inchangée | `.omc/state/loop/gates/20261204-201933-unit-flutter.log` |
 
 ## Revue d'architecte
 
