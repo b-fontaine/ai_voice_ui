@@ -6,6 +6,7 @@ notes:
   - {id: proto-a2a-bindings, path: a2a/bindings.md, summary: "JSON-RPC (SendMessage…), gRPC, REST (/message:send…)", tags: [a2a, transport]}
   - {id: proto-a2a-dart-sdk, path: a2a/dart-sdk.md, summary: "Pas de SDK Dart officiel; a2a 4.3.1 cible v0.3; genui_a2a 0.10.1", tags: [a2a, dart]}
   - {id: proto-a2a-go-executor-lifecycle, path: a2a/go-executor-lifecycle.md, summary: "a2a-go v2 : contexte de l'exécuteur détaché, annulation par CancelTask, flux sans état final, client sûr", tags: [a2a, go, executor, cancel]}
+  - {id: proto-a2a-go-v2-9-changes, path: a2a/go-v2-9-behavior-changes.md, summary: "a2a-go 2.8.0/2.9.0 : erreur HTTP sans corps -> *a2a.Error, type d'événement de flux inconnu ignoré (#532), CancelTask, changements serveur", tags: [a2a, go, client, versions]}
   - {id: proto-a2a-go-v03-compat, path: a2a/go-v03-compat.md, summary: "a2a-go v2 face à genui_a2a (A2A v0.3) : handler a2av0, carte, pièges gob", tags: [a2a, go, compat]}
   - {id: proto-a2a-message-parts-artifacts, path: a2a/message-parts-artifacts.md, summary: "Message/Part unifié (text|raw|url|data)/Artifact en v1.0", tags: [a2a, data-model]}
   - {id: proto-a2a-overview, path: a2a/overview.md, summary: "A2A v1.0.0, Linux Foundation/AAIF, SDK officiels (pas Dart), ruptures vs v0.3", tags: [a2a, governance]}
@@ -31,6 +32,6 @@ notes:
   - {id: proto-mcp-primitives, path: mcp/primitives.md, summary: "Tools (modèle), resources (app), prompts (user); cache ttlMs", tags: [mcp, tools]}
   - {id: proto-mcp-transports, path: mcp/transports.md, summary: "stdio et Streamable HTTP (POST + SSE par requête, en-têtes Mcp-*)", tags: [mcp, transport]}
   # rtc/
-  - {id: proto-rtc-flutter-packages, path: rtc/flutter-packages.md, summary: "flutter_webrtc 1.6.3, web_socket_channel 3.0.3, sse_channel 0.2.2, ag_ui, mcp_dart", tags: [rtc, flutter]}
+  - {id: proto-rtc-flutter-packages, path: rtc/flutter-packages.md, summary: "flutter_webrtc 1.7.0 (libwebrtc m150.7871.09, téléchargée sans EXPECTED_HASH), web_socket_channel 3.0.3, sse_channel 0.2.2, ag_ui, mcp_dart", tags: [rtc, flutter]}
   - {id: proto-rtc-transport-choice, path: rtc/transport-choice.md, summary: "WebRTC (GPT-Live) vs WebSocket (Gemini Live); HTTP+SSE pour le reste", tags: [rtc, webrtc, websocket]}
   - {id: proto-rtc-webtransport, path: rtc/webtransport.md, summary: "WebTransport: Baseline 2026 (Safari 26.4, MDN), pas d'usage voix IA, pas de client Flutter web", tags: [rtc, webtransport]}
