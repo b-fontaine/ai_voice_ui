@@ -1,6 +1,6 @@
 # 022 — État
 
-- **Étape** : Revue du plan
+- **Étape** : Gherkin
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -14,9 +14,20 @@
 |---|---|---|---|
 | 2026-12-04 | — | `spec.md` rédigée hors boucle par l'assistant à la demande du porteur, à partir du relevé `specs/020-post-talk-knowledge-refresh/research.md` | — |
 | 2026-12-04 | Définir | `plan.md` et `tasks.md` écrits. Versions relevées sur pub.dev : `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0 sont les dernières, donc Q-96 ne bloque pas. Choix d'architecture : le décodage passe du convertisseur au gate (décodage → validateur → moteur), pour que les refus de version et de champ inconnu soient visibles au panneau (spec, points 1 et 2). Couture `genesis_engine.dart`. PR #9 lue en référence (ref locale `pr-9-a2ui`), sans fusion | `plan.md`, `tasks.md` |
+| 2026-12-04 | Revue du plan | architect-reviewer (Opus, mode PLAN) : **À AMENDER**, avec 1 point bloquant et 5 importants. P1 à P8 sont intégrés à `plan.md` et `tasks.md`. Pas de question nouvelle pour le porteur | verdict ci-dessous |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
+### Revue du plan (2026-12-04, mode PLAN) — À AMENDER
+- [x] **P1** (bloquant) : pas de `refuse` sans état. Le gate décode, puis appelle `check(raw, …, decodable:)`. Les règles sans état suivent l'ordre du Go (`too_large` avant `bad_version`…). Un refus du décodeur donne `bad_operation` avec compensation, et un `createSurface` ainsi refusé n'est pas inscrit. Intégré au plan (§ Ordre de passage) et à T10.
+- [x] **P2** (important) : `GenesisEngine` devient une classe `final` (`apply`, `surfaceOf`, `surfaceIds`, `read`, `onError`, `clear` sur une copie, `dispose` → `model.dispose()`) au lieu d'un typedef.
+- [x] **P3** (important) : la page reçoit **un** `catalog`, construit `GenesisEngine(catalog:)` et ferme dans l'ordre `_bloc.close` → `_engineErrors.dispose` → `engine.dispose()`, avec un test d'ordre. L'hôte Widgetbook libère son moteur dans `State.dispose`.
+- [x] **P4** (important) : T11 se fait en trois temps (dépendances, tests rouges par assertion sur la nouvelle API, portage) pour que les tests des points 2 à 7 échouent d'abord.
+- [x] **P5** (important) : tests de page pour seek arrière, « Recommencer » et « Remettre à vide » suivi d'un `createSurface` vivant de même id, avec zéro erreur du moteur (T13).
+- [x] **P6** (important) : `strict` partout, une seule configuration ; test de tous les exemples du contrat et des journaux des actes 1 à 3. Message accepté par le validateur puis refusé par le moteur : pas de compensation, Bloc figé, ligne d'erreur, code 1. Tranché par l'assistant (pdr-0062), testé en T14.
+- [x] **P7** (mineur) : le risque `material_ui` est réduit (le conteneur ne rend rien de Material) ; squelette piloté par la phase du Bloc ; `message` retiré des entrées de `A2uiReplaySource` ; test de `hasCreateSurface`.
+- [x] **P8** (mineur) : la PDR qui remplace pdr-0018 avance en T03, avant T11.
+
 
 ## Questions pour le porteur
 <!-- Q-xx créées : ce qui est bloqué, ce qui continue. -->
