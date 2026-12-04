@@ -5,11 +5,13 @@ tags: [openai, gpt-live, audio, level, sideband, webrtc, visualization]
 status: verified
 updated: 2026-10-29
 sources: [https://developers.openai.com/api/docs/guides/voice-server-controls?api=live, https://developers.openai.com/api/docs/guides/voice-webrtc?api=live]
-links: [rt-gpt-live-sideband, rt-gpt-live-lifecycle, perf-audio-visualizer-60hz, rt-barge-in, rt-echo-cancellation]
+links: [rt-gpt-live-sideband, rt-gpt-live-lifecycle, perf-audio-visualizer-60hz, rt-barge-in, rt-echo-cancellation, rt-gpt-live-standby]
 ---
 # Niveau audio de la voix de l'IA, côté backend ou côté piste
 
 Pour animer un indicateur (orbe, jauge) ou savoir si l'IA parle, **inutile de capter le haut-parleur** (une seconde capture micro est un anti-patron : [[rt-echo-cancellation]]). Mesuré le 2026-10-29 (essais réels, `gpt-live-1`).
+
+⚠️ Non refait sur `gpt-live-1.1` ni pendant le standby ([[rt-gpt-live-standby]]) : non vérifié le 2026-12-04.
 
 ## Copie sideband `session.output_audio.delta`
 - PCM16 mono 24 kHz, blocs de **200 ms (9 600 octets)** ([[rt-gpt-live-sideband]]).

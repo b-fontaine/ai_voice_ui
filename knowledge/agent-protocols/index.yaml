@@ -1,37 +1,37 @@
 domain: agent-protocols
-description: Protocoles d'agents et transports temps réel (MCP, A2A, AG-UI, A2UI, WebRTC/WebSocket/WebTransport) — état au 2026-10-26
+description: Protocoles d'agents et transports temps réel (MCP, A2A, AG-UI, A2UI, WebRTC/WebSocket/WebTransport) — état relu le 2026-12-04
 notes:
   # a2a/
-  - {id: proto-a2a-agent-card, path: a2a/agent-card.md, summary: "Agent Card /.well-known/agent-card.json, supportedInterfaces, capabilities, signatures", tags: [a2a, discovery]}
-  - {id: proto-a2a-bindings, path: a2a/bindings.md, summary: "JSON-RPC (SendMessage…), gRPC, REST (/message:send…)", tags: [a2a, transport]}
-  - {id: proto-a2a-dart-sdk, path: a2a/dart-sdk.md, summary: "Pas de SDK Dart officiel; a2a 4.3.1 cible v0.3; genui_a2a 0.10.1", tags: [a2a, dart]}
+  - {id: proto-a2a-agent-card, path: a2a/agent-card.md, summary: "Agent Card /.well-known/agent-card.json, supportedInterfaces (url, protocolBinding, protocolVersion, tenant), capabilities, signatures", tags: [a2a, discovery]}
+  - {id: proto-a2a-bindings, path: a2a/bindings.md, summary: "JSON-RPC (SendMessage…), gRPC, REST (/message:send…), A2A-Version, application/a2a+json", tags: [a2a, transport]}
+  - {id: proto-a2a-dart-sdk, path: a2a/dart-sdk.md, summary: "Pas de SDK Dart officiel; a2a 4.3.1 cible v0.3 (JSON-RPC seul); genui_a2a arrêté", tags: [a2a, dart, versions]}
   - {id: proto-a2a-go-executor-lifecycle, path: a2a/go-executor-lifecycle.md, summary: "a2a-go v2 : contexte de l'exécuteur détaché, annulation par CancelTask, flux sans état final, client sûr", tags: [a2a, go, executor, cancel]}
   - {id: proto-a2a-go-v2-9-changes, path: a2a/go-v2-9-behavior-changes.md, summary: "a2a-go 2.8.0/2.9.0 : erreur HTTP sans corps -> *a2a.Error, type d'événement de flux inconnu ignoré (#532), CancelTask, changements serveur", tags: [a2a, go, client, versions]}
-  - {id: proto-a2a-go-v03-compat, path: a2a/go-v03-compat.md, summary: "a2a-go v2 face à genui_a2a (A2A v0.3) : handler a2av0, carte, pièges gob", tags: [a2a, go, compat]}
+  - {id: proto-a2a-go-v03-compat, path: a2a/go-v03-compat.md, summary: "a2a-go v2 face à un client A2A v0.3 (genui_a2a, arrêté) : handler a2av0, carte, pièges gob", tags: [a2a, go, compat]}
   - {id: proto-a2a-message-parts-artifacts, path: a2a/message-parts-artifacts.md, summary: "Message/Part unifié (text|raw|url|data)/Artifact en v1.0", tags: [a2a, data-model]}
-  - {id: proto-a2a-overview, path: a2a/overview.md, summary: "A2A v1.0.0, Linux Foundation/AAIF, SDK officiels (pas Dart), ruptures vs v0.3", tags: [a2a, governance]}
+  - {id: proto-a2a-overview, path: a2a/overview.md, summary: "A2A v1.0.1 (release 2026-05-28), tag v1.1.0-rc non publié, Linux Foundation/AAIF, SDK officiels (pas Dart), ruptures vs v0.3", tags: [a2a, governance, versions]}
   - {id: proto-a2a-security, path: a2a/security.md, summary: "securitySchemes (API key, HTTP, OAuth2, OIDC, mTLS), AUTH_REQUIRED", tags: [a2a, auth]}
   - {id: proto-a2a-streaming-push, path: a2a/streaming-push.md, summary: "SSE StreamResponse et webhooks push at-least-once", tags: [a2a, sse, push]}
   - {id: proto-a2a-task-lifecycle, path: a2a/task-lifecycle.md, summary: "TaskState: actifs, interrompus (INPUT/AUTH_REQUIRED), terminaux", tags: [a2a, task]}
   # a2ui/
-  - {id: proto-a2ui-pointer, path: a2ui/pointer.md, summary: "A2UI = format UI déclaratif v0.9.1; détails dans genui-*", tags: [a2ui, genui]}
+  - {id: proto-a2ui-pointer, path: a2ui/pointer.md, summary: "A2UI = format UI déclaratif, v1.0 courante; Flutter via a2ui_flutter (genui arrêté); détails dans genui-*", tags: [a2ui, versions]}
   # ag-ui/
-  - {id: proto-agui-dart-sdk, path: ag-ui/dart-sdk.md, summary: "ag_ui 0.3.0 communautaire, AgUiClient SSE, JSON Patch", tags: [ag-ui, dart]}
-  - {id: proto-agui-events, path: ag-ui/events.md, summary: "Catalogue des événements AG-UI et mapping BLoC", tags: [ag-ui, events]}
-  - {id: proto-agui-overview, path: ag-ui/overview.md, summary: "AG-UI = runtime agent↔app (CopilotKit); transporte A2UI", tags: [ag-ui]}
+  - {id: proto-agui-dart-sdk, path: ag-ui/dart-sdk.md, summary: "ag_ui 0.3.0 communautaire, pré-1.0, AgUiClient SSE, JSON Patch", tags: [ag-ui, dart]}
+  - {id: proto-agui-events, path: ag-ui/events.md, summary: "Catalogue des événements AG-UI 1.0, THINKING_* en shims jusqu'au 2027-09-17, mapping BLoC", tags: [ag-ui, events]}
+  - {id: proto-agui-overview, path: ag-ui/overview.md, summary: "AG-UI = runtime agent↔app (CopilotKit); 1.0 publiée le 2026-09-17; transporte A2UI", tags: [ag-ui, versions]}
   # comparison/
-  - {id: proto-protocol-map, path: comparison/protocol-map.md, summary: "Quel protocole pour quoi: MCP=outils, A2A=agents, AG-UI=runtime app, A2UI=format UI, WebRTC=média", tags: [comparison, architecture]}
+  - {id: proto-protocol-map, path: comparison/protocol-map.md, summary: "Quel protocole pour quoi (versions au 2026-12-04): MCP=outils, A2A=agents, AG-UI=runtime app, A2UI=format UI, WebRTC=média", tags: [comparison, architecture]}
   - {id: proto-stack-recommendation, path: comparison/stack-recommendation.md, summary: "Stack recommandée: orchestrateur backend minimal dès le départ, A2A/AG-UI selon critères d'ouverture; protocoles minimaux côté Flutter", tags: [recommendation, orchestrator]}
   # mcp/
-  - {id: proto-mcp-authorization, path: mcp/authorization.md, summary: "OAuth 2.1, RFC 9728/8707/9207, PKCE, CIMD; DCR déprécié", tags: [mcp, auth]}
-  - {id: proto-mcp-dart-sdks, path: mcp/dart-sdks.md, summary: "mcp_dart 2.4.3 (spec 2026-07-28, HTTP, OAuth) vs dart_mcp 0.5.2 (expérimental, stdio)", tags: [mcp, dart]}
-  - {id: proto-mcp-deprecations, path: mcp/deprecations.md, summary: "Sampling, roots, logging, HTTP+SSE, DCR dépréciés; ping, logging/setLevel supprimés (2026-07-28)", tags: [mcp, migration]}
+  - {id: proto-mcp-authorization, path: mcp/authorization.md, summary: "OAuth 2.1, RFC 9728/8707/9207, PKCE, CIMD; DCR déprécié; identifiants liés à l'AS", tags: [mcp, auth]}
+  - {id: proto-mcp-dart-sdks, path: mcp/dart-sdks.md, summary: "mcp_dart 2.4.5 (2026-07-28 dual-era, HTTP, OAuth) vs dart_mcp 0.5.2 (stdio) et 0.6.0-beta.0 (2026-07-28, Streamable HTTP)", tags: [mcp, dart]}
+  - {id: proto-mcp-deprecations, path: mcp/deprecations.md, summary: "Sampling, roots, logging, HTTP+SSE, DCR dépréciés (retrait au plus tôt en 2027-07-28); ping, logging/setLevel supprimés (2026-07-28)", tags: [mcp, migration]}
   - {id: proto-mcp-elicitation, path: mcp/elicitation-mrtr.md, summary: "Elicitation form/url via InputRequiredResult (MRTR)", tags: [mcp, elicitation]}
-  - {id: proto-mcp-extensions, path: mcp/extensions.md, summary: "Extensions Tasks et MCP Apps (HTML iframe) vs A2UI", tags: [mcp, extensions]}
-  - {id: proto-mcp-overview, path: mcp/overview.md, summary: "MCP spec 2026-07-28: stateless, server/discover, MRTR, plus de sessions", tags: [mcp, versions]}
+  - {id: proto-mcp-extensions, path: mcp/extensions.md, summary: "Extensions MCP: étapes, MCP Apps (Stable, iframe HTML), Tasks (Beta) vs A2UI", tags: [mcp, extensions]}
+  - {id: proto-mcp-overview, path: mcp/overview.md, summary: "MCP spec 2026-07-28 (courante au 2026-12-04): stateless, server/discover, MRTR, plus de sessions", tags: [mcp, versions]}
   - {id: proto-mcp-primitives, path: mcp/primitives.md, summary: "Tools (modèle), resources (app), prompts (user); cache ttlMs", tags: [mcp, tools]}
-  - {id: proto-mcp-transports, path: mcp/transports.md, summary: "stdio et Streamable HTTP (POST + SSE par requête, en-têtes Mcp-*)", tags: [mcp, transport]}
+  - {id: proto-mcp-transports, path: mcp/transports.md, summary: "stdio et Streamable HTTP (POST + SSE par requête, en-têtes Mcp-*), repli dual-era sur initialize", tags: [mcp, transport]}
   # rtc/
-  - {id: proto-rtc-flutter-packages, path: rtc/flutter-packages.md, summary: "flutter_webrtc 1.7.0 (libwebrtc m150.7871.09, téléchargée sans EXPECTED_HASH), web_socket_channel 3.0.3, sse_channel 0.2.2, ag_ui, mcp_dart", tags: [rtc, flutter]}
+  - {id: proto-rtc-flutter-packages, path: rtc/flutter-packages.md, summary: "flutter_webrtc 1.7.0 (libwebrtc m150.7871.09, téléchargée sans EXPECTED_HASH), web_socket_channel 3.0.3, sse_channel 0.2.2, ag_ui 0.3.0, mcp_dart 2.4.5", tags: [rtc, flutter]}
   - {id: proto-rtc-transport-choice, path: rtc/transport-choice.md, summary: "WebRTC (GPT-Live) vs WebSocket (Gemini Live); HTTP+SSE pour le reste", tags: [rtc, webrtc, websocket]}
   - {id: proto-rtc-webtransport, path: rtc/webtransport.md, summary: "WebTransport: Baseline 2026 (Safari 26.4, MDN), pas d'usage voix IA, pas de client Flutter web", tags: [rtc, webtransport]}

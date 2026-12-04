@@ -9,6 +9,8 @@ links: [ma-backend-sdk-go, proto-a2a-go-v2-9-changes, genui-a2a-connector, proto
 ---
 # Servir `genui_a2a` avec `a2a-go/v2` : monter le handler `a2av0`, pas le natif
 
+> ⚠️ dépassé le 2026-12-04 pour le client : `genui_a2a` est arrêté sur pub.dev, voir [genui-a2a-connector] ; le binding `a2av0` reste la voie pour tout client A2A v0.3 (dont le package Dart `a2a`, [proto-a2a-dart-sdk]).
+
 Vérifié le 2026-10-29 (code lu et essai de bout en bout) avec `github.com/a2aproject/a2a-go/v2` **v2.7.0** (Go 1.27.3) et `genui_a2a` **0.10.1**. `genui_a2a` parle A2A **v0.3** : `message/stream` et `message/send`, `kind` sur messages/parts/événements, rôles `user`/`agent`, aucun en-tête `A2A-Version`.
 
 | Handler | Méthodes servies | Face à `genui_a2a` |

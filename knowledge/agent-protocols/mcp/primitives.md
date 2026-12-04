@@ -3,7 +3,7 @@ id: proto-mcp-primitives
 title: MCP — tools, resources, prompts (qui contrôle quoi)
 tags: [mcp, tools, resources, prompts]
 status: verified
-updated: 2026-10-28
+updated: 2026-12-04
 sources: [https://modelcontextprotocol.io/specification/2026-07-28/server, https://modelcontextprotocol.io/specification/2026-07-28/changelog]
 links: [proto-mcp-overview, proto-mcp-elicitation]
 ---
@@ -17,7 +17,7 @@ Chaque primitive a un **maître** différent. Le choix de primitive détermine d
 | **Resources** | l'application | contenu de fichier, historique | `resources/list`, `resources/read`, `resources/templates/list` |
 | **Tools** | le modèle | appel d'API, écriture | `tools/list`, `tools/call` |
 
-## Détails 2026-07-28
+## Détails 2026-07-28 (révision toujours courante ; points relus le 2026-12-04 dans le changelog)
 - `inputSchema` et `outputSchema` acceptent tout JSON Schema 2020-12. `structuredContent` accepte n'importe quelle valeur JSON.
 - Les réponses de liste et `resources/read` portent `ttlMs` et `cacheScope` (`public` ou `private`) : c'est un cache côté client.
 - `tools/list` **devrait** être renvoyé dans un ordre déterministe, ce qui aide le cache de prompt du LLM.
