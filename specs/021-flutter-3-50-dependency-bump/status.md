@@ -1,8 +1,8 @@
 # 021 — État
 
 - **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
-- **Tentatives** : 0/3
-- **Tâche en cours** : —
+- **Tentatives** : 1/3
+- **Tâche en cours** : T10, T10b (Flutter) ; T20 (Go)
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
