@@ -1,6 +1,6 @@
 # 021 — État
 
-- **Étape** : Revue (revue d'architecte, mode CODE)
+- **Étape** : Refactorisation (lots : A Flutter R2, R3, R5 ; B Go R4 ; R1 documentaire par la session principale)
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -29,6 +29,7 @@
 | 2026-12-04 | TDD (T14) | `bdd_widget_test` 3.0.5 (3.1.0 non tentée, `build` 5) ; lock : ce seul paquet ; `build_runner` puis `dart format` : 16 tests générés et `injection.config.dart` identiques au commit, `literalParameters` désactivée ; acceptation 137 / 137 ; avertissement `injectable` (« Did you forget to annotate… ») au build, config générée inchangée | `.omc/state/loop/gates/20261204-201933-unit-flutter.log` |
 | 2026-12-04 | TDD (T15, T16) | **T15** : `widgetbook` 4.0.0-beta.15 adoptée ; lock : ce seul paquet ; code généré du catalogue identique ; tests du catalogue 100 / 100 avant et après, analyse propre ; historique d'adr-0008 à compléter en T92. **T16** : `bloc_test` 10.0.1 se résout sous le SDK 3.50.1 (ajouterait `bloc_test`, `diff_match_patch` 0.4.1, `mocktail` 1.0.5), **non adopté** (décision du porteur) ; commentaire de `testing_bloc_harness.dart` mis à jour. Acceptation 137 / 137 | `.omc/state/loop/gates/20261204-202324-unit-flutter.log` |
 | 2026-12-04 | TDD (T17) — **TDD terminé** | `flutter pub upgrade` : 20 transitives (`_fe_analyzer_shared` 103.0.0 → 105.0.0, `analyzer` 13.3.0 → 14.1.0, `built_value` 8.13.1, `cli_util` 0.6.2, `coverage` 1.16.2, `decimal` 3.2.7, `hotreloader` 4.5.0, `jni` 1.2.1, `jni_flutter` 1.1.0, `objective_c` 9.6.4, `package_config` 2.2.0 → 3.0.0, `rational` 2.3.0, `shelf_packages_handler` 3.0.3, `shelf_static` 1.2.1, `source_gen` 4.2.4 → 4.3.1, `url_launcher_android` 6.3.35, `url_launcher_windows` 3.1.7, `video_player_android` 2.13.0, `video_player_avfoundation` 2.12.6, `video_player_win` 3.3.2) ; aucun pubspec modifié ; code généré identique. Restent en retard, tous par contrainte : `a2ui_core` 0.1.1 / `preact_signals` (genui 0.10.4 → 022), `build` 4 et `build_runner` 2.16.1, `bdd_widget_test` 3.0.5, `test` 1.32.0 et `test_api` 0.7.14 (SDK), `analyzer` 14.1.0 (`lean_builder` 1.2.2 via `injectable_generator` 3.1.3 exige `_fe_analyzer_shared` < 106). Acceptation 137 / 137 ; **`gate --full` vert, 67 contrôles** | `.omc/state/loop/gates/20261204-202853-unit-flutter.log`, **`.omc/state/loop/gates/20261204-203039-full.log`** |
+| 2026-12-04 | Revue | architect-reviewer (Opus), mode CODE : **À REFACTORISER** (0 bloquante, 2 importantes, 3 mineures) ; R1 à R5 ci-dessous ; lots : R1 (documentaire, session principale), A Flutter (R2, R3, R5), B Go (R4) | rapport collé ci-dessous |
 
 ## Revue d'architecte
 
@@ -44,9 +45,21 @@ Essais de l'architecte sur une copie (`git archive`) avec le SDK 3.50.1, pub.dev
 - [x] **P7 [important]** règle d'annulation réécrite (a à d) dans le cadre de `dev-loop`.
 - [x] **P8 [mineur]** [P] retiré entre T20 à T22 ; T22 en `@latest` explicite identique dans les deux modules (la revue proposait de la supprimer ; gardée car la spec vise « dernières ») ; digest d'index par `buildx imagetools inspect`, `go.mod` et Dockerfiles ensemble ; T92 et T93 complétées (fichiers et notes listés).
 
+### Revue du code (2026-12-04) — VERDICT : À REFACTORISER
+Rien de bloquant : la montée est saine ; le code applicatif ne change que par ses imports (33 fichiers `lib/`, une ligne chacun).
+
+- [ ] **R1 [important]** Traçabilité de #532 : `spec.md` (l. 8, « tout changement de comportement » hors périmètre), `plan.md` § Contrats (« l'adaptateur rétablit… plutôt que d'adapter les tests ») et `tasks.md` T21 (« état actuel figé ») contredisent `TestSendUnknownStreamEventIsSkipped` (`agent_test.go:1037`). → Exception nommée dans `plan.md` § Contrats et dans l'encadré de `spec.md` : #532 accepté par décision contrainte (`constraint_basis` : pdr-0092 cible 2.9.0, aucune option stricte du client, nos agents n'émettent jamais de type inconnu ; « Réexaminer si » un agent tiers entre dans la démo) ; T92 cite #532 dans la PDR Go.
+- [ ] **R2 [important]** Preuve par test de Q-95 option 1 : nouveau test (ex. `packages/features/canvas/test/ui/canvas_board_fallback_test.dart`, sur `CatalogHarness`, `MaterialApp` de `material_ui`, `catalog_harness.dart:99`) qui pousse un `updateComponents` dont `root` vise un composant absent du catalogue, monte la `Surface` sous `MaterialApp(theme: sceneMaterialTheme())` et vérifie `tester.takeException()` nul et `find.text('An error occurred')` ; commentaire : supprimé avec `genui` en 022.
+- [ ] **R3 [mineur]** `testing/real_fonts/lib/src/real_fonts.dart:124-127` : `loadRealFontsInTest` recalcule le nombre de polices ; une seule source (`loadRealFonts` renvoie `Future<int>`, ou un helper privé partagé).
+- [ ] **R4 [mineur]** `agent_test.go:1070-1083` : id JSON-RPC lu par `json.Unmarshal` (`struct{ ID json.RawMessage }`) au lieu d'une regex ; si possible, sous-cas où l'événement inconnu **remplace** le `completed` → un seul `UpdateFailed` / `AgentProtocol` « flux terminé sans état final » (pas de succès silencieux).
+- [ ] **R5 [mineur]** `apps/genesis_canvas/test/support/page_rig.dart:123-130` : constante nommée `_boundedShutdownSteps = 2`, commentaire renvoyant à `_GenesisCanvasPageState._shutdown`.
+
+Constats sans refactorisation : drain du teardown sans affaiblissement ni fuite masquée (`postTest` 3.50.1 après les `addTearDown`, attentes de production bornées par `.timeout()`) ; seul contact genui ↔ Material = `FallbackWidget` (confirme Q-95) ; `material_ui` bien placé ; épinglage exact partout ; périmètre tenu ; `golang.org/x` différents entre modules sans effet (seuls `x/mod/semver` et `x/sync/errgroup` compilés, identiques). **Défaut antérieur à 021, hors périmètre** : `VoiceSession._release` attend `transport.stop()` sans délai, donc `transport.dispose()` n'est pas appelé si `stop` reste bloqué → à vérifier à l'essai au micro de 023 (micro libéré, une seule capture). **Sécurité, antérieure** : le plugin `flutter_webrtc` télécharge libwebrtc sans `EXPECTED_HASH` (désormais depuis `webrtc-sdk/webrtc-build`) → relever l'empreinte SHA-256 en T93 ou 023.
+
 ## Questions pour le porteur
 <!-- Q-xx créées : ce qui est bloqué, ce qui continue. -->
 - Sans bloquer (revue du plan P5) : la montée `flutter_webrtc` 1.7.0 reste dans 021 comme le prévoit la spec ; le porteur peut préférer la placer en 023, avec l'essai au micro.
 - Sans bloquer (T16) : `bloc_test` 10.0.1 se résout de nouveau sous Flutter 3.50.1 ; l'adopter à la place du banc `statesAfter` est une décision d'outillage de test laissée au porteur.
 - [Q-95](../../product/roadmap/open-questions.md) (non bloquante) : widget d'erreur de `genui` sous `material_ui` ; options : accepter jusqu'à 022 (reco, état actuel), exception d'analyse temporaire pour le pont, reporter la migration Material.
+- Décision contrainte a2a-go #532 jugée recevable par la revue ; au porteur de la confirmer ou de demander 2.8.0 (PDR Go de T92).
 - ⚠️ Vérification différée : essai réel au micro sous Flutter 3.50.1 et `flutter_webrtc` 1.7.0 → 023 (pdr-0092, décision 4).
