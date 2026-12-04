@@ -3,9 +3,9 @@ id: p-fn-nfr
 title: Exigences non fonctionnelles NFR-01 à NFR-12
 area: functional
 status: validated
-updated: 2026-11-03
-sources: [specs/014-j7-silence-micro-correction/status.md, specs/013-design-ergonomie/status.md, product/sources/product-description.pdf#p6, product/sources/product-description.pdf#p7]
-links: [pdr-0087-design-system-fidelity-no-24px-minimum, pdr-0088-019-design-system-fidelity-ui-details-assistant-decided, p-ar-design-system-look, pdr-0076-014-silence-mic-correction-assistant-decided, p-fn-feature-silence-micro-correction-014, pdr-0075-013-design-ergonomics-details-assistant-decided, pdr-0072-design-ergonomics-013, p-fn-feature-design-ergonomics-013, p-ar-llm-composer, p-ar-voice-interruption, ux-genui-streaming-loading, ux-desktop-shortcuts, genui-overview, p-fn-requirements, p-fn-business-rules, p-fn-risks-acceptance, p-ar-quality, p-ar-security, pdr-0005-frozen-fictional-dataset, pdr-0010-pinned-experimental-versions, pdr-0012-voice-provider-openai, rt-latency, ma-filler-acknowledgements, ds-a11y-wcag-contrast, perf-profile-mode-devtools, rt-ephemeral-keys, pdr-0019-six-limit-applies-to-surfaces, pdr-0030-llm-budget-20-eur, pdr-0031-github-actions-ci-linux, pdr-0032-obs-video-fallback-a2ui-replay-act, pdr-0033-optional-shortcuts-mouse-first, pdr-0038-latency-measured-on-app-clock, pdr-0029-local-docker-compose-hosting]
+updated: 2026-12-04
+sources: [specs/022-genui-to-a2ui-packages/status.md, specs/014-j7-silence-micro-correction/status.md, specs/013-design-ergonomie/status.md, product/sources/product-description.pdf#p6, product/sources/product-description.pdf#p7]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, genui-migration-to-a2ui-packages, pdr-0045-app-backend-channel-wss-recommended, pdr-0087-design-system-fidelity-no-24px-minimum, pdr-0088-019-design-system-fidelity-ui-details-assistant-decided, p-ar-design-system-look, pdr-0076-014-silence-mic-correction-assistant-decided, p-fn-feature-silence-micro-correction-014, pdr-0075-013-design-ergonomics-details-assistant-decided, pdr-0072-design-ergonomics-013, p-fn-feature-design-ergonomics-013, p-ar-llm-composer, p-ar-voice-interruption, ux-genui-streaming-loading, ux-desktop-shortcuts, genui-overview, p-fn-requirements, p-fn-business-rules, p-fn-risks-acceptance, p-ar-quality, p-ar-security, pdr-0005-frozen-fictional-dataset, pdr-0010-pinned-experimental-versions, pdr-0012-voice-provider-openai, rt-latency, ma-filler-acknowledgements, ds-a11y-wcag-contrast, perf-profile-mode-devtools, rt-ephemeral-keys, pdr-0019-six-limit-applies-to-surfaces, pdr-0030-llm-budget-20-eur, pdr-0031-github-actions-ci-linux, pdr-0032-obs-video-fallback-a2ui-replay-act, pdr-0033-optional-shortcuts-mouse-first, pdr-0038-latency-measured-on-app-clock, pdr-0029-local-docker-compose-hosting]
 tags: [nfr, latence, lisibilite, resilience, securite]
 ---
 # Exigences non fonctionnelles (NFR-01 à NFR-12)
@@ -25,7 +25,7 @@ tags: [nfr, latence, lisibilite, resilience, securite]
 | NFR-07 | Résilience | ~~Bascule en mode secours en moins de 2 s, sans redémarrer l'app~~ — **retirée par pdr-0032** | ~~Répétition avec Wi-Fi coupé~~ | — |
 | NFR-08 | Déterminisme | Données fictives figées ; seule la composition de l'UI varie | Snapshot des réponses d'agents | — |
 | NFR-09 | Sécurité | Aucune clé OpenAI dans l'app ; jeton éphémère fourni par le backend | Revue de code | [rt-ephemeral-keys] |
-| NFR-10 | Reproductibilité | Versions Flutter, genui et genui_a2a figées (pubspec.lock committé) | Build propre sur machine vierge | [genui-overview] |
+| NFR-10 | Reproductibilité | Versions Flutter et des paquets de rendu A2UI figées (pubspec.lock committé) : `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0 depuis 022 ([pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md)). Fiche : « Flutter, genui et genui_a2a » ; `genui` remplacé par 022, `genui_a2a` hors stack ([pdr-0045](../decisions/pdr-0045-app-backend-channel-wss-recommended.md)) | Build propre sur machine vierge | [genui-overview], [genui-migration-to-a2ui-packages] |
 | NFR-11 | Coût | Coût d'une répétition complète connu et plafonné | Tableau de bord d'usage OpenAI | — |
 | NFR-12 | Accessibilité scène | Toutes les actions critiques ont un raccourci clavier — **assoupli par pdr-0033** | Checklist de répétition | [ux-desktop-shortcuts] |
 

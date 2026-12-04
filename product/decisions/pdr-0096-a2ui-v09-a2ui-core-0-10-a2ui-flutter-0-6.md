@@ -4,8 +4,8 @@ title: "PDR-0096 — A2UI v0.9 conservé, rendu par a2ui_core 0.10.0 et a2ui_flu
 area: decisions
 status: validated
 updated: 2026-12-04
-sources: [knowledge:genui-migration-to-a2ui-packages, knowledge:ma-best-practices-review-2026-12, knowledge:genui-overview, specs/022-genui-to-a2ui-packages/spec.md, specs/022-genui-to-a2ui-packages/plan.md]
-links: [pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-replay, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
+sources: [knowledge:genui-migration-to-a2ui-packages, knowledge:ma-best-practices-review-2026-12, knowledge:genui-overview, specs/022-genui-to-a2ui-packages/spec.md, specs/022-genui-to-a2ui-packages/plan.md, specs/022-genui-to-a2ui-packages/status.md]
+links: [pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-frontend-screen, p-ar-replay, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-ar-quality, p-ar-stage-runtime, p-ar-design-system, p-fn-nfr, p-fn-catalog, p-fn-glossary, p-readme, p-rm-backlog, p-rm-roadmap, p-rm-beyond, p-rm-backend-production-plan, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
 tags: [pdr, decision, a2ui, a2ui_core, a2ui_flutter, genui, versions, migration, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -28,7 +28,7 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 
 ## Hypothèses
 - ✅ Le fil v0.9 se lit à l'identique par `a2ui_core` 0.10.0 (guide officiel de migration, [genui-migration-to-a2ui-packages]).
-- ✅ Aucun exemple du contrat `genesis/v1` ne dépend d'une tolérance de `genui`. À prouver par un test en 022 (tous les exemples et journaux en `strict`, D6).
+- ✅ Aucun exemple du contrat `genesis/v1` ne dépend d'une tolérance de `genui`. Prouvé en 022 (T11) : les 17 exemples du contrat et les journaux act1, act2, act3 et crashlist passent le moteur en `strict` sans aucune erreur.
 
 ## Options
 1. **`a2ui_core` 0.10.0 + `a2ui_flutter` 0.6.0, fil v0.9** (retenue, pdr-0092)
@@ -54,9 +54,19 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 - **Un refus sans état propre au décodeur** (`refuse`) : il changerait les codes par rapport au Go et contournerait la compensation de pdr-0056 (revue du plan de 022, P1).
 - **`relaxed` dans l'app, `strict` en test** : la configuration réelle ne serait jamais testée.
 
+## Mise en œuvre (fonctionnalité 022, clôturée le 2026-12-04)
+| Point | Constat | Preuve |
+|---|---|---|
+| D6 confirmé | `ValidationConfig.strict` retenu pour l'app et les tests, sans repli en `relaxed` : 17 exemples du contrat et journaux act1, act2, act3, crashlist sans erreur | T11, `specs/022-genui-to-a2ui-packages/status.md` |
+| D5, cas réel | Un `updateComponents` sans composant `root` passe le validateur du client mais le moteur strict le refuse (« Missing root component ») : panneau « accepté », une ligne d'erreur, squelette inchangé, capture en code 1. D5 n'est donc pas théorique | T14 |
+| Remise à vide | Revue du code, R1 : la remise à vide passe dans le **même flux** que les messages acceptés (`A2uiGate.reset()` pousse `CanvasResetRequested` dans `accepted`) ; l'ordre est structurel, plus une affaire de microtâches. Un message resté en mémoire ne peut plus suivre le `clear()` (`INTEGRITY_ERROR`) | R1, lot A (`9d02cd3`) |
+| Copie profonde | Retirée du gate : `DataModel.set` d'`a2ui_core` copie déjà les valeurs, et le brut gelé du journal se décode tel quel | T15 |
+| Rendu | Rejeu act1 et act2 d'un journal enregistré sous `genui` : captures identiques octet pour octet | Vérification de 022 |
+
 ## Conséquences
-- [p-ar-stack](../architecture/stack.md), [p-ar-frontend](../architecture/frontend.md), [p-ar-frontend-screen](../architecture/frontend-screen.md), [p-ar-replay](../architecture/replay.md), [p-ar-overview](../architecture/overview.md), [p-ar-security](../architecture/security.md) : à mettre à jour à la clôture de 022 (T92).
-- NFR-10 : versions figées, `genui` remplacé par `a2ui_core` et `a2ui_flutter` (mise à jour de [p-fn-nfr](../functional/nfr.md) à la clôture).
+- [p-ar-stack](../architecture/stack.md), [p-ar-frontend](../architecture/frontend.md), [p-ar-frontend-screen](../architecture/frontend-screen.md), [p-ar-replay](../architecture/replay.md), [p-ar-overview](../architecture/overview.md), [p-ar-security](../architecture/security.md), ainsi que [p-ar-agents-protocols](../architecture/agents-protocols.md), [p-ar-quality](../architecture/quality.md), [p-ar-stage-runtime](../architecture/stage-runtime.md), [p-ar-design-system](../architecture/design-system.md) : mis à jour à la clôture de 022 (T92, 2026-12-04).
+- NFR-10 : versions figées, `genui` remplacé par `a2ui_core` et `a2ui_flutter` ([p-fn-nfr](../functional/nfr.md), [p-rm-backlog](../roadmap/backlog.md), mis à jour à la clôture). Glossaire, catalogue, roadmap ([p-rm-beyond](../roadmap/beyond.md) : 022 livrée, 024 à faire) également.
+- [Q-95](../roadmap/open-questions.md) : objet disparu avec 022 (`FallbackWidget` de `genui`), à clore ou à reformuler par le porteur.
 - 024 remplacera D1 et D6 par sa propre PDR pour le protocole (pdr-0092, décision 6).
 
 ## Réexaminer si
@@ -69,5 +79,6 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 |---|---|---|
 | 2026-12-04 | Décision 1 de pdr-0092 : « A2UI en deux temps », d'abord `genui` → `a2ui_core` + `a2ui_flutter` avec le fil v0.9 | Benoît FONTAINE (porteur) |
 | 2026-12-04 | PDR écrite à la revue du plan de 022 (T03), avant la montée des paquets ; D3 à D6 tranchés par l'assistant (pdr-0062) | Assistant |
+| 2026-12-04 | Clôture de 022 (T92) : D1 à D6 inchangés ; D6 confirmé en `strict` (T11), cas D5 réel constaté (T14), remise à vide dans le flux du gate (R1), copie profonde retirée (T15) ; documentation produit mise à jour | Assistant |
 
 Pas d'archive brute.
