@@ -181,20 +181,30 @@ func warnInertRecovery(cfg Config, logger *slog.Logger) {
 }
 
 func newOpenAI(cfg Config, logger *slog.Logger) (port.LiveProvider, error) {
+	opts, err := liveOptions(cfg, logger)
+	if err != nil {
+		return nil, err
+	}
+	return openailive.New(opts)
+}
+
+// liveOptions traduit la configuration en options de l'adaptateur Live, fichier
+// d'instructions lu compris ; elle ne construit pas l'adaptateur.
+func liveOptions(cfg Config, logger *slog.Logger) (openailive.Options, error) {
 	var instructions string
 	if cfg.InstructionsFile != "" {
 		raw, err := os.ReadFile(cfg.InstructionsFile)
 		if err != nil {
-			return nil, fmt.Errorf("bootstrap: lecture du fichier d'instructions : %w", err)
+			return openailive.Options{}, fmt.Errorf("bootstrap: lecture du fichier d'instructions : %w", err)
 		}
 		instructions = string(raw)
 	}
-	return openailive.New(openailive.Options{
+	return openailive.Options{
 		APIKey: cfg.APIKey(), Model: cfg.Model, Voice: cfg.Voice,
 		DelegationType: cfg.DelegationType, Instructions: instructions,
 		AppendAckTimeout: cfg.AppendAckTimeout, AcknowledgementDelayMs: cfg.AckDelayMs,
 		Logger: logger,
-	})
+	}, nil
 }
 
 // newDelegations assemble le gestionnaire de délégations : clients A2A (aucune

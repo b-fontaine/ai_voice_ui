@@ -3,12 +3,8 @@
 package bootstrap
 
 import (
-	"context"
-	"encoding/json"
 	"io"
 	"log/slog"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -110,44 +106,40 @@ func TestG01_VoiceInstructionsCarrySilenceGuard(t *testing.T) {
 	requireSilenceGuard(t, string(raw))
 }
 
-// G-02 — Le texte du vrai fichier arrive au fournisseur : newOpenAI + serveur httptest qui
-// lit session.instructions (le SDK lit OPENAI_BASE_URL : aucun code de production n'est touché).
+// G-02 — Le texte du vrai fichier arrive au fournisseur : liveOptions (lecture du fichier
+// comprise) le place tel quel dans openailive.Options.Instructions. Le transport de
+// Options.Instructions vers session.instructions du corps de création est prouvé, lui, par la
+// caractérisation d'openailive (TestCharacterizeCreateSessionBody,
+// provider_characterization_test.go : instructions non vides, corps figé). Aucun faux serveur
+// HTTP ici : openai-go v4 exige HTTPS pour toute requête authentifiée, règle de production
+// qu'aucun test de ce paquet ne contourne.
 func TestG02_RealInstructionsReachTheProvider(t *testing.T) {
 	file, err := os.ReadFile(realInstructionsPath())
 	if err != nil {
 		t.Fatalf("lecture des instructions : %v", err)
 	}
-	var got string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		raw, _ := io.ReadAll(r.Body)
-		var body struct {
-			Session struct {
-				Instructions string `json:"instructions"`
-			} `json:"session"`
-		}
-		_ = json.Unmarshal(raw, &body)
-		got = body.Session.Instructions
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"session":{"id":"live_abc"},"transport":{"type":"webrtc","sdp":"v=0 answer"}}`))
-	}))
-	defer srv.Close()
-	t.Setenv("OPENAI_BASE_URL", srv.URL)
-
 	cfg := testConfig(t)
 	cfg.InstructionsFile = realInstructionsPath()
-	p, err := newOpenAI(cfg, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	opts, err := liveOptions(cfg, logger)
 	if err != nil {
-		t.Fatalf("newOpenAI : %v", err)
-	}
-	if _, err := p.CreateSession(context.Background(), "v=0 offer"); err != nil {
-		t.Fatalf("CreateSession : %v", err)
+		t.Fatalf("liveOptions : %v", err)
 	}
 	t.Run("le fichier est livré tel quel", func(t *testing.T) {
-		if got != string(file) {
-			t.Fatalf("session.instructions reçu (%d caractères) ≠ fichier (%d caractères)", len(got), len(file))
+		if opts.Instructions != string(file) {
+			t.Fatalf("Options.Instructions (%d caractères) ≠ fichier (%d caractères)", len(opts.Instructions), len(file))
 		}
 	})
 	t.Run("la consigne de silence est livrée", func(t *testing.T) {
-		requireSilenceGuard(t, got)
+		requireSilenceGuard(t, opts.Instructions)
+	})
+	t.Run("l'adaptateur est construit avec la même configuration", func(t *testing.T) {
+		p, err := newOpenAI(cfg, logger)
+		if err != nil {
+			t.Fatalf("newOpenAI : %v", err)
+		}
+		if p == nil {
+			t.Fatal("newOpenAI : adaptateur nil")
+		}
 	})
 }
