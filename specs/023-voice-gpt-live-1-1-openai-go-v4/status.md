@@ -1,6 +1,6 @@
 # 023 — État
 
-- **Étape** : TDD
+- **Étape** : Revue
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -23,6 +23,7 @@
 | 2026-12-05 | TDD | T13 (`product-steward`) : **[pdr-0097](../../product/decisions/pdr-0097-voice-model-gpt-live-1-1-default.md) acceptée, décision contrainte** (`gpt-live-1.1` par défaut, repli `VOICE_MODEL=gpt-live-1`, défaut non validé en réel tant que Q-97 bloque l'essai). pdr-0012 **reste acceptée** (elle tranche le fournisseur, Q-11 ; le modèle n'en était pas l'objet) avec une ligne d'Historique ; pdr-0094 et pdr-0092 : lignes d'Historique (SDK v4.2.0, effets de `go mod tidy`). `architecture/` : `stack.md`, `backend.md`, `agents-protocols.md`, `security.md` (transport HTTPS, exception de test, `OPENAI_BASE_URL`/`OPENAI_CUSTOM_HEADERS`), `overview.md`. Q-97 reste ouverte (constat daté ajouté). [ma-openai-go-v4-migration] corrigée : HTTPS garde le client HTTP configuré, seul le chemin HTTP de bouclage l'ignore (vérifié dans le code v4.2.0) | `product_lint` 0 erreur (6 avertissements de longueur préexistants) ; `kb_lint` 0 erreur |
 | 2026-12-05 | TDD | T90 : `gate --full` **ROUGE** (67 contrôles) sur un seul test, `TestG02_RealInstructionsReachTheProvider` (`internal/bootstrap`, build tag `acceptance`, exclu de `--unit`) : `voice_instructions_guard_test.go:143: CreateSession : … openai: authenticated requests require HTTPS` — le test passe par le vrai câblage `newOpenAI` avec `OPENAI_BASE_URL` vers un faux serveur HTTP ; la v4 le refuse, comme voulu en production. Oubli du plan (constat limité à `openailive` et `acceptance/`). Ajout de **T16** (corriger le test, pas la règle). Tous les autres contrôles verts, Flutter compris | `.omc/state/loop/gates/20261205-003704-full.log` |
 | 2026-12-05 | TDD | T16 : `liveOptions(cfg, logger)` extraite de `newOpenAI` (pure, lecture du fichier d'instructions comprise ; production identique). G-02 réécrit sans réseau : mêmes deux sous-tests sur `Options.Instructions` + « l'adaptateur est construit » ; transport vers `session.instructions` prouvé par `TestCharacterizeCreateSessionBody` (instructions non vides figées). Rouge d'abord sur coquille : `voice_instructions_guard_test.go:130: Options.Instructions (0 caractères) ≠ fichier (1928 caractères)` (et :134, :139). Autres `OPENAI_BASE_URL` des tests : passerelle texte `openaitext` (HTTP brut) seulement, légitimes. `go test -race ./...` et `go test -tags acceptance ./...` verts (tous paquets). Point mineur pour la revue : commentaire `acceptance/llm_gateway_test.go:25-26` (« comme l'adaptateur voix ») à préciser | `gate --unit go` vert : `.omc/state/loop/gates/20261205-004828-unit-go.log` |
+| 2026-12-05 | TDD → Revue | T90 : `gate --full` **vert**, 67 contrôles (acceptation Flutter et Go comprises). Toutes les tâches non conditionnelles cochées ; T14 reste suspendue à Q-97 | `.omc/state/loop/gates/20261205-004857-full.log` |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->

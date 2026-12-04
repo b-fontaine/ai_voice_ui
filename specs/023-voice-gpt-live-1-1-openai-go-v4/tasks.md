@@ -33,6 +33,6 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 - [ ] T14 Docs/Go — seulement si Q-97 est tranchée « option 2 » : restructurer `backend/orchestrator/config/voice-instructions.fr.md` selon le gabarit `gpt-live-1.1` sans changer les règles · test d'abord : `voice_instructions_test.go` / `voice_instructions_guard_test.go` exigent les sections attendues (rouge), règles existantes gardées. Si Q-97 est tranchée « option 1 » : tâche abandonnée.
 
 ## Clôture
-- [ ] T90 `tools/loop/gate.sh --full` vert
+- [x] T90 `tools/loop/gate.sh --full` vert
 - [ ] T91 Revue architect-reviewer + refactorisations
 - [ ] T92 Vérification : `gate.sh --full`, `app-smoke.sh`, essai réel unique si Q-97 est tranchée et `openai-budget.sh check` OK (observations : session `gpt-live-1.1`, première réponse audio, une délégation jusqu'à une surface, « Stop », types sideband inconnus journalisés). Sinon : « Terminée ⚠️ (essai réel en attente de Q-97 ; dette 021 : Flutter 3.50.1 et flutter_webrtc 1.7.0 jamais essayés en réel) », essai obligatoire avant la publication de 025. Q-xx non bloquante sur `VOICE_OVERLAP_*` / `VOICE_RECOVERY_WINDOW` ; nouveautés Live non adoptées listées dans `progress.md` ; fusion et `publish.sh`.
