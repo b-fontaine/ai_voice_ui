@@ -126,6 +126,39 @@ void main() {
     expect(find.byKey(const Key('skeleton-kpi')), findsNothing);
   });
 
+  testWidgets('surface connue du Bloc mais absente du moteur du board : '
+      'squelette, jamais une cellule vide muette (point 4)', (tester) async {
+    createEngine();
+    // Le board lit un autre moteur que celui du Bloc : la surface `kpi`, en
+    // phase `components` dans le Bloc, n'y existe pas.
+    final GenesisEngine other = GenesisEngine(catalog: v0_9.basicCatalog());
+    addTearDown(other.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: BlocProvider<CanvasBloc>.value(
+          value: bloc,
+          child: CanvasBoard(engine: other),
+        ),
+      ),
+    );
+    bloc
+      ..add(A2uiMessageReceived(createSurface('kpi')))
+      ..add(A2uiMessageReceived(updateComponents('kpi', 'Bonjour')));
+    await settle(tester);
+
+    expect(bloc.state.phaseOf('kpi'), SurfacePhase.components);
+    expect(other.surfaceOf('kpi'), isNull);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('surface-kpi')),
+        matching: find.byKey(const Key('skeleton-kpi')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(A2uiSurface), findsNothing);
+  });
+
   testWidgets('une surface supprimée disparaît du canevas', (tester) async {
     createEngine();
     await pumpBoard(tester);

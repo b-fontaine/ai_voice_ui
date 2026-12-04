@@ -93,6 +93,12 @@ class GenesisSurfaceHost extends StatefulWidget {
 
   @override
   State<GenesisSurfaceHost> createState() => _GenesisSurfaceHostState();
+
+  /// Moteur de l'hôte dont [state] est l'état : les tests s'abonnent à ses
+  /// erreurs et vérifient qu'il est libéré au démontage.
+  @visibleForTesting
+  static GenesisEngine engineOf(State<GenesisSurfaceHost> state) =>
+      (state as _GenesisSurfaceHostState)._engine;
 }
 
 class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {

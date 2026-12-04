@@ -373,28 +373,57 @@ void main() {
       );
     });
 
-    test('le message décodé est une copie : le brut gelé du journal reste '
-        'intact', () async {
-      final A2uiJournal journal = A2uiJournal(maxEntries: 4);
-      journal.append(_event(_data('kpi', <String, Object?>{'label': 'x'})), 0);
-      input
-        ..add(_event(_create('kpi')))
-        ..add(journal.entries.single.toEnvelope());
-      await settle();
+    test('le brut gelé du journal est décodé et appliqué au moteur sans '
+        'erreur ; modifier le data model du moteur ne change pas le journal, '
+        'qui redonne la valeur d\'origine au rejeu (point 6)', () async {
+      final A2uiJournal journal = A2uiJournal(maxEntries: 8);
+      for (final Map<String, Object?> raw in <Map<String, Object?>>[
+        _create('kpi'),
+        _components('kpi'),
+        _data('kpi', <String, Object?>{
+          'label': 'Sessions sans crash',
+          'tags': <Object?>['a', 'b'],
+        }),
+      ]) {
+        journal.append(_event(raw), 0);
+      }
 
-      final a2ui.UpdateDataModelMessage update =
-          accepted.last as a2ui.UpdateDataModelMessage;
-      // Le moteur range la valeur par référence et la modifie en place.
-      expect(
-        () => (update.value! as Map<Object?, Object?>)['decisionStatus'] = 'go',
-        returnsNormally,
-      );
+      Future<GenesisEngine> replayInto() async {
+        final GenesisEngine engine = GenesisEngine(catalog: genesisCatalog());
+        addTearDown(engine.dispose);
+        final int from = accepted.length;
+        gate.reset();
+        for (final JournalEntry entry in journal.entries) {
+          input.add(entry.toEnvelope());
+        }
+        await settle();
+        for (final a2ui.AgentToRendererMessage m in accepted.skip(from)) {
+          expect(engine.apply(m), isEmpty);
+        }
+        return engine;
+      }
 
-      expect(validated.last.verdict, const ValidationAccepted());
-      expect(
-        journal.entries.single.raw.toString(),
-        isNot(contains('decisionStatus')),
-      );
+      final GenesisEngine first = await replayInto();
+      expect(rejected, isEmpty);
+      expect(first.read('kpi', '/kpi/label'), 'Sessions sans crash');
+
+      // Le moteur modifie son data model : le journal (gelé) n'en voit rien.
+      first.surfaceOf('kpi')!.dataModel
+        ..set('/kpi/label', 'muté')
+        ..set('/kpi/tags/0', 'z');
+      expect(first.read('kpi', '/kpi/label'), 'muté');
+      final Map<String, Object?> body =
+          journal.entries.last.raw['updateDataModel']! as Map<String, Object?>;
+      expect(body['value'], <String, Object?>{
+        'label': 'Sessions sans crash',
+        'tags': <Object?>['a', 'b'],
+      });
+
+      // Le rejeu redécode depuis le brut : la valeur d'origine revient.
+      final GenesisEngine second = await replayInto();
+      expect(rejected, isEmpty);
+      expect(second.read('kpi', '/kpi/label'), 'Sessions sans crash');
+      expect(second.read('kpi', '/kpi/tags/0'), 'a');
     });
   });
 

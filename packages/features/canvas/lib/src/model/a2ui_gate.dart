@@ -125,29 +125,18 @@ class A2uiGate {
     }
   }
 
-  /// Décode une copie profonde et modifiable de [raw] : le message décodé
-  /// garde ses listes et objets par référence, et le moteur ne doit partager
-  /// aucune valeur avec le brut du journal, qui est gelé. `null` si le moteur
-  /// refuse le message : le gate ne choisit lui-même aucun code, le validateur
-  /// s'en charge.
+  /// Décode [raw] tel quel, sans copie : `a2ui_core` ne modifie jamais un
+  /// message décodé (le data model copie toute valeur reçue, `DataModel._own`),
+  /// donc le brut gelé du journal se décode et s'applique directement.
+  /// `null` si le moteur refuse le message : le gate ne choisit lui-même
+  /// aucun code, le validateur s'en charge.
   static a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
     try {
-      return A2uiDecoder.decode(_mutableCopy(raw));
+      return A2uiDecoder.decode(raw);
     } on A2uiDecodeException {
       return null;
     }
   }
-
-  static Object? _mutableCopy(Object? value) => switch (value) {
-    final Map<Object?, Object?> m => <String, Object?>{
-      for (final MapEntry<Object?, Object?> e in m.entries)
-        e.key! as String: _mutableCopy(e.value),
-    },
-    final List<Object?> l => <Object?>[
-      for (final Object? v in l) _mutableCopy(v),
-    ],
-    _ => value,
-  };
 
   Future<void> _closeStreams() async {
     final Future<void> accepted = _accepted.isClosed

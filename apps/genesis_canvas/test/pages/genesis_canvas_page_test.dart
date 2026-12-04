@@ -62,6 +62,15 @@ const _valid =
 {"t_ms": 0, "message": {"version":"v0.9","updateDataModel":{"surfaceId":"kpi","path":"/kpi","value":{"label":"ok","value":"1","trend":"0","threshold":"1","status":"ok","statusLabel":"OK"}}}}
 ''';
 
+// Accepté par le validateur du client, refusé par le moteur A2UI (pdr-0096
+// D5) : aucun composant `root`. Le validateur (portage du Go) ne contrôle pas
+// la racine du graphe ; `a2ui_core` en `strict` la refuse.
+const _withoutRoot =
+    '''
+{"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"kpi","catalogId":"$_catalog"}}}
+{"t_ms": 0, "message": {"version":"v0.9","updateComponents":{"surfaceId":"kpi","components":[{"id":"main","component":"KeyIndicator","data":{"path":"/kpi"}}]}}}
+''';
+
 void main() {
   late List<int> exitCodes;
   late StringBuffer errors;
@@ -180,6 +189,20 @@ void main() {
 
     expect(exitCodes, <int>[1]);
     expect(errors.toString(), contains('Erreur du moteur A2UI'));
+  });
+
+  testWidgets('accepté par le validateur, refusé par le moteur, en capture : '
+      'une ligne d\'erreur du moteur, aucun refus, sortie 1', (tester) async {
+    await launch(tester, _withoutRoot);
+
+    expect(exitCodes, <int>[1]);
+    final List<String> lines = errors
+        .toString()
+        .split('\n')
+        .where((String l) => l.isNotEmpty)
+        .toList();
+    expect(lines, hasLength(1));
+    expect(lines.single, startsWith('Erreur du moteur A2UI : '));
   });
 
   testWidgets('message refusé pendant le rejeu : code fermé seul et sortie 1', (

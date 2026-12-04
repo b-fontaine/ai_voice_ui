@@ -31,8 +31,9 @@ final class JournalEntry {
   final String? agent;
   final String? task;
 
-  /// Reconstruit l'enveloppe à injecter, avec le brut gelé : le gate en
-  /// décode une copie modifiable à chaque passage.
+  /// Reconstruit l'enveloppe à injecter, avec le brut gelé : le gate le
+  /// décode tel quel à chaque passage (le moteur ne modifie jamais un message
+  /// décodé).
   A2uiEnvelopeReceived toEnvelope() =>
       A2uiEnvelopeReceived(raw: raw, agent: agent, task: task);
 
