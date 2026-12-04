@@ -5,7 +5,7 @@ tags: [genui, a2ui, a2ui_core, a2ui_flutter, migration, versions]
 status: verified
 updated: 2026-12-04
 sources: [https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://pub.dev/api/packages/genui, https://github.com/a2ui-project/a2ui/blob/main/specification/v0_9/json/server_to_client.json]
-links: [genui-overview, genui-architecture, genui-migration-0-10, genui-catalog-ids, genui-custom-catalog-item, genui-data-model, genui-error-reporting, genui-multiple-surfaces]
+links: [genui-overview, genui-architecture, genui-a2ui-v09-to-v10, genui-migration-0-10, genui-catalog-ids, genui-custom-catalog-item, genui-data-model, genui-error-reporting, genui-multiple-surfaces]
 ---
 # `genui` 0.10 → `a2ui_core` + `a2ui_flutter` : même fil A2UI v0.9, autre moteur
 
