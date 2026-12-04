@@ -3,8 +3,8 @@ id: ma-target-architecture
 title: Patron voix → délégation unique → orchestrateur → GenUI / MCP / A2A
 tags: [multi-agent, architecture, recommendation, realtime-voice, genui, a2ui, mcp, a2a]
 status: opinion
-updated: 2026-10-28
-sources: [https://developers.openai.com/api/docs/guides/live-delegation, https://ai.google.dev/gemini-api/docs/live-tools, https://openai.github.io/openai-agents-js/guides/voice-agents/build/]
+updated: 2026-12-04
+sources: [https://developers.openai.com/api/docs/deprecations, https://pub.dev/packages/firebase_ai/versions/5.2.0, https://developers.openai.com/api/docs/guides/live-delegation, https://ai.google.dev/gemini-api/docs/live-tools, https://openai.github.io/openai-agents-js/guides/voice-agents/build/]
 links: [adr-0002-orchestrator-backend, proj-avw-genui-bridge, proj-avw-risks, rt-gpt-live-delegation, ma-where-to-run-agents, ma-flutter-event-bus, ma-handoff-vs-agent-as-tool, ma-real-tool-results, rt-gemini-function-calling, proto-a2a-overview, rt-tool-calling-voice, genui-voice-bridge, proto-stack-recommendation, rt-gpt-live-sideband]
 ---
 # Patron : agent vocal → délégation unique → orchestrateur backend
@@ -15,7 +15,7 @@ links: [adr-0002-orchestrator-backend, proj-avw-genui-bridge, proj-avw-risks, rt
 Client Flutter (micro/HP, rendu Surface A2UI, bus d'événements)
    │ WebRTC audio            ▲ messages A2UI (canal app)
    ▼                         │
-Agent vocal (gpt-live-1 | Gemini Live)
+Agent vocal (gpt-live-1.1 | Gemini Live)
    │ délégation (GPT-Live client/responses) | function call (Gemini)
    ▼
 Orchestrateur backend (router codé + LLM si besoin)
@@ -32,11 +32,11 @@ Orchestrateur backend (router codé + LLM si besoin)
 3. Les clés, permissions et confirmations sont gérées dans l'orchestrateur, jamais dans le modèle vocal.
 4. Le pattern `show_screen` de [[proj-avw-genui-bridge]] en est une forme minimale, côté client. Éviter ses anti-patterns ([[proj-avw-risks]]) : clé longue durée côté client, faux `{"status":"ok"}`.
 
-**Variante GPT-Live :**
+**Variante GPT-Live :** modèle `gpt-live-1.1` ; `gpt-live-1` est déprécié depuis le 2026-12-01, arrêt le 2027-06-01 (page des dépréciations OpenAI, relue le 2026-12-04).
 - Délégation `client` pour garder un orchestrateur maison.
 - Ou délégation `responses` avec ses propres outils `function`/MCP, si le workflow géré par OpenAI suffit.
 
-**Variante Gemini Live :** l'outil `delegate` est déclaré `NON_BLOCKING` si le modèle (2.5 Flash Live seulement au 2026-10-26) **et** le SDK le supportent (`firebase_ai` 5.1.0 ne l'expose pas) ([[rt-gemini-function-calling]]).
+**Variante Gemini Live :** l'outil `delegate` est déclaré `NON_BLOCKING` si le modèle (2.5 Flash Live seulement au 2026-10-26) **et** le SDK le supportent (`firebase_ai` 5.2.0 ne l'expose toujours pas : aucun `NON_BLOCKING` dans le code du paquet, relu le 2026-12-04) ([[rt-gemini-function-calling]]).
 
 ⚠️ Pièges
 - Chaque saut LLM supplémentaire ajoute de la latence. Router de manière déterministe quand c'est possible.

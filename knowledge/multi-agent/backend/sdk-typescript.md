@@ -1,15 +1,16 @@
 ---
 id: ma-backend-sdk-typescript
-title: SDK TypeScript pour l'orchestrateur — faits vérifiés (2026-10-27)
+title: SDK TypeScript pour l'orchestrateur — faits vérifiés (2026-10-27, modèles Live revus le 2026-12-04)
 tags: [backend, typescript, sdk, gpt-live, mcp, a2a, a2ui, ag-ui]
 status: verified
-updated: 2026-10-27
+updated: 2026-12-04
 sources: [https://registry.npmjs.org/openai, https://registry.npmjs.org/@openai/agents-realtime, https://registry.npmjs.org/@modelcontextprotocol/client, https://registry.npmjs.org/@a2a-js/sdk, https://registry.npmjs.org/@a2ui/agent, https://registry.npmjs.org/@a2ui/web_core, https://registry.npmjs.org/@ag-ui/core, https://ai.google.dev/gemini-api/docs/ephemeral-tokens, https://raw.githubusercontent.com/nodejs/Release/main/schedule.json]
 links: [ma-backend-sdk-landscape, proto-agui-overview, proto-mcp-overview]
 ---
 # Écosystème TypeScript (tarballs npm inspectés le 2026-10-27)
 
 **GPT-Live — `openai` 7.45.0 (2026-10-26)** : `client.live.create({session:{model:'gpt-live-1', delegation:{type:'client', acknowledgement_delay_ms}}, transport:{type:'webrtc', sdp}})`. `client.live.sessions` n'a **pas** de `create` (accept, fork, hangup, refer, reject, downloadRecording). `SidebandWS` (`resources/live/sideband/ws`) sur `/live/sessions/{id}/attach`, reconnexion configurable, `ws ^8.21` en peer.
+- Relevé du 2026-12-04 : `openai` 7.69.0 (2026-12-03) accepte `gpt-live-1` et `gpt-live-1.1` (`resources/live/*.d.ts` du tarball). Dernières versions des autres paquets : [[ma-backend-sdk-landscape]].
 - `@openai/agents(-realtime)` 0.21.0 : `/v1/realtime` seulement, modèle par défaut `gpt-realtime-2.1` ; pas de GPT-Live ; pas d'OpenTelemetry dans agents-core.
 
 **Gemini — `@google/genai` 2.31.0** : `authTokens.create` ; la doc web dit v1beta, la JSDoc dit « v1alpha only ».

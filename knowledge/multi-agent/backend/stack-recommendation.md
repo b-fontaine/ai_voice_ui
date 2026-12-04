@@ -3,19 +3,19 @@ id: ma-backend-stack-recommendation
 title: "Orchestrateur voix/A2UI tout-Go : stack, services, frontières, risques"
 tags: [multi-agent, backend, recommendation, go, architecture, orchestrator]
 status: opinion
-updated: 2026-10-28
-sources: [https://github.com/openai/openai-go/tree/main/live, https://github.com/modelcontextprotocol/go-sdk/releases, https://github.com/a2aproject/a2a-go, https://github.com/google/adk-go/blob/main/go.mod, https://github.com/a2ui-project/a2ui, https://developers.openai.com/api/docs/guides/live-delegation]
-links: [adr-0003-backend-go, ma-backend-stack-options, ma-backend-sdk-landscape, ma-backend-sdk-go, proj-sk-backend, proj-sk-overview, ma-target-architecture, ma-where-to-run-agents, proto-stack-recommendation, rt-gpt-live-sideband, rt-ephemeral-keys, genui-a2ui-security, ma-otel-genai-spans]
+updated: 2026-12-04
+sources: [https://github.com/openai/openai-go/releases/tag/v4.0.0, https://github.com/modelcontextprotocol/go-sdk/releases/tag/v1.9.0, https://github.com/openai/openai-go/tree/main/live, https://github.com/modelcontextprotocol/go-sdk/releases, https://github.com/a2aproject/a2a-go, https://github.com/google/adk-go/blob/main/go.mod, https://github.com/a2ui-project/a2ui, https://developers.openai.com/api/docs/guides/live-delegation]
+links: [adr-0003-backend-go, ma-openai-go-v4-migration, ma-backend-stack-options, ma-backend-sdk-landscape, ma-backend-sdk-go, proj-sk-backend, proj-sk-overview, ma-target-architecture, ma-where-to-run-agents, proto-stack-recommendation, rt-gpt-live-sideband, rt-ephemeral-keys, genui-a2ui-security, ma-otel-genai-spans]
 ---
-# Orchestrateur backend tout-Go pour un agent vocal + A2UI (patron, faits au 2026-10-27)
+# Orchestrateur backend tout-Go pour un agent vocal + A2UI (patron, faits au 2026-10-27, versions revues le 2026-12-04)
 
 Choix retenu et justifié dans [[adr-0003-backend-go]] ; comparatif dans [[ma-backend-stack-options]].
 
 **Stack.** Go ≥ 1.26.10, architecture hexagonale (fournisseurs derrière des ports) :
-- voix : `openai-go/v3` **épinglé ≥ v3.86** (`Live.New`, `Live.Sideband.Connect`) ; `google.golang.org/genai` (`AuthTokens.Create`) ;
-- outils : MCP `go-sdk` v1.8 ; A2A `a2a-go/v2` quand il faut parler à des agents distants ; ADK Go v2 optionnel (routeur LLM) ;
+- voix : `openai-go/v4` (v4.2.0 au 2026-12-04 ; en `/v3`, épingler ≥ v3.86 pour la délégation) (`Live.New`, `Live.Sideband.Connect`, montée : [[ma-openai-go-v4-migration]]) ; `google.golang.org/genai` (`AuthTokens.Create`) ;
+- outils : MCP `go-sdk` v1.9 ; A2A `a2a-go/v2` quand il faut parler à des agents distants ; ADK Go v2 optionnel (routeur LLM) ;
 - A2UI : couche maison = catalogue JSON Schema + validation (`google/jsonschema-go`) + suite `conformance/` ;
-- socle possible : Temporal sdk-go v1.50 (tâches longues), OTel ≥ v1.47, Postgres (sessions, leases), IdP vérifié par JWKS.
+- socle possible : Temporal sdk-go v1.52 (tâches longues), OTel ≥ v1.47, Postgres (sessions, leases), IdP vérifié par JWKS.
 
 **Pourquoi Go.** SDK officiels pour toute la plomberie temps réel ; goroutine par sideband ; pas de saut réseau dans la boucle voix. Le seul trou vérifié (pas de SDK A2UI agent en Go) est couvert par les JSON Schemas publiés ([[ma-backend-sdk-go]]).
 
