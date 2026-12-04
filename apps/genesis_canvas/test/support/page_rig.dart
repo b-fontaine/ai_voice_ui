@@ -28,6 +28,11 @@ import 'replay_rig.dart' show withOverlay;
 
 const rigCatalog = GenesisContract.defaultCatalogId;
 
+/// Étapes de `_GenesisCanvasPageState._shutdown` bornées par
+/// `sessionCloseTimeout` : l'arrêt de la session (`stop`) puis sa libération
+/// (`dispose`). À tenir à jour avec la page.
+const int _boundedShutdownSteps = 2;
+
 /// Faux client de remise à vide du backend (frontière réseau) : il consigne
 /// l'appel dans le journal commun des faux.
 class FakeResetClient implements CanvasResetClient {
@@ -123,7 +128,7 @@ class PageRig {
       if (stopNeverEnds) {
         // `stop`, puis `dispose` qui l'attend, ne finissent qu'à l'expiration
         // de leur délai : on le fait expirer, étape par étape.
-        for (var step = 0; step < 2; step++) {
+        for (var step = 0; step < _boundedShutdownSteps; step++) {
           await tester.pump(cfg.sessionCloseTimeout);
           await drain(tester);
         }

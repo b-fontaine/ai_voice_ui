@@ -75,7 +75,9 @@ Future<Directory> _packageDirectory(String name, String subdirectory) async {
 /// thème Material, pour qu'une app qui ne fixe pas sa police s'affiche avec
 /// elle). [sceneFonts] charge aussi les trois familles de l'app sous leurs
 /// noms préfixés (`FontLoader` depuis les octets du paquet de design).
-Future<void> loadRealFonts({
+/// Renvoie le nombre de polices chargées (une notification `fontsChange`
+/// chacune).
+Future<int> loadRealFonts({
   List<String> alsoAs = const <String>[],
   bool sceneFonts = true,
 }) async {
@@ -84,7 +86,9 @@ Future<void> loadRealFonts({
     for (final MapEntry<String, String> font in realFontFiles.entries)
       font.key: File('${dir.path}/${font.value}').readAsBytesSync(),
   };
+  var loaded = 0;
   Future<void> load(String family, Uint8List bytes) async {
+    loaded++;
     final FontLoader loader = FontLoader(family)
       ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
     await loader.load();
@@ -105,6 +109,7 @@ Future<void> loadRealFonts({
       );
     }
   }
+  return loaded;
 }
 
 /// [loadRealFonts] depuis le corps d'un `testWidgets`.
@@ -121,24 +126,28 @@ Future<void> loadRealFontsInTest(
   List<String> alsoAs = const <String>[],
   bool sceneFonts = true,
 }) async {
-  final int expected =
-      realFontFiles.length +
-      alsoAs.length +
-      (sceneFonts ? sceneFontFiles.length : 0);
   await tester.runAsync(() async {
     var received = 0;
+    // Nombre attendu, connu au retour de [loadRealFonts] (seule source).
+    int? expected;
     final Completer<void> delivered = Completer<void>();
-    void onFontsChange() {
-      received++;
-      if (received == expected && !delivered.isCompleted) {
+    void checkDelivered() {
+      final int? target = expected;
+      if (target != null && received >= target && !delivered.isCompleted) {
         delivered.complete();
       }
+    }
+
+    void onFontsChange() {
+      received++;
+      checkDelivered();
     }
 
     final Listenable systemFonts = PaintingBinding.instance.systemFonts;
     systemFonts.addListener(onFontsChange);
     try {
-      await loadRealFonts(alsoAs: alsoAs, sceneFonts: sceneFonts);
+      expected = await loadRealFonts(alsoAs: alsoAs, sceneFonts: sceneFonts);
+      checkDelivered();
       await delivered.future.timeout(const Duration(seconds: 10));
     } finally {
       systemFonts.removeListener(onFontsChange);
