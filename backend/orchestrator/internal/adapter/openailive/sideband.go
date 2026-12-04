@@ -13,8 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/packages/param"
 
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/port"
 )

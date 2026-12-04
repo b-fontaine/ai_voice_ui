@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/packages/param"
 
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/port"
 )
@@ -48,6 +48,11 @@ type Options struct {
 	AcknowledgementDelayMs *int64
 	// Logger reçoit les journaux de l'adaptateur ; nil : slog.Default().
 	Logger *slog.Logger
+
+	// allowLoopbackHTTP autorise une base http:// de bouclage pour les faux
+	// serveurs des tests. Non exporté : seul export_test.go le pose ; ni la
+	// configuration ni bootstrap ne peuvent l'atteindre.
+	allowLoopbackHTTP bool
 }
 
 // String décrit les options sans jamais exposer la clé.
@@ -126,6 +131,12 @@ func New(opts Options) (*Provider, error) {
 	reqOpts := []option.RequestOption{option.WithAPIKey(opts.APIKey)}
 	if opts.BaseURL != "" {
 		reqOpts = append(reqOpts, option.WithBaseURL(opts.BaseURL))
+	}
+	if opts.allowLoopbackHTTP {
+		// openai-go v4 exige HTTPS pour toute requête authentifiée ; cette
+		// exception, limitée par le SDK au bouclage, ne sert qu'aux tests
+		// [ma-openai-go-v4-migration].
+		reqOpts = append(reqOpts, option.WithUnsafeAllowHTTP())
 	}
 	return &Provider{
 		client:       openai.NewClient(reqOpts...),

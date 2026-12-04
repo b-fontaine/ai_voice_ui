@@ -24,7 +24,7 @@ import (
 const testKey = "sk-test-factice-0000"
 
 func testOptions(baseURL string) openailive.Options {
-	return openailive.Options{
+	return openailive.AllowLoopbackHTTPForTest(openailive.Options{
 		APIKey:         testKey,
 		BaseURL:        baseURL,
 		Model:          "model-test",
@@ -33,7 +33,7 @@ func testOptions(baseURL string) openailive.Options {
 		Instructions:   "consignes de test",
 
 		AppendAckTimeout: 2 * time.Second,
-	}
+	})
 }
 
 func ctxT(t *testing.T) context.Context {

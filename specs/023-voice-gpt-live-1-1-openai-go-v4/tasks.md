@@ -14,7 +14,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - (e) décodage d'une réponse de création complète et réaliste (champs en plus, nombres).
   - Ajouter un compteur d'appels du faux serveur (`== 1`) à `TestCreateSessionErrorHidesKey` et `TestHangupErrorDoesNotLeakKey` (assertion ajoutée, aucune retirée).
   - Verts dès l'écriture : preuve par mutation (changer une valeur **et** ajouter un champ, par exemple un booléen facultatif, à la configuration → rouge), consignée dans `status.md`.
-- [ ] T11 Go — **montée `openai-go` v4.2.0** · test d'abord (rouge sous v3) : pour `CreateSession`, `Hangup` et `Sideband` (`ws://`), un `Provider` construit **sans** l'option de test avec une base `http://127.0.0.1:<port>` renvoie une erreur non nulle, le faux serveur reçoit **0** requête, et la clé n'apparaît pas dans `err.Error()`. Puis :
+- [x] T11 Go — **montée `openai-go` v4.2.0** · test d'abord (rouge sous v3) : pour `CreateSession`, `Hangup` et `Sideband` (`ws://`), un `Provider` construit **sans** l'option de test avec une base `http://127.0.0.1:<port>` renvoie une erreur non nulle, le faux serveur reçoit **0** requête, et la clé n'apparaît pas dans `err.Error()`. Puis :
   - `go get github.com/openai/openai-go/v4@v4.2.0`, imports `/v3` → `/v4`, `go mod tidy` ;
   - champ non exporté `allowLoopbackHTTP` dans `Options`, `option.WithUnsafeAllowHTTP()` dans `New` sous ce seul drapeau ; `export_test.go` (`package openailive`) avec `AllowLoopbackHTTPForTest(o Options) Options` ; `testOptions` l'utilise ;
   - contrôles : `grep -c openai-go/v3 go.mod go.sum` = 0 ; `go list -deps ./cmd/orchestrator | grep -c aws` = 0 ; versions indirectes modifiées consignées dans `status.md` ;
