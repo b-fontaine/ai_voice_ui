@@ -45,6 +45,8 @@ type testServer struct {
 	rewriteID   atomic.Bool  // true : le taskId des événements est modifié après la tâche initiale
 	truncate    atomic.Bool  // true : le flux SSE est fermé proprement après son premier événement
 	extraTags   atomic.Value // []string : tags ajoutés au skill « other » de la carte
+	httpStatus  atomic.Int32 // ≠ 0 : POST répond ce statut HTTP, sans corps JSON-RPC
+	unknownEv   atomic.Bool  // true : un événement de type inconnu précède l'état completed
 }
 
 func (s *testServer) CardURL() string { return s.URL + a2asrv.WellKnownAgentCardPath }
@@ -67,6 +69,14 @@ func startServer(t *testing.T, sc script) *testServer {
 	mux := http.NewServeMux()
 	rpc := a2asrv.NewJSONRPCHandler(handler)
 	mux.HandleFunc("POST /{$}", func(w http.ResponseWriter, r *http.Request) {
+		if code := int(s.httpStatus.Load()); code != 0 {
+			http.Error(w, http.StatusText(code), code)
+			return
+		}
+		if s.unknownEv.Load() {
+			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w}, r)
+			return
+		}
 		if s.rewriteID.Load() {
 			rpc.ServeHTTP(&idRewriter{ResponseWriter: w}, r)
 			return
@@ -985,3 +995,94 @@ func TestCardNameSanitized(t *testing.T) {
 		})
 	}
 }
+
+// Caractérisation (021, T21) : comportement observable par l'orchestrateur quand le
+// flux est refusé par un statut HTTP sans corps JSON-RPC. a2a-go 2.9.0 (#595) en
+// fait un *a2a.Error au lieu d'une erreur simple ; la classification ne doit pas
+// changer : un seul UpdateFailed, AgentUnreachable, sans tâche ni hôte.
+func TestSendHTTPStatusWithoutJSONRPCBody(t *testing.T) {
+	for _, code := range []int{http.StatusInternalServerError, http.StatusUnauthorized, http.StatusForbidden} {
+		t.Run(http.StatusText(code), func(t *testing.T) {
+			s := startServer(t, func(context.Context, *a2asrv.ExecutorContext, func(a2a.Event) bool) {
+				t.Errorf("l'exécuteur ne doit pas être appelé")
+			})
+			s.httpStatus.Store(int32(code))
+			us := collect(t, newAgent(t, s), context.Background(), "q", "ctx")
+			if len(us) != 1 || us[0].Kind != port.UpdateFailed {
+				t.Fatalf("mises à jour = %+v, attendu un seul UpdateFailed", us)
+			}
+			if us[0].TaskID != "" {
+				t.Errorf("TaskID = %q, attendu vide", us[0].TaskID)
+			}
+			var ae *port.AgentError
+			if !errors.As(us[0].Err, &ae) || ae.Kind != port.AgentUnreachable || ae.Reason != "flux interrompu" {
+				t.Fatalf("Err = %#v, attendu *AgentError{Unreachable, « flux interrompu »}", us[0].Err)
+			}
+			if msg := us[0].Err.Error(); strings.Contains(msg, "127.0.0.1") || strings.Contains(msg, "HTTP") {
+				t.Errorf("le message d'erreur expose le transport : %q", msg)
+			}
+			if n := s.cancelCalls.Load(); n != 0 {
+				t.Errorf("%d CancelTask sans tâche connue", n)
+			}
+		})
+	}
+}
+
+// Caractérisation (021, T21) : un événement de flux de type inconnu reçu après la
+// tâche termine l'envoi en échec AgentFailed (« flux interrompu ») ; l'état
+// completed qui suit n'est pas relayé.
+func TestSendUnknownStreamEventFailsTask(t *testing.T) {
+	s := startServer(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
+		emit(state(ec, a2a.TaskStateCompleted))
+	})
+	s.unknownEv.Store(true)
+	us := collect(t, newAgent(t, s), context.Background(), "q", "ctx")
+	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateFailed}
+	if got := kinds(us); !reflect.DeepEqual(got, want) {
+		t.Fatalf("natures = %v, attendu %v (%+v)", got, want, us)
+	}
+	last := us[1]
+	if last.TaskID == "" || last.TaskID != us[0].TaskID {
+		t.Errorf("TaskID de l'échec = %q, attendu %q", last.TaskID, us[0].TaskID)
+	}
+	var ae *port.AgentError
+	if !errors.As(last.Err, &ae) || ae.Kind != port.AgentFailed || ae.Reason != "flux interrompu" {
+		t.Fatalf("Err = %#v, attendu *AgentError{Failed, « flux interrompu »}", last.Err)
+	}
+}
+
+// unknownEventInjector insère, avant l'événement SSE qui porte l'état completed,
+// un événement JSON-RPC dont le résultat est d'un type inconnu du protocole.
+type unknownEventInjector struct {
+	http.ResponseWriter
+	buf []byte
+}
+
+var rpcIDField = regexp.MustCompile(`"id":("[^"]*"|[0-9]+)`)
+
+func (u *unknownEventInjector) Write(p []byte) (int, error) {
+	u.buf = append(u.buf, p...)
+	for {
+		i := strings.Index(string(u.buf), "\n\n")
+		if i < 0 {
+			return len(p), nil
+		}
+		ev := u.buf[:i+2]
+		if strings.Contains(string(ev), string(a2a.TaskStateCompleted)) {
+			id := "1"
+			if m := rpcIDField.FindSubmatch(ev); m != nil {
+				id = string(m[1])
+			}
+			unknown := `data: {"jsonrpc":"2.0","id":` + id + `,"result":{"futureEvent":{"taskId":"x"}}}` + "\n\n"
+			if _, err := u.ResponseWriter.Write([]byte(unknown)); err != nil {
+				return 0, err
+			}
+		}
+		if _, err := u.ResponseWriter.Write(ev); err != nil {
+			return 0, err
+		}
+		u.buf = u.buf[i+2:]
+	}
+}
+
+func (u *unknownEventInjector) Flush() { u.ResponseWriter.(http.Flusher).Flush() }
