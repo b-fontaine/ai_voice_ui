@@ -30,7 +30,7 @@ dependencies:
     path: ../../packages/features/voice_session
   flutter:
     sdk: flutter
-  flutter_bloc: 9.1.1
+  flutter_bloc: 9.1.2
   flutter_webrtc: 1.6.3
   genui: 0.10.4
   get_it: 9.3.0
