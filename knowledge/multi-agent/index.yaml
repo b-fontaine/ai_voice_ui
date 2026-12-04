@@ -4,6 +4,7 @@ notes:
   # architecture/
   - {id: ma-flutter-event-bus, path: architecture/flutter-event-bus.md, summary: "Patron: bus AgentEvent sealed + un BLoC par préoccupation, état A2UI (MessageProcessor a2ui_core) hors BLoC ; versions 2026-12-04", tags: [flutter, bloc, streams, a2ui]}
   - {id: ma-target-architecture, path: architecture/target-architecture.md, summary: "Patron: voix (gpt-live-1.1 | Gemini Live) -> délégation unique -> orchestrateur backend -> GenUI/MCP/A2A", tags: [architecture, recommendation]}
+  - {id: ma-best-practices-review-2026-12, path: architecture/best-practices-review-2026-12.md, summary: "Revue datée 2026-12-04 (opinion): verdicts tient/précisée/à décider — couture mince autour de MessageProcessor, validation client réduite à ce que le moteur ne fait pas, Bloc/get_it/FSD règles d'équipe, délégation gpt-live-1.1, standby et Decisions à essayer, épinglage, material_ui", tags: [architecture, recommendation, a2ui, realtime-voice, versions]}
   - {id: ma-where-to-run-agents, path: architecture/where-to-run-agents.md, summary: "Recommandation: audio/rendu A2UI client, session gpt-live-1.1 créée par le backend, orchestrateur/GenUI/MCP/A2A backend dès le départ (adr-0002)", tags: [architecture, recommendation]}
   # latency/
   - {id: ma-filler-acknowledgements, path: latency/filler-acknowledgements.md, summary: "Accusés auto GPT-Live, acknowledgement_delay_ms, thinking vs commentary", tags: [latency, ux]}

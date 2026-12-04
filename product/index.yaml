@@ -42,7 +42,7 @@ entrypoints:
   - {id: p-fn-screen, why: "l'écran unique en 6 zones et les états de l'orbe"}
   - {id: p-ar-overview, why: "architecture globale et répartition client / backend"}
   - {id: p-rm-roadmap, why: "jalons J0-J9 datés, dépendances, ordre de coupe"}
-  - {id: p-rm-open-questions, why: "tout ce qui n'est pas décidé (écarts E1-E22, Q-01..Q-94 ; Q-88 et Q-89 tranchées par pdr-0081 ; Q-90 ouverte, pdr-0082 ; Q-91 retranchée par pdr-0087 (après pdr-0083 D4) ; Q-92 ouverte pour (b) à (e) : mise en page et rendu après 017, (a) tranchée par pdr-0085 et livrée par 018 ; Q-93 ouverte : panneau du protocole déplié ; Q-94 ouverte : « vs seuil » calculé et couleur des écarts du KeyIndicator, ajoutée par 019)"}
+  - {id: p-rm-open-questions, why: "tout ce qui n'est pas décidé (écarts E1-E22, Q-01..Q-94 ; Q-88 et Q-89 tranchées par pdr-0081 ; Q-90 ouverte, pdr-0082 ; Q-91 retranchée par pdr-0087 (après pdr-0083 D4) ; Q-92 ouverte pour (b) à (e) : mise en page et rendu après 017, (a) tranchée par pdr-0085 et livrée par 018 ; Q-93 ouverte : panneau du protocole déplié ; Q-94 ouverte : « vs seuil » calculé et couleur des écarts du KeyIndicator, ajoutée par 019 ; Q-95 ajoutée par 021 ; Q-96 à Q-98 ajoutées par 020 : a2ui_flutter et material_ui, instructions vocales au gabarit gpt-live-1.1, Widgetbook 4 après le talk)"}
   - {id: pdr-0011-adopt-knowledge-adrs, why: "comment les ADR génériques s'appliquent au produit"}
 
 tasks:
@@ -127,7 +127,7 @@ requirement_index:
   "O-01..O-08, L-01..L-04 (scénarios BDD de 015 ; S-05 complet)": p-fn-feature-chevauchement-liaison-015
   "G-01, G-02, R-01..R-11 (scénarios BDD de 016 ; R-xx distincts des R-01..R-09 de 010)": p-fn-feature-garde-fou-reprise-016
   "E1..E22 (écarts entre sources)": p-fn-mockups
-  "Q-01..Q-94 (questions ouvertes)": p-rm-open-questions
+  "Q-01..Q-98 (questions ouvertes)": p-rm-open-questions
   "V-01..V-11, A-01..A-07, I-01 (scénarios BDD de 019)": p-fn-feature-design-system-019
   "R1..R8 (risques), D1..D8 (DoD)": p-fn-risks-acceptance
   "J0..J9 (jalons)": p-rm-roadmap
