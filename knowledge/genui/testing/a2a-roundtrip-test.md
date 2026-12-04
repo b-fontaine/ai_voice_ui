@@ -7,6 +7,7 @@ updated: 2026-10-29
 sources: [https://pub.dev/packages/genui_a2a, https://api.flutter.dev/flutter/flutter_test/TestWidgetsFlutterBinding-class.html]
 links: [genui-a2a-connector, genui-test-surface-controller, test-fake-async-streams, proto-a2a-go-v03-compat]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : aucun (`genui_a2a` sans remplaçant, voir [genui-a2a-connector]). L'exemple officiel `restaurant_finder` (dépôt `a2ui-project/a2ui`) teste sa session sous `testWidgets` avec un connecteur factice (`implements A2uiAgentConnector`), et son test de bout en bout contre l'agent réel dans un `test()` simple ; rendu scripté sans réseau : [genui-test-surface-controller].
 # Un test de bout en bout `A2uiAgentConnector` ↔ agent réel, sous `testWidgets`
 
 Vérifié le 2026-10-29 (`genui` 0.10.4, `genui_a2a` 0.10.1, Flutter 3.47.8) : un `testWidgets` qui lance un agent A2A réel sur `127.0.0.1` et câble `A2uiAgentConnector` → `A2uiTransportAdapter(onSend: connectAndSend)` → `Conversation` + `SurfaceController` rend la `Surface`, et le tap sur un `ElevatedButton` repart vers l'agent (`UiInteractionPart`) puis affiche la réponse. Aucune glue supplémentaire n'est nécessaire côté `genui` ni `genui_a2a`.

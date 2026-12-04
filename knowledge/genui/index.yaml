@@ -19,18 +19,18 @@ notes:
   - {id: genui-error-reporting, path: core/error-reporting.md, summary: "processor.model.onError, codes d'erreur, composant inconnu non rendu, renvoi à l'agent par l'app, plafonner les boucles", tags: [genui, a2ui_core, validation]}
   - {id: genui-multiple-surfaces, path: core/multiple-surfaces.md, summary: "Plusieurs surfaces par surfaceId, cycle de vie, createSurface en double ou update avant create = INTEGRITY_ERROR", tags: [genui, a2ui_core, surface]}
   - {id: genui-overview, path: core/overview.md, summary: "Paquets A2UI Dart : a2ui_core 0.10.0, a2ui_flutter 0.6.0, a2ui_agent 0.6.0 ; genui et genui_a2a arrêtés ; material_ui à venir", tags: [genui, a2ui_core, a2ui_flutter, versions]}
-  - {id: genui-prompt-builder, path: core/prompt-builder.md, summary: "genui arrêté (historique) : PromptBuilder.chat (createOnly) vs custom, coût 3-5k tokens ; remplacé par a2ui_agent", tags: [genui, prompt]}
+  - {id: genui-prompt-builder, path: core/prompt-builder.md, summary: "a2ui_agent promptSnippet : format Express ou direct JSON, allowedMessages, élagage du catalogue, taille mesurée 20 à 44 k caractères", tags: [genui, a2ui_agent, prompt]}
   - {id: genui-user-actions, path: core/user-actions.md, summary: "props.action -> model.onAction (A2uiRendererAction) -> ActionMessage envoyé par l'app, sans ActionDelegate", tags: [genui, a2ui_core, actions]}
   # integration/
-  - {id: genui-custom-llm-adapter, path: integration/custom-llm-adapter.md, summary: "Brancher OpenAI ou autre LLM via Transport custom (patron simple_chat), variante tool call", tags: [genui, openai, adapter]}
-  - {id: genui-firebase-ai, path: integration/firebase-ai.md, summary: "Voie Firebase AI Logic (firebase_ai 5.1.0) : onSend + addChunk", tags: [genui, gemini, firebase]}
-  - {id: genui-a2a-connector, path: integration/genui-a2a.md, summary: "genui_a2a A2uiAgentConnector : A2A message/stream sur SSE, capabilities", tags: [genui, a2a]}
-  - {id: genui-voice-bridge, path: integration/voice-agent-bridge.md, summary: "Patron : agent vocal -> outil show_ui -> agent GenUI texte, retour des actions (opinion)", tags: [genui, realtime-voice, multi-agent]}
+  - {id: genui-custom-llm-adapter, path: integration/custom-llm-adapter.md, summary: "Brancher un LLM : SDK du modèle + ResponseStream d'a2ui_agent + MessageProcessor (exemple officiel), variante tool call", tags: [genui, a2ui_agent, llm, adapter]}
+  - {id: genui-firebase-ai, path: integration/firebase-ai.md, summary: "genui arrêté (historique) : voie Firebase AI Logic (onSend + addChunk) ; firebase_ai 5.2.0 sans vertexAI(), équivalent a2ui_agent", tags: [genui, gemini, firebase]}
+  - {id: genui-a2a-connector, path: integration/genui-a2a.md, summary: "genui_a2a arrêté sans remplaçant (historique) : A2A message/stream sur SSE ; en pratique connecteur maison sur le paquet a2a (exemple restaurant_finder)", tags: [genui, a2a]}
+  - {id: genui-voice-bridge, path: integration/voice-agent-bridge.md, summary: "Patron : agent vocal (gpt-live-1.1, Gemini Live) -> outil show_ui -> agent GenUI texte, retour des actions (opinion)", tags: [genui, a2ui, realtime-voice, multi-agent]}
   # migration/
   - {id: genui-migration-from-0-7, path: migration/from-0-7-content-generators.md, summary: "genui arrêté (historique) : correspondance 0.6/0.7 (ContentGenerator, GenUiConversation) -> 0.10", tags: [genui, migration]}
   - {id: genui-migration-0-10, path: migration/to-0-10.md, summary: "genui arrêté (historique) : ruptures 0.10 (types a2ui_core, store supprimé) et changelog jusqu'à 0.10.6", tags: [genui, migration]}
   - {id: genui-migration-to-a2ui-packages, path: migration/to-a2ui-packages.md, summary: "genui 0.10 -> a2ui_core 0.10.0 / a2ui_flutter 0.6.0 : correspondances, changements de comportement, quatre pièges vérifiés", tags: [genui, a2ui_core, a2ui_flutter, migration]}
   # testing/
-  - {id: genui-test-a2a-roundtrip, path: testing/a2a-roundtrip-test.md, summary: "genui_a2a contre un vrai agent dans testWidgets : HttpOverrides, runAsync, Timer de 15 s", tags: [genui, a2a, testing]}
-  - {id: genui-test-catalog-items, path: testing/catalog-item-widget-tests.md, summary: "Widget test d'un CatalogItem via catalog.buildWidget, validation exampleData, DebugCatalogView", tags: [genui, testing]}
-  - {id: genui-test-surface-controller, path: testing/surface-controller-tests.md, summary: "Rendu bout en bout : messages A2UI scriptés -> SurfaceController -> Surface, Transport factice", tags: [genui, testing]}
+  - {id: genui-test-a2a-roundtrip, path: testing/a2a-roundtrip-test.md, summary: "genui arrêté (historique) : genui_a2a contre un vrai agent dans testWidgets (HttpOverrides, runAsync, Timer de 15 s)", tags: [genui, a2a, testing]}
+  - {id: genui-test-catalog-items, path: testing/catalog-item-widget-tests.md, summary: "Tester un ComponentImplementation : catalogue dérivé, MessageProcessor strict + A2uiSurface, validation des exemples sans exampleData", tags: [genui, a2ui_flutter, testing]}
+  - {id: genui-test-surface-controller, path: testing/surface-controller-tests.md, summary: "Rendu bout en bout : JSON A2UI scripté -> MessageProcessor strict -> A2uiSurface, actions et erreurs capturées, faux client", tags: [genui, a2ui_core, a2ui_flutter, testing]}

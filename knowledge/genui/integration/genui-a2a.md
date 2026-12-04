@@ -7,6 +7,8 @@ updated: 2026-10-29
 sources: [https://pub.dev/packages/genui_a2a, https://docs.flutter.dev/ai/genui/get-started, https://github.com/flutter/genui/blob/main/packages/genui_a2a/lib/src/a2ui_agent_connector.dart, https://github.com/google/A2UI/blob/main/specification/v0_9_1/docs/a2ui_protocol.md]
 links: [proto-a2a-go-v03-compat, genui-test-a2a-roundtrip, genui-architecture, genui-a2ui-transports, genui-a2ui-client-messages, genui-voice-bridge, proto-a2a-dart-sdk, proto-a2a-overview]
 ---
+> ⚠️ `genui` arrêté (pub.dev, relevé le 2026-12-04) ; équivalent : aucun. `genui_a2a` est arrêté sans remplaçant déclaré, et ni `a2ui_core` 0.10.0, ni `a2ui_flutter` 0.6.0, ni `a2ui_agent` 0.6.0 n'implémente A2A ([genui-a2ui-transports]).
+> En pratique (relevé le 2026-12-04) : l'exemple officiel `samples/client/flutter/restaurant_finder` du dépôt `a2ui-project/a2ui` écrit son propre `A2uiAgentConnector` (`lib/src/a2a/a2a_connector.dart`) sur le paquet communautaire `a2a` 4.3.1 ([proto-a2a-dart-sdk]) : en-tête `X-A2A-Extensions` v0.9, `message/stream`, capacités dans `metadata.a2uiClientCapabilities`, `DataPart` (objet ou tableau) décodés par `AgentToRendererMessage.fromJson`, puis `MessageProcessor.processMessages`.
 # `genui_a2a` : l'agent tourne sur un serveur et parle A2A + A2UI
 
 C'est la voie officielle n°2, pour une architecture client/serveur : l'orchestrateur ou l'agent UI est côté backend, et l'app ne fait que rendre. `genui_a2a` **0.10.1** (pub.dev, 2026-07-20) dépend de `genui ^0.10.0`.
