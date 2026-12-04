@@ -4,7 +4,7 @@
 
 - **Jalon** : après le talk ([pdr-0092](../../product/decisions/pdr-0092-post-talk-update-scope-and-order.md), décision 4)
 - **Exigences visées** : inchangées — exigences voix de `product/functional/requirements.md` et scénarios `voice-interaction-011`, `silence-micro-correction-014`, `chevauchement-liaison-015`, `garde-fou-reprise-016`, `barge-in`
-- **Décisions applicables** : pdr-0092 ; pdr-0012 (fournisseur voix OpenAI) ; pdr-0060 (petit modèle texte pour l'A2UI) ; pdr-0047 (versions Go, à compléter) ; adr-0002, adr-0003 (orchestrateur backend en Go, fournisseurs derrière des ports) ; AGENTS.md § 2 (modèles injectés par configuration, aucune clé côté client, vrais résultats d'outils)
+- **Décisions applicables** : pdr-0092 ; pdr-0012 (fournisseur voix OpenAI) ; pdr-0060 (petit modèle texte pour l'A2UI) ; pdr-0094 (versions Go, remplace pdr-0047 ; à compléter) ; adr-0002, adr-0003 (orchestrateur backend en Go, fournisseurs derrière des ports) ; AGENTS.md § 2 (modèles injectés par configuration, aucune clé côté client, vrais résultats d'outils)
 - **Hors périmètre** : mode *standby*, Decisions natif, voix générée par prompt, SIP (nouveautés de l'API Live : à noter pour le porteur, pas à adopter) ; Gemini Live ; l'app Flutter, sauf si un événement de session change de forme
 
 ## Sources
@@ -38,7 +38,7 @@ Aucun scénario nouveau : le comportement visible ne change pas. Si un événeme
 - [ ] `VOICE_MODEL` vaut `gpt-live-1.1` par défaut ; aucun nom de modèle en dur dans le code Go hors valeurs par défaut de configuration
 - [ ] Tests unitaires et d'acceptation Go verts, aucune assertion retirée ; un test par point 1 à 4
 - [ ] `tools/loop/gate.sh --full` vert ; revue d'architecte CONFORME
-- [ ] Essai réel fait et consigné, ou `openai-budget.sh` a refusé et c'est noté
+- [ ] Essai réel fait et consigné, ou `openai-budget.sh` a refusé et c'est noté, ou en attente de [Q-97](../../product/roadmap/open-questions.md), noté et remonté au porteur (essai alors obligatoire avant la publication de 025 ; revue du plan P4)
 - [ ] PDR : modèle voix `gpt-live-1.1` (décision contrainte : dépréciation officielle + pdr-0012) et `openai-go` v4 ; `product/architecture/` (backend, stack, sécurité) et notes `knowledge/` à jour
 - [ ] Nouveautés de l'API Live non adoptées listées dans `progress.md` pour le porteur
 
