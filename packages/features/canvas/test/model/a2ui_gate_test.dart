@@ -325,6 +325,54 @@ void main() {
       expect(rejected, <String>['bad_operation']);
     });
 
+    group('champ inconnu (point 2, T12)', () {
+      test('un createSurface avec un champ inconnu : bad_operation, rien '
+          'n\'est transmis au moteur, aucune exception', () async {
+        final List<Object> errors = <Object>[];
+        gate.validatedBranch().listen((_) {}, onError: errors.add);
+        final Map<String, Object?> withExtra = _create('kpi');
+        (withExtra['createSurface']! as Map<String, Object?>)['extra'] = 1;
+
+        input.add(_event(withExtra));
+        await settle();
+
+        expect(
+          validated.single.verdict,
+          const ValidationRejected('bad_operation'),
+        );
+        expect(validated.single.compensations, isEmpty);
+        expect(accepted, isEmpty);
+        expect(rejected, <String>['bad_operation']);
+        expect(errors, isEmpty);
+      });
+
+      test(
+        'sur une surface active, un updateComponents avec un champ inconnu : '
+        'bad_operation et deleteSurface local',
+        () async {
+          final Map<String, Object?> withExtra = _components('kpi');
+          (withExtra['updateComponents']! as Map<String, Object?>)['extra'] = 1;
+
+          input
+            ..add(_event(_create('kpi')))
+            ..add(_event(withExtra));
+          await settle();
+
+          expect(
+            validated.last.verdict,
+            const ValidationRejected('bad_operation'),
+          );
+          expect(validated.last.compensations, <String>['kpi']);
+          expect(accepted.map(_kind), <String>[
+            'createSurface',
+            'deleteSurface',
+          ]);
+          expect((accepted.last as a2ui.DeleteSurfaceMessage).surfaceId, 'kpi');
+          expect(rejected, <String>['bad_operation']);
+        },
+      );
+    });
+
     test('le message décodé est une copie : le brut gelé du journal reste '
         'intact', () async {
       final A2uiJournal journal = A2uiJournal(maxEntries: 4);
