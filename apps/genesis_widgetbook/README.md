@@ -1,6 +1,6 @@
 # genesis_widgetbook
 
-Catalogue [Widgetbook](https://docs.widgetbook.io/~v4) (4.0.0-beta.14) des briques du design system et des six composants du catalogue A2UI `genesis` de Genesis Canvas. C'est un outil de développement : l'app `genesis_canvas` ne dépend pas de ce paquet, et aucun service Widgetbook Cloud n'est utilisé (adr-0006).
+Catalogue [Widgetbook](https://docs.widgetbook.io/~v4) (4.0.0-beta.15, sur `material_ui` depuis Flutter 3.50.1) des briques du design system et des six composants du catalogue A2UI `genesis` de Genesis Canvas. C'est un outil de développement : l'app `genesis_canvas` ne dépend pas de ce paquet, et aucun service Widgetbook Cloud n'est utilisé (adr-0006).
 
 ## Contenu
 
