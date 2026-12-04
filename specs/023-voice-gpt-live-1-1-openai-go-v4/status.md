@@ -1,6 +1,6 @@
 # 023 — État
 
-- **Étape** : Revue
+- **Étape** : Refactorisation
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -24,9 +24,18 @@
 | 2026-12-05 | TDD | T90 : `gate --full` **ROUGE** (67 contrôles) sur un seul test, `TestG02_RealInstructionsReachTheProvider` (`internal/bootstrap`, build tag `acceptance`, exclu de `--unit`) : `voice_instructions_guard_test.go:143: CreateSession : … openai: authenticated requests require HTTPS` — le test passe par le vrai câblage `newOpenAI` avec `OPENAI_BASE_URL` vers un faux serveur HTTP ; la v4 le refuse, comme voulu en production. Oubli du plan (constat limité à `openailive` et `acceptance/`). Ajout de **T16** (corriger le test, pas la règle). Tous les autres contrôles verts, Flutter compris | `.omc/state/loop/gates/20261205-003704-full.log` |
 | 2026-12-05 | TDD | T16 : `liveOptions(cfg, logger)` extraite de `newOpenAI` (pure, lecture du fichier d'instructions comprise ; production identique). G-02 réécrit sans réseau : mêmes deux sous-tests sur `Options.Instructions` + « l'adaptateur est construit » ; transport vers `session.instructions` prouvé par `TestCharacterizeCreateSessionBody` (instructions non vides figées). Rouge d'abord sur coquille : `voice_instructions_guard_test.go:130: Options.Instructions (0 caractères) ≠ fichier (1928 caractères)` (et :134, :139). Autres `OPENAI_BASE_URL` des tests : passerelle texte `openaitext` (HTTP brut) seulement, légitimes. `go test -race ./...` et `go test -tags acceptance ./...` verts (tous paquets). Point mineur pour la revue : commentaire `acceptance/llm_gateway_test.go:25-26` (« comme l'adaptateur voix ») à préciser | `gate --unit go` vert : `.omc/state/loop/gates/20261205-004828-unit-go.log` |
 | 2026-12-05 | TDD → Revue | T90 : `gate --full` **vert**, 67 contrôles (acceptation Flutter et Go comprises). Toutes les tâches non conditionnelles cochées ; T14 reste suspendue à Q-97 | `.omc/state/loop/gates/20261205-004857-full.log` |
+| 2026-12-05 | Revue | `architect-reviewer` (mode CODE) : **À REFACTORISER**, aucun bloquant, aucun conflit avec une décision ; R1 à R5 ci-dessous. Lots : A = R1 + R2 (`sideband.go`, observabilité) ; B = R3 + R4 + R5 (mineures Go) | rapport ci-dessous |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
+
+### Revue de code (2026-12-05) — VERDICT : À REFACTORISER (aucun bloquant)
+Vérifié par la revue : `go vet`, `-race` sur `openailive` et `bootstrap`, acceptation ciblée verts ; aucun port modifié ; `openai-go/v4` importé par `provider.go` et `sideband.go` seulement ; aucun nom de modèle en dur ; exception HTTP inatteignable en production ; `noteUnknown` sans fuite ; `unknownSeen` lu/écrit par la seule goroutine `run` ; aucune assertion retirée ; pdr-0097, pdr-0012, pdr-0094 cohérentes avec le code.
+- [ ] R1 [important] `sideband.go:346` (+ commentaire `:332`) : la ligne « événement sideband inconnu ignoré » passe de `Debug` à **`Info`** (le logger de `main.go:23` est au niveau Info ; sortie bornée, 32 lignes au plus par session). Pas de `LOG_LEVEL` configurable. Test : `runFrames` (`sideband_unknown_test.go:22`) au niveau de production (`slog.NewTextHandler(buf, nil)`), `:57` attend `level=INFO` (assertion modifiée et justifiée). Docs : `plan.md`, `tasks.md` Debug → Info. — lot A
+- [ ] R2 [important] `sideband.go:120-131` (`route`) et `:272-285` (`resolve`) : une trame `error` sans `client_event_id`, ou dont la commande n'est plus en attente, disparaît sans trace → `resolve` renvoie un `bool` ; ligne `Warn` « erreur sideband non rattachée à une commande » avec `code` et `type` tronqués, **jamais** `message`. Test `TestUncorrelatedSidebandErrorLoggedWithoutMessage` (+ cas tardif après `AppendAckTimeout`). — lot A
+- [ ] R3 [mineur] `provider_characterization_test.go:110-125`, `voice_instructions_guard_test.go:109-145` : ajouter `TestCharacterizeCreateSessionInstructionsVerbatim` (instructions multilignes, accents, « », markdown, `&\"\t`, égalité octet pour octet) ; renommer le sous-test `:136` en « newOpenAI accepte la configuration » et préciser le commentaire de G-02. — lot B
+- [ ] R4 [mineur] `acceptance/llm_gateway_test.go:24-26` : commentaire faux depuis la v4 (et « le adaptateur ») → texte proposé par la revue. — lot B
+- [ ] R5 [mineur] `bootstrap/config_gateway.go:75-79` : `OPENAI_BASE_URL` accepte une base `http://` distante pour le compositeur (clé en clair) alors que le SDK voix la refuse → n'accepter `http` que pour `localhost` ou une IP de bouclage ; cas `http://api.example.com/v1` ajouté à `config_gateway_test.go:92-94`. Retenu dans 023 (durcissement de sécurité, AGENTS.md § 2, constat déjà dans `security.md`). — lot B
 
 ### Revue du plan (2026-12-05) — VERDICT PLAN : À AMENDER (aucun bloquant)
 Confinement à l'adaptateur confirmé ; migration essayée par la revue sur une copie jetable (hors dépôt) : remplacement `/v3` → `/v4` qui compile, aucun port changé ; corps et trames émis identiques v3.90.0 / v4.2.0, en-têtes différents seulement par `User-Agent` et `X-Stainless-Package-Version`.
