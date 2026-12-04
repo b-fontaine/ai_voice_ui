@@ -8,3 +8,9 @@ func AllowLoopbackHTTPForTest(o Options) Options {
 	o.allowLoopbackHTTP = true
 	return o
 }
+
+// Bornes du journal des types sideband inconnus, exposées aux tests.
+const (
+	MaxUnknownTypes    = maxUnknownTypes
+	MaxLoggedTypeBytes = maxLoggedTypeBytes
+)
