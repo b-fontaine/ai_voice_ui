@@ -42,7 +42,7 @@ Conforme sur :
 - l'ordre de pdr-0096 D3/D4 (accepté ⇒ décodable), le retrait de la copie profonde et NFR-10 ;
 - l'absence de `skip`/`only`/TODO et de mock hors frontière.
 
-- [ ] **R1** (important) : la remise à vide doit passer **dans le même flux** que les messages.
+- [x] **R1** (important, lot A, `9d02cd3`, journal `.omc/state/loop/gates/20261204-234109-unit-flutter.log`, vert ; premier passage rouge `20261204-233930-unit-flutter.log`). Rouge observé d'abord : `a2ui_gate_test.dart:606` `expect(engineErrors, isEmpty)` → `INTEGRITY_ERROR … Surface kpi already exists` (variante message en mémoire avant le reset) ; le test « même tour » était vert d'emblée. Dans `genesis_canvas_page_composition_test`, `CanvasResetRequested` est retiré de la liste des événements du Bloc : avec une source vivante, il passe par le flux du gate. L'effet reste vérifié (surface retirée puis recréée sans erreur). Choix gardé : après l'échec d'une source, une remise à vide s'applique encore. — La remise à vide doit passer **dans le même flux** que les messages.
   - **Problème.** Les messages passent par `emit.onEach` (handler `restartable`), la remise à vide par le handler `sequential` de `CanvasCommand` : rien n'ordonne les deux. L'ordre ne tient que par le nombre de microtâches (T13), et cela dans les deux sens. Un message accepté avant `_gate.reset()` mais encore en mémoire peut être appliqué après `clear()`, ce qui donne `INTEGRITY_ERROR` au `createSurface` suivant.
   - **Refactorisation.**
     - `A2uiGate.accepted` devient `Stream<CanvasCommand>` ; il émet `A2uiMessageReceived` pour les messages et les compensations.
