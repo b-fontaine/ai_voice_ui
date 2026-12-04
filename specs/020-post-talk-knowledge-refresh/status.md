@@ -6,7 +6,7 @@
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/020-post-talk-knowledge-refresh
 - **Backlog** : après le talk (pdr-0092)
-- **Dépend de** : —
+- **Dépend de** : 021 (la porte `gate.sh` ne tourne pas tant que le dépôt exige Flutter 3.47.9 ; ordre corrigé le 2026-12-04)
 - **Mis à jour** : 2026-12-04
 
 ## Journal
