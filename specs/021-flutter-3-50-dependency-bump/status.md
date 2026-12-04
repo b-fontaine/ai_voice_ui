@@ -1,8 +1,8 @@
 # 021 — État
 
 - **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
-- **Tentatives** : 0/3
-- **Tâche en cours** : — (prochaines : T11 Flutter et T23 Go en parallèle ; T23 jamais en même temps qu'un `app-smoke.sh`, qui démarre aussi le compose)
+- **Tentatives** : 1/3
+- **Tâche en cours** : T11 (Flutter) ; T23 (Go)
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
