@@ -1,6 +1,6 @@
 import 'package:feature_canvas/src/catalog/bound_item.dart'
     show CellFrame, NoDataCell;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_design_system/shared_design_system.dart';
 

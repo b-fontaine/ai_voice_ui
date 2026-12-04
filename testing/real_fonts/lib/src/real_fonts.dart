@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show Listenable;
+import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart' show WidgetTester;
 
 /// Police du texte courant de la scène (celle de la capture Linux).
 const String realFontFamily = 'Noto Sans';
@@ -101,4 +105,43 @@ Future<void> loadRealFonts({
       );
     }
   }
+}
+
+/// [loadRealFonts] depuis le corps d'un `testWidgets`.
+///
+/// Chaque police chargée émet une notification `fontsChange`, livrée par la
+/// zone racine et non par la zone FakeAsync du test : appelée directement,
+/// [loadRealFonts] rend la main avant leur livraison, qui tombe alors sur
+/// l'arbre de fin de test et y laisse un rappel de trame. Depuis Flutter 3.50,
+/// ce rappel est vérifié après le corps du test et le fait échouer. Ici, le
+/// chargement tourne hors de FakeAsync et attend que chaque notification soit
+/// livrée ; la trame suivante du test traite les rappels qu'elle a posés.
+Future<void> loadRealFontsInTest(
+  WidgetTester tester, {
+  List<String> alsoAs = const <String>[],
+  bool sceneFonts = true,
+}) async {
+  final int expected =
+      realFontFiles.length +
+      alsoAs.length +
+      (sceneFonts ? sceneFontFiles.length : 0);
+  await tester.runAsync(() async {
+    var received = 0;
+    final Completer<void> delivered = Completer<void>();
+    void onFontsChange() {
+      received++;
+      if (received == expected && !delivered.isCompleted) {
+        delivered.complete();
+      }
+    }
+
+    final Listenable systemFonts = PaintingBinding.instance.systemFonts;
+    systemFonts.addListener(onFontsChange);
+    try {
+      await loadRealFonts(alsoAs: alsoAs, sceneFonts: sceneFonts);
+      await delivered.future.timeout(const Duration(seconds: 10));
+    } finally {
+      systemFonts.removeListener(onFontsChange);
+    }
+  });
 }

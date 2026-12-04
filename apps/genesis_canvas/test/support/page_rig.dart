@@ -13,7 +13,7 @@ import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas_page_settings.dart';
 import 'package:genesis_canvas/widgets/top_bar/top_bar.dart';
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show Material, MaterialApp, MaterialType, ThemeData;
 import 'package:genui/genui.dart' show Catalog;
 import 'package:shared_design_system/shared_design_system.dart'
@@ -114,6 +114,19 @@ class PageRig {
     addTearDown(() async {
       for (final controller in harness.channel.controllers) {
         await controller.close();
+      }
+      // Le démontage de la page lance sa fermeture ordonnée, et la fin du
+      // canal la libération de la session : deux chaînes bornées par des
+      // délais. Depuis Flutter 3.50, les minuteries en attente sont vérifiées
+      // après les `addTearDown` : on laisse ces chaînes aller à leur terme.
+      await drain(tester);
+      if (stopNeverEnds) {
+        // `stop`, puis `dispose` qui l'attend, ne finissent qu'à l'expiration
+        // de leur délai : on le fait expirer, étape par étape.
+        for (var step = 0; step < 2; step++) {
+          await tester.pump(cfg.sessionCloseTimeout);
+          await drain(tester);
+        }
       }
       await getIt.reset();
     });

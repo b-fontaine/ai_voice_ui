@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genui/genui.dart' show Surface;
@@ -48,9 +48,9 @@ class DesignHarness {
   /// famille par défaut du thème Material (Android comme Linux), reçoit la
   /// police du texte courant : l'app, qui ne fixe pas sa police, se rend ainsi
   /// avec des glyphes réels.
-  static Future<void> ensureRealFonts() async {
+  static Future<void> ensureRealFonts(WidgetTester tester) async {
     if (fontsLoaded) return;
-    await loadRealFonts(alsoAs: const <String>['Roboto']);
+    await loadRealFontsInTest(tester, alsoAs: const <String>['Roboto']);
     fontsLoaded = true;
   }
 

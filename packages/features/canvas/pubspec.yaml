@@ -4,8 +4,8 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: 3.13.7
-  flutter: 3.47.9
+  sdk: 3.14.0
+  flutter: 3.50.1
 resolution: workspace
 
 dependencies:
@@ -21,6 +21,7 @@ dependencies:
   flutter_bloc: 9.1.1
   genui: 0.10.4
   json_schema_builder: 0.1.7
+  material_ui: 1.12.0
   shared_backend_channel:
     path: ../../shared/backend_channel
   shared_design_system:

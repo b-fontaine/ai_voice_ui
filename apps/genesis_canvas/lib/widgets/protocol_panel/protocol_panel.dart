@@ -5,7 +5,7 @@ import 'package:feature_protocol_feed/feature_protocol_feed.dart'
         ProtocolFeedBloc,
         ProtocolFeedState,
         ProtocolOperation;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_design_system/shared_design_system.dart'
     show

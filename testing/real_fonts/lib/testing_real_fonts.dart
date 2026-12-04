@@ -13,4 +13,5 @@ export 'src/real_fonts.dart'
         fontsDirectory,
         sceneFontFiles,
         sceneFontsDirectory,
-        loadRealFonts;
+        loadRealFonts,
+        loadRealFontsInTest;

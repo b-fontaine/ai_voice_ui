@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' show PointMode;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'scene_space.dart';
 import 'scene_theme.dart';

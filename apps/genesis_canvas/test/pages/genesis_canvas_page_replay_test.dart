@@ -9,7 +9,7 @@ import 'package:feature_canvas/feature_canvas.dart'
     show ActionRequested, CanvasActionBloc, CanvasActionScope;
 import 'package:feature_replay/feature_replay.dart'
     show ReplayActive, ReplayBloc, ReplayLive, ReplaySeeked;
-import 'package:flutter/material.dart' show ButtonStyleButton;
+import 'package:material_ui/material_ui.dart' show ButtonStyleButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show ReadContext;
 import 'package:flutter_test/flutter_test.dart';

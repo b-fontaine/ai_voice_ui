@@ -3,6 +3,8 @@ targets:
     builders:
       bdd_widget_test|featureBuilder:
         options:
-          # Remplace les imports par défaut (material_ui n'est pas une dépendance de l'app).
+          # Remplace les imports par défaut (material_ui et flutter_test) : les tests
+          # générés n'utilisent que flutter_test, l'import de material_ui (dépendance
+          # de l'app depuis 021) y resterait inutilisé.
           customHeaders:
             - "import 'package:flutter_test/flutter_test.dart';"

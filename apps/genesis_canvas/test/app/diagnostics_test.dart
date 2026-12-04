@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart' show Key;
+import 'package:material_ui/material_ui.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genui/genui.dart' show Surface;
 

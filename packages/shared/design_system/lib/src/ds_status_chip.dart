@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ds_beacon.dart' show DsBeacon;
 import 'ds_caps.dart';

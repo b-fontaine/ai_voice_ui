@@ -8,7 +8,7 @@ import 'package:feature_stage_controls/feature_stage_controls.dart';
 import 'package:feature_voice_session/feature_voice_session.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
@@ -711,7 +711,7 @@ void main() {
 
     linuxTest('les libellés les plus longs tiennent sans troncature, '
         'en polices réelles', (tester) async {
-      await loadRealFonts();
+      await loadRealFontsInTest(tester);
       await pumpBar(tester, realFont: true);
       await tester.tap(indicator());
       await tester.pump();
@@ -903,7 +903,7 @@ void main() {
     linuxTest('libellés entiers à 11 px au moins, polices réelles', (
       tester,
     ) async {
-      await loadRealFonts();
+      await loadRealFontsInTest(tester);
       await pumpBar(tester, realFont: true);
       await startVoice(tester);
       await voiceHarness.session.setMicMuted(true);
@@ -939,7 +939,7 @@ void main() {
     /// Barre du haut complète à 1920 × 1080, polices réelles, transcription
     /// branchée sur le flux d'événements.
     Future<void> pumpTopBar(WidgetTester tester) async {
-      await loadRealFonts();
+      await loadRealFontsInTest(tester);
       tester.view.physicalSize = const Size(1920, 1080);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

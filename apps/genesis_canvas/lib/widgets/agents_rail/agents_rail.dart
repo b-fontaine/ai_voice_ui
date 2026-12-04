@@ -1,6 +1,6 @@
 import 'package:feature_agent_activity/feature_agent_activity.dart'
     show AgentActivityBloc, AgentActivityState, AgentRunState, AgentStatus;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_design_system/shared_design_system.dart'
     show
