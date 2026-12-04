@@ -1,6 +1,6 @@
 # 021 — État
 
-- **Étape** : Gherkin (T01, référence de départ)
+- **Étape** : TDD (prochaine : T05, puis T10 / T20)
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -15,6 +15,7 @@
 | 2026-12-04 | — | `spec.md` rédigée hors boucle par l'assistant à la demande du porteur, à partir du relevé `specs/020-post-talk-knowledge-refresh/research.md` | — |
 | 2026-12-04 | Définir | `plan.md` et `tasks.md` écrits (T01 référence rouge ; T05 lecture des sources ; T10 à T16 Flutter, une montée par tâche ; T20 à T23 Go en parallèle ; T90 à T94 clôture). Aucun choix nouveau : versions et ordre fixés par pdr-0092 et la spec. Branche `feat/021-flutter-3-50-dependency-bump` créée depuis `loop` (= `origin/main` `a23d4f7`). Vérification différée : essai au micro sous Flutter 3.50.1 et `flutter_webrtc` 1.7.0 → 023 | `plan.md`, `tasks.md` |
 | 2026-12-04 | Revue du plan | architect-reviewer (Opus), mode PLAN : **À AMENDER** (3 bloquantes, 4 importantes, 1 mineure regroupée) ; P1 à P8 intégrées à `plan.md`, `tasks.md` et à l'encadré de `spec.md` § Versions visées | essais de la revue sur une copie de l'arbre (SDK 3.50.1) |
+| 2026-12-04 | Gherkin (T01) | Référence de départ. **Flutter rouge pour la bonne raison** : `The current Dart SDK version is 3.14.0. Because genesis_canvas_workspace requires SDK version 3.13.7, version solving failed.` (58 contrôles, `pub get` en échec dans chaque paquet). Référence Flutter « avant » : CI `ci` verte sur `main` `a23d4f7` (2026-12-04T18:08:49Z). Acceptation Flutter : 16 `.feature`, **137 `testWidgets`** générés (committés). Go (toolchain locale 1.27.4) : `gate --unit go` vert, 10 contrôles ; `go test -race -tags acceptance` : orchestrator 1359 tests (sous-tests compris) verts, agents 547 verts, 0 échec | `.omc/state/loop/gates/20261204-192706-unit-flutter.log` (rouge attendu), `.omc/state/loop/gates/20261204-192727-unit-go.log` |
 
 ## Revue d'architecte
 
