@@ -3,15 +3,16 @@ id: test-golden-alchemist
 title: Golden tests — alchemist (golden_toolkit discontinué)
 tags: [golden, alchemist, golden_toolkit, visual]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/alchemist, https://pub.dev/packages/golden_toolkit, https://github.com/Betterment/alchemist]
-links: [test-pyramid-flutter, test-bdd-hooks-steps, test-coverage-ci, ds-widgetbook-testing, test-flutter-real-fonts-overflow]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/alchemist, https://pub.dev/packages/alchemist/changelog, https://pub.dev/api/packages/alchemist, https://pub.dev/packages/golden_toolkit, https://github.com/Betterment/alchemist]
+links: [test-pyramid-flutter, test-bdd-hooks-steps, test-coverage-ci, ds-widgetbook-testing, test-flutter-real-fonts-overflow, ds-material-ui-decoupling]
 ---
 # Utiliser alchemist : golden_toolkit est marqué « discontinued »
 
-État observé sur pub.dev le 2026-10-26 :
-- **golden_toolkit 0.15.0 :** publiée le 2023-02-21, marquée *discontinued* (`replacedBy: null` dans l'API pub.dev).
-- **alchemist 0.14.1 :** publiée le 2026-10-08, éditeur vérifié betterment.dev. Son README se dit « heavily inspired » de golden_toolkit.
+État relevé sur pub.dev le 2026-12-04 (API, CHANGELOG et code de la 0.15.0) :
+- **golden_toolkit 0.15.0 :** publiée le 2023-02-21, toujours marquée *discontinued*.
+- **alchemist 0.15.0 :** publiée le 2026-11-17, éditeur vérifié betterment.dev ; README « heavily inspired » de golden_toolkit.
+- **0.15.0 est cassante :** alchemist importe `material_ui` et `cupertino_ui` au lieu de `package:flutter/material.dart` ; `AlchemistConfig`, `PlatformGoldensConfig` et `CiGoldensConfig` attendent le `ThemeData` de `material_ui` ; Dart ≥ 3.12, Flutter ≥ 3.44 (et ≥ 3.47 via `material_ui`). Un projet encore sur `flutter/material.dart` reste en 0.14.x (CHANGELOG) ; migration : [[ds-material-ui-decoupling]].
 
 ## Deux familles de goldens
 - **CI goldens (`goldens/ci/`) :**
@@ -23,8 +24,8 @@ links: [test-pyramid-flutter, test-bdd-hooks-steps, test-coverage-ci, ds-widgetb
 
 ```dart
 goldenTest(
-  'surface GenUI facture',
-  fileName: 'genui_invoice_card',
+  'surface A2UI facture',
+  fileName: 'a2ui_invoice_card',
   builder: () => GoldenTestGroup(children: [
     GoldenTestScenario(name: 'défaut', child: InvoiceCard(fixture)),
     GoldenTestScenario.withTextScaleFactor(
@@ -40,7 +41,7 @@ goldenTest(
 - `diffThreshold` (défaut `0.0`) tolère une fraction de pixels différents.
 
 ## Cas du projet
-Figer en golden le rendu d'un message A2UI enregistré : c'est une non-régression du catalogue GenUI.
+Figer en golden le rendu d'un message A2UI enregistré : c'est une non-régression du catalogue A2UI.
 
 ## ⚠️ Pièges
 - Les ombres sont instables : `renderShadows` vaut `false` en CI, `true` en platform. Pour les animations, `pumpBeforeTest` (défaut `onlyPumpAndSettle`) contrôle le pump avant capture.

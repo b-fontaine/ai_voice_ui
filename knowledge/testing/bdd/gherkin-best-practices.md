@@ -25,7 +25,7 @@ Un scénario exprime une règle métier observable dans le langage du domaine. L
 
 ## Pour une app voix + GenUI (multi-agents)
 - Les features se rédigent du point de vue utilisateur : « l'utilisateur demande, l'écran apparaît ».
-- On n'y nomme ni le modèle (gpt-live-1, gpt-realtime-1.5...), ni A2UI, ni le WebRTC : ces détails restent dans les fakes.
+- On n'y nomme ni le modèle vocal, ni A2UI, ni le WebRTC : ces détails restent dans les fakes.
 
 ## ⚠️ Pièges
 - Des steps génériques UI (`I tap {..} text`) partout transforment les features en scripts fragiles. Les réserver aux tests d'écran simples.

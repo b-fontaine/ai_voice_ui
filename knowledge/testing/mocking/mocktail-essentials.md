@@ -3,11 +3,13 @@ id: test-mocktail-essentials
 title: mocktail — API essentielle
 tags: [mocktail, mock, api]
 status: verified
-updated: 2026-10-28
-sources: [https://pub.dev/packages/mocktail]
-links: [test-mocktail-vs-mockito, test-bloc-test]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/mocktail, https://pub.dev/api/packages/mocktail]
+links: [test-mocktail-vs-mockito, test-bloc-test, rt-gpt-live-overview]
 ---
 # Stubber, vérifier, capturer avec mocktail 1.0.5
+
+`mocktail` 1.0.5 (2026-04-10) reste la dernière version publiée au 2026-12-04 ; README et code relus ce jour.
 
 ```dart
 class MockKeyRepository extends Mock implements EphemeralKeyRepository {}
@@ -22,7 +24,7 @@ test('demande une clé avec la config de session', () async {
 
   await VoiceSession(repo).start();
 
-  final captured = verify(() => repo.fetchKey(captureAny(), model: 'gpt-live-1'))
+  final captured = verify(() => repo.fetchKey(captureAny(), model: 'voice-model'))
       .captured;
   expect(captured.single, isA<SessionConfig>());
 });
@@ -41,4 +43,4 @@ test('demande une clé avec la config de session', () async {
 - `thenReturn` avec un `Future` ou un `Stream` lève une `ArgumentError` : utiliser `thenAnswer`.
 - Une méthode non stubbée renvoie `null` : avec un type de retour non nullable (ex. `Future<void>`), on obtient `type 'Null' is not a subtype of ...`.
 - Méthodes d'extension : impossibles à stubber ou vérifier (appel direct de l'extension réelle).
-- Le nom de modèle `gpt-live-1` reprend les notes `rt-` ; ai_voice_widget utilise `gpt-realtime-1.5` (`proj-avw-voice-runners`). En vrai code, le modèle vient de la configuration, pas d'un littéral.
+- `'voice-model'` est une valeur de test quelconque. En vrai code, le modèle vient de la configuration, pas d'un littéral ; modèles Live actuels : [[rt-gpt-live-overview]].

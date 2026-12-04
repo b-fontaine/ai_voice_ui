@@ -3,15 +3,15 @@ id: ds-widgetbook-4-beta
 title: Widgetbook 4.0 bêta — vue d'ensemble
 tags: [widgetbook, migration, beta, accessibility, design-system]
 status: verified
-updated: 2026-10-28
-sources: [https://pub.dev/documentation/widgetbook/4.0.0-beta.9/widgetbook, https://pub.dev/packages/widgetbook/versions, https://pub.dev/api/packages/widgetbook, https://github.com/widgetbook/widgetbook/blob/v4/packages/widgetbook/CHANGELOG.md, https://docs.widgetbook.io/~v4/whats-new-in-v4, https://pub.dev/api/archives/widgetbook-4.0.0-beta.14.tar.gz]
+updated: 2026-12-04
+sources: [https://pub.dev/documentation/widgetbook/4.0.0-beta.9/widgetbook, https://pub.dev/packages/widgetbook/versions, https://pub.dev/packages/widgetbook/versions/4.0.0-beta.15/changelog, https://pub.dev/api/archives/widgetbook-4.0.0-beta.15.tar.gz, https://pub.dev/api/packages/widgetbook, https://github.com/widgetbook/widgetbook/blob/v4/packages/widgetbook/CHANGELOG.md, https://docs.widgetbook.io/~v4/whats-new-in-v4, https://pub.dev/api/archives/widgetbook-4.0.0-beta.14.tar.gz]
 links: [adr-0008-ds-widgetbook-4-beta, ds-widgetbook-versions, ds-widgetbook-4-setup, ds-widgetbook-4-stories, ds-widgetbook-4-testing, ds-widgetbook-4-risks]
 ---
 # La 4.0 remplace UseCase/knobs par Component/Story/Scenario et des Args typés
 
-Informations datées du 2026-10-28 : la dernière préversion est `4.0.0-beta.14` (2026-09-11), la stable reste 3.25.0. Les `@UseCase` et `context.knobs` de la 3.x deviennent des stories (`_Story`) et des args typés (`_Args`).
+Relevé sur pub.dev le 2026-12-04 : la dernière préversion est `4.0.0-beta.15` (2026-11-02), la stable reste 3.25.0 ; **aucune 4.0 stable** n'est publiée. Les `@UseCase` et `context.knobs` de la 3.x deviennent des stories (`_Story`) et des args typés (`_Args`).
 
-**Adoption assumée d'une bêta :** [[adr-0008-ds-widgetbook-4-beta]] retient la 4.0.0-beta.14, épinglée en version exacte, malgré l'absence de stable. Règles et repli : [[ds-widgetbook-versions]].
+**Adoption assumée d'une bêta :** [[adr-0008-ds-widgetbook-4-beta]] retient une 4.0 bêta épinglée en version exacte, malgré l'absence de stable. Version à épingler, règles et repli : [[ds-widgetbook-versions]].
 
 ## Ce qui change (détails dans les notes v4)
 - **Installation :** un seul package `widgetbook` (générateur et tests fusionnés depuis alpha.5) + `build_runner`. `runWidgetbook(Config(...))` remplace `Widgetbook.material` et `@App` → [[ds-widgetbook-4-setup]].
@@ -28,8 +28,9 @@ Informations datées du 2026-10-28 : la dernière préversion est `4.0.0-beta.14
 - **beta.12 :** les images sont chargées avant le snapshot ; l'état de la preview est conservé.
 - **beta.13 :** analyzer 13.x/14.x.
 - **beta.14 :** `Config.foldersExpandedByDefault`.
+- **beta.15 :** l'arbre de navigation défile jusqu'au nœud choisi et déplie ses ancêtres, y compris par lien profond (#2042). Entre les archives beta.14 et beta.15, seuls les fichiers de navigation changent.
 
-Aucun changement cassant après la beta.9. Les ruptures majeures datent de la beta.4 (`scenarioConfig`) et de la beta.7 (`Meta(W.new)`).
+Aucun changement cassant **publié** après la beta.9. Les ruptures majeures datent de la beta.4 (`scenarioConfig`) et de la beta.7 (`Meta(W.new)`). La section « Unreleased » de la branche `v4` en annonce d'autres (Flutter >= 3.47, `material_ui`, `Arg.value` en lecture seule) : [[ds-widgetbook-4-risks]].
 
 ## ⚠️ Pièges
 - Risques, cadence, issues ouvertes et erreurs du guide de migration IA : [[ds-widgetbook-4-risks]].

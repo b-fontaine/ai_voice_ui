@@ -1,13 +1,13 @@
 domain: flutter-di-state/bloc
-description: Gestion d'état bloc 9.2.1 / flutter_bloc 9.1.1 en Bloc uniquement (sealed+freezed, transformers, flux audio, tests)
+description: Gestion d'état bloc 9.2.2 / flutter_bloc 9.1.2 en Bloc uniquement (sealed+freezed, transformers, flux audio, tests)
 notes:
   - {id: bloc-observer, path: bloc-observer.md, summary: "BlocObserver global: onEvent/onTransition/onDone, logging", tags: [bloc, observability]}
   - {id: bloc-emit-foreach, path: emit-foreach.md, summary: "emit.forEach/onEach pour flux runner voix, + restartable", tags: [bloc, streams, audio]}
   - {id: bloc-event-transformers, path: event-transformers.md, summary: "sequential/droppable/restartable/concurrent et cas voix", tags: [bloc, concurrency, voice]}
   - {id: bloc-naming, path: naming.md, summary: "Events au passé (Subject+Noun+Verb), states noms", tags: [bloc, naming]}
-  - {id: bloc-no-cubit, path: no-cubit.md, summary: "Règle (adr-0001): Bloc uniquement (traçabilité, transformers), lint prefer_bloc", tags: [bloc, rule, cubit]}
-  - {id: bloc-no-non-serializable-state, path: no-non-serializable-state.md, summary: "Objets GenUI/WebRTC/audio hors de l'état; ids seulement", tags: [bloc, genui, anti-pattern]}
-  - {id: bloc-packages-versions, path: packages-versions.md, summary: "Versions bloc, flutter_bloc, bloc_concurrency, bloc_test, bloc_lint, freezed", tags: [bloc, versions]}
+  - {id: bloc-no-cubit, path: no-cubit.md, summary: "Règle (adr-0001): Bloc uniquement (traçabilité, transformers), lint prefer_bloc ; la doc officielle présente Cubit comme alternative", tags: [bloc, rule, cubit]}
+  - {id: bloc-no-non-serializable-state, path: no-non-serializable-state.md, summary: "Objets A2UI (MessageProcessor, SurfaceModel)/WebRTC/audio hors de l'état; ids seulement", tags: [bloc, a2ui, anti-pattern]}
+  - {id: bloc-packages-versions, path: packages-versions.md, summary: "Versions bloc 9.2.2, flutter_bloc 9.1.2, bloc_concurrency 0.3.1 (droppable corrigé), bloc_test, bloc_lint 0.4.4, freezed", tags: [bloc, versions]}
   - {id: bloc-providers-selector, path: providers-selector.md, summary: "BlocProvider vs .value, MultiBlocProvider, BlocSelector", tags: [bloc, widgets, performance]}
   - {id: bloc-sealed-freezed, path: sealed-freezed.md, summary: "Events/states en sealed class @freezed, switch exhaustif", tags: [bloc, freezed, sealed]}
   - {id: bloc-state-modeling, path: state-modeling.md, summary: "Union scellée vs classe + status enum (VGV)", tags: [bloc, state, vgv]}

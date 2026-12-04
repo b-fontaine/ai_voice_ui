@@ -3,13 +3,13 @@ id: test-pyramid-flutter
 title: Pyramide de tests Flutter — unit, widget, integration
 tags: [strategy, unit, widgets, integration]
 status: verified
-updated: 2026-10-28
+updated: 2026-12-04
 sources: [https://docs.flutter.dev/testing/overview]
 links: [test-tdd-red-green-refactor, test-integration-test, test-patrol, test-golden-alchemist, bloc-no-cubit]
 ---
 # Beaucoup de tests unitaires et de widgets, peu d'intégration
 
-La doc Flutter (consultée le 2026-10-26 ; page mise à jour le 2026-05-05, Flutter 3.47) recommande « beaucoup de tests unitaires et de widgets, et assez de tests d'intégration pour couvrir les cas d'usage importants ».
+La doc Flutter (relue le 2026-12-04 ; page mise à jour le 2026-11-23, site aligné sur Flutter 3.50) recommande « beaucoup de tests unitaires et de widgets, suivis par la couverture de code, et assez de tests d'intégration pour couvrir les cas d'usage importants ». Tableau de compromis inchangé depuis le relevé du 2026-10-26.
 
 | | Unit | Widget | Integration |
 |---|---|---|---|
@@ -24,7 +24,7 @@ La doc Flutter (consultée le 2026-10-26 ; page mise à jour le 2026-05-05, Flut
   - mapping vers A2UI, Bloc (Cubit exclu, [[bloc-no-cubit]])
 - **Widget (`test/`) :**
   - écrans
-  - rendu des surfaces GenUI à partir d'un message A2UI figé
+  - rendu des surfaces A2UI à partir d'un message figé
   - scénarios BDD (`bdd_widget_test`)
   - goldens (alchemist)
 - **Integration (`integration_test/` ou `patrol_test/`) :**

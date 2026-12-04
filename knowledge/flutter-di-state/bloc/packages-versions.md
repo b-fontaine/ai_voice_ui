@@ -15,7 +15,7 @@ links: [bloc-no-cubit, bloc-sealed-freezed, bloc-event-transformers, ma-package-
 | `flutter_bloc` | **9.1.2** (2026-11-25 ; dépend de `bloc ^9.0.0`, `provider ^6`) | widgets : `BlocProvider`, `BlocBuilder`, `BlocSelector`… |
 | `bloc_concurrency` | **0.3.1** (2026-11-25) | transformers `sequential`, `droppable`, `restartable`, `concurrent` |
 | `bloc_test` | **10.0.1** (2026-11-25, dev) | `blocTest`, `MockBloc`, `whenListen` |
-| `bloc_lint` | **0.4.3** (dev, Dart ≥ 3.7) | règles de lint, dont `prefer_bloc` |
+| `bloc_lint` | **0.4.4** (2026-11-23, dev, Dart ≥ 3.7 ; correctifs seulement) | règles de lint, dont `prefer_bloc` |
 | `freezed` | **4.0.3** (dev, Dart SDK ≥ 3.13) + `freezed_annotation` **3.1.0** | unions scellées, `copyWith`, `==` |
 
 ```yaml
@@ -26,7 +26,7 @@ dependencies:
   freezed_annotation: 3.1.0   # freezed 4.0.3 épingle exactement cette version
 dev_dependencies:
   bloc_test: ^10.0.1
-  bloc_lint: ^0.4.3
+  bloc_lint: ^0.4.4
   freezed: ^4.0.3
   build_runner: any
 ```

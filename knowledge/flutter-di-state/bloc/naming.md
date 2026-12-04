@@ -25,5 +25,5 @@ Conventions officielles de bloclibrary.dev. Elles sont « optional » mais « st
 - ❌ `Loading`, `Loaded`, `Succeeded`, `Failed`
 
 **Ajouts recommandés (opinion) :**
-- Les événements venant d'un agent (et non de l'UI) se terminent par `Received` (`VoiceToolCallReceived`, `GenUiSurfaceReceived`). Cela les distingue des actions utilisateur (`...Pressed`, `...Requested`) dans les logs du BlocObserver.
+- Les événements venant d'un agent (et non de l'UI) se terminent par `Received` (`VoiceToolCallReceived`, `AssistantSurfaceReceived`). Cela les distingue des actions utilisateur (`...Pressed`, `...Requested`) dans les logs du BlocObserver.
 - Les événements internes (abonnement à un flux) restent privés (`_VoiceAudioLevelChanged`) ou sont remplacés par `emit.forEach` (→ [[bloc-emit-foreach]]).
