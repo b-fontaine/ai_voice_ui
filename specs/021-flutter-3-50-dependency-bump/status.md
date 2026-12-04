@@ -1,8 +1,8 @@
 # 021 — État
 
-- **Étape** : TDD (prochaines : T10 Flutter et T20 Go, en parallèle)
-- **Tentatives** : 1/3
-- **Tâche en cours** : T17 (Flutter)
+- **Étape** : Revue (revue d'architecte, mode CODE)
+- **Tentatives** : 0/3
+- **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/021-flutter-3-50-dependency-bump
 - **Backlog** : après le talk (pdr-0092)
@@ -28,6 +28,7 @@
 | 2026-12-04 | TDD (T12) | `flutter_webrtc` 1.7.0 ; lock : `flutter_webrtc`, `webrtc_interface` 1.6.0, `dart_webrtc` 1.9.0 seulement. Changelog et `diff -r` 1.6.3/1.7.0 lus contre `flutter_web_rtc_platform.dart` : aucune API retirée ni dépréciée, `stop`/`close`/`dispose` intouchés, `linux/CMakeLists.txt` du plugin identique ; points 1 à 3 de [proj-avw-risks] inchangés ; adaptateur non modifié. Acceptation 137 / 137 ; `flutter build linux --debug` OK, aucun fichier de `linux/` régénéré ; capture act1 conforme. **À vérifier en 023 (essai au micro)** : binaire natif m150.7871.07 → .09, désormais téléchargé depuis `webrtc-sdk/webrtc-build` (au lieu de `webrtc-sdk/libwebrtc`) au premier build ; négociation SDP, annulation d'écho, `stop`/`close`/redémarrage avec micro libéré. Avertissement CMake « libpulse NOT found » antérieur (audio de `getDisplayMedia`, inutilisé) | `.omc/state/loop/gates/20261204-201122-unit-flutter.log` (avant), `…201412-unit-flutter.log` (après), `.omc/state/loop/snapshots/20261204-201739-act1-replay.png` |
 | 2026-12-04 | TDD (T14) | `bdd_widget_test` 3.0.5 (3.1.0 non tentée, `build` 5) ; lock : ce seul paquet ; `build_runner` puis `dart format` : 16 tests générés et `injection.config.dart` identiques au commit, `literalParameters` désactivée ; acceptation 137 / 137 ; avertissement `injectable` (« Did you forget to annotate… ») au build, config générée inchangée | `.omc/state/loop/gates/20261204-201933-unit-flutter.log` |
 | 2026-12-04 | TDD (T15, T16) | **T15** : `widgetbook` 4.0.0-beta.15 adoptée ; lock : ce seul paquet ; code généré du catalogue identique ; tests du catalogue 100 / 100 avant et après, analyse propre ; historique d'adr-0008 à compléter en T92. **T16** : `bloc_test` 10.0.1 se résout sous le SDK 3.50.1 (ajouterait `bloc_test`, `diff_match_patch` 0.4.1, `mocktail` 1.0.5), **non adopté** (décision du porteur) ; commentaire de `testing_bloc_harness.dart` mis à jour. Acceptation 137 / 137 | `.omc/state/loop/gates/20261204-202324-unit-flutter.log` |
+| 2026-12-04 | TDD (T17) — **TDD terminé** | `flutter pub upgrade` : 20 transitives (`_fe_analyzer_shared` 103.0.0 → 105.0.0, `analyzer` 13.3.0 → 14.1.0, `built_value` 8.13.1, `cli_util` 0.6.2, `coverage` 1.16.2, `decimal` 3.2.7, `hotreloader` 4.5.0, `jni` 1.2.1, `jni_flutter` 1.1.0, `objective_c` 9.6.4, `package_config` 2.2.0 → 3.0.0, `rational` 2.3.0, `shelf_packages_handler` 3.0.3, `shelf_static` 1.2.1, `source_gen` 4.2.4 → 4.3.1, `url_launcher_android` 6.3.35, `url_launcher_windows` 3.1.7, `video_player_android` 2.13.0, `video_player_avfoundation` 2.12.6, `video_player_win` 3.3.2) ; aucun pubspec modifié ; code généré identique. Restent en retard, tous par contrainte : `a2ui_core` 0.1.1 / `preact_signals` (genui 0.10.4 → 022), `build` 4 et `build_runner` 2.16.1, `bdd_widget_test` 3.0.5, `test` 1.32.0 et `test_api` 0.7.14 (SDK), `analyzer` 14.1.0 (`lean_builder` 1.2.2 via `injectable_generator` 3.1.3 exige `_fe_analyzer_shared` < 106). Acceptation 137 / 137 ; **`gate --full` vert, 67 contrôles** | `.omc/state/loop/gates/20261204-202853-unit-flutter.log`, **`.omc/state/loop/gates/20261204-203039-full.log`** |
 
 ## Revue d'architecte
 
