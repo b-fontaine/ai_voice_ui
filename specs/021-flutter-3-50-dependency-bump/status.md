@@ -1,6 +1,6 @@
 # 021 — État
 
-- **Étape** : Clôture (T92 décisions, T93 documentation et `knowledge/`, T94 fusion et publication)
+- **Étape** : Terminée
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -34,6 +34,7 @@
 | 2026-12-04 | Refactorisation (lot A) | R2 : `packages/features/canvas/test/ui/canvas_board_fallback_test.dart` — `Surface` de genui sous `MaterialApp(theme: sceneMaterialTheme())` de material_ui, `root` = composant absent du catalogue → aucune exception, « An error occurred » affiché (fige Q-95 option 1 ; à supprimer avec genui en 022). R3 : `loadRealFonts` renvoie `Future<int>`, `loadRealFontsInTest` attend ce nombre. R5 : constante `_boundedShutdownSteps`. Code de production non touché ; acceptation 137 / 137 | `.omc/state/loop/gates/20261204-204807-unit-flutter.log` |
 | 2026-12-04 | Refactorisation — **terminée** | R1 à R5 appliquées ; **`gate --full` vert sur arbre propre, 67 contrôles** ; `last_green_sha` = `6efda15` | **`.omc/state/loop/gates/20261204-205125-full.log`** |
 | 2026-12-04 | Vérification — **terminée** | `gate --full` vert sur arbre propre (ci-dessus, `6efda15`) ; `app-smoke.sh` act1, act2, act3 en rejeu (code 0) ; captures lues et comparées aux références de 019 : act1 et act3 identiques ; act2 identique à l'écart attendu près (boutons de la Barre d'actions à bordure en tirets, `f67d90e`, postérieur à la référence) ; compose arrêté ensuite | `.omc/state/loop/snapshots/20261204-205506-act1-replay.png`, `…205527-act2-replay.png`, `…205541-act3-replay.png` |
+| 2026-12-04 | Clôture | T92 : pdr-0093 (Flutter 3.50.1, remplace pdr-0090 ; plafonds `build_runner` 2.16.1, `bdd_widget_test` 3.0.5, `test` 1.32.0 en partie contrainte), pdr-0094 (Go 1.27.4, a2a-go 2.9.0, remplace pdr-0047 ; exception #532 contrainte), pdr-0095 (migration `material_ui`, contrainte) ; hypothèse de pdr-0092 sur la résolution close. T93 : `stack.md`, `backend.md`, `frontend.md`, `design-system.md`, `quality.md` (ligne `bloc_test` corrigée : le dépôt utilise `statesAfter`), Q-95 liée à pdr-0095 ; 15 notes `knowledge/` dont 2 nouvelles ([test-flutter-teardown-invariants], [proto-a2a-go-v2-9-changes]), historique d'adr-0008 (beta.15) ; README Widgetbook ; relevé de 020 corrigé ; essai au micro déjà porté par la spec de 023. T94 : revue faite (Revue), `gate --full` vert. Fusion dans `loop` et `publish.sh` ensuite | `product_lint` 0 erreur, `kb_lint` 0 erreur ; `.omc/state/loop/gates/20261204-205125-full.log` ; commits 6739eec, 8018abc |
 
 ## Revue d'architecte
 
