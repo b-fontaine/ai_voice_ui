@@ -29,7 +29,7 @@ notes:
   # migration/
   - {id: genui-migration-from-0-7, path: migration/from-0-7-content-generators.md, summary: "genui arrêté (historique) : correspondance 0.6/0.7 (ContentGenerator, GenUiConversation) -> 0.10", tags: [genui, migration]}
   - {id: genui-migration-0-10, path: migration/to-0-10.md, summary: "genui arrêté (historique) : ruptures 0.10 (types a2ui_core, store supprimé) et changelog jusqu'à 0.10.6", tags: [genui, migration]}
-  - {id: genui-migration-to-a2ui-packages, path: migration/to-a2ui-packages.md, summary: "genui 0.10 -> a2ui_core 0.10.0 / a2ui_flutter 0.6.0 : correspondances, changements de comportement, quatre pièges vérifiés", tags: [genui, a2ui_core, a2ui_flutter, migration]}
+  - {id: genui-migration-to-a2ui-packages, path: migration/to-a2ui-packages.md, summary: "genui 0.10 -> a2ui_core 0.10.0 / a2ui_flutter 0.6.0 : correspondances, changements de comportement, quatre pièges vérifiés, constats d une migration réelle (copie inutile, dispose, strict sans root, remise à vide dans le flux)", tags: [genui, a2ui_core, a2ui_flutter, migration]}
   # testing/
   - {id: genui-test-a2a-roundtrip, path: testing/a2a-roundtrip-test.md, summary: "genui arrêté (historique) : genui_a2a contre un vrai agent dans testWidgets (HttpOverrides, runAsync, Timer de 15 s)", tags: [genui, a2a, testing]}
   - {id: genui-test-catalog-items, path: testing/catalog-item-widget-tests.md, summary: "Tester un ComponentImplementation : catalogue dérivé, MessageProcessor strict + A2uiSurface, validation des exemples sans exampleData", tags: [genui, a2ui_flutter, testing]}
