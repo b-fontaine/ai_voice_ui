@@ -3,10 +3,11 @@ id: perf-lazy-lists
 title: Listes lazy (builder) et passes intrinsèques
 tags: [listview, lazy, sliver, layout, intrinsics]
 status: verified
-updated: 2026-10-26
+updated: 2026-12-04
 sources:
   - https://docs.flutter.dev/perf/best-practices
-links: [perf-avoid-rebuilds, perf-repaint-boundary]
+  - https://pub.dev/packages/a2ui_flutter/versions/0.6.0
+links: [perf-avoid-rebuilds, perf-repaint-boundary, genui-migration-to-a2ui-packages]
 ---
 # Construire seulement ce qui est visible
 
@@ -20,10 +21,10 @@ ListView.builder(
 );
 ```
 
-**Cas de l'app :** le transcript de conversation voix et les surfaces GenUI longues. Pour une liste qui grossit par le bas, utiliser `reverse: true` et insérer en tête de données (opinion).
+**Cas de l'app :** le transcript de conversation voix et les surfaces d'UI générative longues. Pour une liste qui grossit par le bas, utiliser `reverse: true` et insérer en tête de données (opinion).
 
 **Passes intrinsèques :** certaines grilles ou listes font une seconde passe de layout pour donner la même taille aux cellules. Cette passe visite **tous** les enfants. On la détecte avec DevTools *Track Layouts* (événements `'$runtimeType intrinsics'`). On l'évite avec des tailles fixes, ou en retirant `IntrinsicHeight`/`IntrinsicWidth` des listes.
 
 ## ⚠️ Pièges
 - Un `shrinkWrap: true` dans un `ListView` imbriqué casse la paresse. Préférer `CustomScrollView` avec des slivers.
-- Le catalogue A2UI peut générer des `Column` longues : vérifier si les composants liste du catalogue sont lazy (non vérifié pour `genui`).
+- Le composant `List` du catalogue de base d'`a2ui_flutter` 0.6.0 **n'est pas lazy** : un `SingleChildScrollView` autour d'un `Flex` qui construit **tous** les enfants (« Every child is built », `lib/src/catalog/basic/list.dart`, relu le 2026-12-04 ; moteur : [[genui-migration-to-a2ui-packages]]). Pour une liste longue générée par l'agent, prévoir un composant de catalogue maison en `ListView.builder` (opinion).

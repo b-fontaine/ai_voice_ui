@@ -3,8 +3,8 @@ id: arch-recommended-structure
 title: Gabarit d'arborescence pour une app Flutter multi-agents
 tags: [architecture, folder-structure, workspace, multi-agent, fsd, clean-architecture]
 status: opinion
-updated: 2026-10-28
-sources: [https://dart.dev/tools/pub/workspaces, https://docs.flutter.dev/app-architecture/case-study]
+updated: 2026-12-04
+sources: [https://dart.dev/tools/pub/workspaces, https://docs.flutter.dev/app-architecture/case-study, https://pub.dev/packages/a2ui_flutter/versions/0.6.0]
 links: [arch-clean-fsd-combo, arch-recommended-dependency-rules, arch-pub-workspaces, arch-compass-structure, proj-avw-overview, proj-sk-overview, di-micro-packages, bloc-no-cubit, ds-package-structure]
 ---
 # Workspace pub découpé selon FSD, slices internes en Clean
@@ -23,7 +23,7 @@ Gabarit générique : les noms entre `<...>` sont à remplacer par ceux du proje
 │   │   ├── <orchestrator>/       # routage intentions/tool calls, sur les ports uniquement
 │   │   ├── <voice_agent>/        # un package par agent (ex. OpenAI / Gemini Live)
 │   │   │   └── lib/{<voice_agent>.dart, src/{ui,model/{state,domain},api/{<provider>},config}}
-│   │   └── <ui_agent>/           # ex. genui + A2UI, catalogue de widgets
+│   │   └── <ui_agent>/           # ex. rendu A2UI (a2ui_flutter), catalogue de widgets
 │   ├── entities/                 # pur Dart : slices agent/, session/, user/
 │   │   └── lib/{entities.dart, src/agent/{agent_event,tool_call,ports}.dart}
 │   └── shared/

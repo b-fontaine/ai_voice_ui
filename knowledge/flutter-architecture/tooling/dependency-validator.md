@@ -3,13 +3,13 @@ id: arch-dependency-validator
 title: dependency_validator — hygiène des pubspec en CI
 tags: [tooling, pubspec, ci, workspace]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/dependency_validator]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/dependency_validator, https://pub.dev/packages/dependency_validator/changelog]
 links: [arch-pub-workspaces, arch-fsd-dart-mapping]
 ---
 # Détecter les dépendances manquantes, inutiles ou mal classées
 
-`dependency_validator` (v5.1.0, observée le 2026-10-26) vérifie quatre choses :
+`dependency_validator` (v5.1.1 du 2026-12-02, relevée le 2026-12-04 ; v5.1.0 au 2026-10-26) vérifie quatre choses :
 
 | Problème | Signification |
 |---|---|
@@ -26,6 +26,8 @@ dart pub global activate dependency_validator
 dart pub global run dependency_validator          # racine : tout le workspace
 dart run dependency_validator -C packages/core    # un seul membre
 ```
+
+**Changelog :** 5.1.0 traite `hook/` comme public (**breaking** : une dépendance importée par un hook de build doit être une `dependency`) et analyse chaque paquet avec sa version de langage ; 5.1.1 accepte les **globs** du champ `workspace:` ([[arch-pub-workspaces]]).
 
 **Configuration :** fichier `dart_dependency_validator.yaml` à la racine du package, avec les clés `exclude` (globs), `ignore` (packages) et `allow_pins`. La config dans `pubspec.yaml` est dépréciée.
 

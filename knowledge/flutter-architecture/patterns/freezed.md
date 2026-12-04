@@ -3,18 +3,18 @@ id: arch-freezed
 title: freezed 4.x pour entités, états et unions
 tags: [freezed, immutability, sealed-class, codegen, bloc]
 status: verified
-updated: 2026-10-26
-sources: [https://pub.dev/packages/freezed, https://pub.dev/packages/freezed/changelog, https://dart.dev/blog/announcing-dart-3-13, https://docs.flutter.dev/app-architecture/recommendations]
-links: [arch-dto-mappers, arch-error-handling, arch-official-recommendations, proj-avw-overview, bloc-sealed-freezed]
+updated: 2026-12-04
+sources: [https://pub.dev/packages/freezed, https://pub.dev/packages/freezed/changelog, https://dart.dev/blog/announcing-dart-3-13, https://dart.dev/changelog, https://docs.flutter.dev/app-architecture/recommendations]
+links: [arch-dto-mappers, arch-error-handling, arch-official-recommendations, proj-avw-overview, bloc-sealed-freezed, arch-flutter-3-50-upgrade]
 ---
 # freezed : immuabilité, égalité profonde, copyWith, unions scellées
 
 La doc Flutter **recommande** `freezed` ou `built_value` pour générer des modèles immuables. Les projets Septeo l'utilisent déjà pour les events et states BLoC (`proj-avw-overview`).
 
-**Versions (pub.dev, 2026-10-26) :** `freezed` **4.0.3**.
+**Versions (pub.dev, 2026-12-04) :** `freezed` **4.0.3** (2026-10-17), toujours la dernière ; exige Dart ≥ 3.13.0, donc Flutter ≥ 3.47.
 - 4.0.0 (22/08/2026) :
   - supporte les **primary constructors** (stables en Dart 3.13) et analyzer 13 ;
-  - **breaking** : retire `final` dans les paramètres de constructeur (le changelog le lie à Dart 3.13 ; non confirmé par l'annonce officielle Dart 3.13).
+  - **breaking** : retire `final` dans les paramètres de constructeur. Confirmé par le changelog Dart 3.13.0 : `final` et `var` ne sont plus admis sur un paramètre non déclarant (relu le 2026-12-04). Dart 3.14 n'apporte rien sur ce point.
 - 3.0.0 (25/02/2025) :
   - une classe freezed doit être `abstract` ou `sealed` ;
   - mode « mixte » (constructeur classique) ;

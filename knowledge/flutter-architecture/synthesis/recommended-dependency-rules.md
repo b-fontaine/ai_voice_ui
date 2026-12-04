@@ -3,9 +3,9 @@ id: arch-recommended-dependency-rules
 title: Graphe de dépendances autorisé et garde-fous CI
 tags: [architecture, imports, lint, ci, workspace]
 status: opinion
-updated: 2026-10-28
-sources: [https://feature-sliced.design/docs/reference/layers, https://pub.dev/packages/import_lint, https://pub.dev/packages/dependency_validator]
-links: [arch-recommended-structure, arch-import-lint, arch-dependency-validator, arch-analyzer-plugins, arch-fsd-public-api]
+updated: 2026-12-04
+sources: [https://feature-sliced.design/docs/reference/layers, https://pub.dev/packages/import_lint, https://pub.dev/packages/dependency_validator, https://pub.dev/packages/a2ui_core/versions/0.10.0]
+links: [arch-recommended-structure, arch-import-lint, arch-dependency-validator, arch-analyzer-plugins, arch-fsd-public-api, genui-migration-to-a2ui-packages]
 ---
 # Qui peut dépendre de qui
 
@@ -15,8 +15,10 @@ apps/<app>    ──► features/* ──► entities ──► shared/core
       └──► shared/design_system ◄─────────────┤ (ui seulement)
 features/<voice_agent> ──► shared/realtime_transport
 features/X ─╳─► features/Y        (interdit : passer par les ports d'entities)
-entities ─╳─► flutter, dio, flutter_webrtc, firebase_ai, genui
+entities ─╳─► flutter, dio, flutter_webrtc, firebase_ai, a2ui_core, a2ui_flutter
 ```
+
+`a2ui_core` (pur Dart) et `a2ui_flutter` remplacent `genui`, arrêté ([[genui-migration-to-a2ui-packages]]) ; ils restent hors d'`entities` : seule la feature de rendu les déclare.
 
 **Règles :**
 1. Une feature ne déclare jamais une autre feature dans son pubspec. La revue de PR vérifie la section `dependencies:`.

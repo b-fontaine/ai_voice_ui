@@ -1,5 +1,5 @@
 domain: flutter-architecture
-description: Architecture d'app Flutter (guide officiel, Clean, FSD, workspace pub, lints d'import) et gabarit de structure pour une app multi-agents
+description: Architecture d'app Flutter (guide officiel, Clean, FSD, workspace pub, lints d'import, montée Flutter 3.50 / Dart 3.14) et gabarit de structure pour une app multi-agents
 notes:
   # clean/
   - {id: arch-clean-dependency-rule, path: clean/dependency-rule.md, summary: "Règle de dépendance Clean: vers l'intérieur uniquement", tags: [clean-architecture, design-principle]}
@@ -22,14 +22,15 @@ notes:
   - {id: arch-official-use-cases, path: official/use-cases.md, summary: "Use-cases seulement si multi-repo, complexe ou réutilisé", tags: [domain, use-case, official]}
   # patterns/
   - {id: arch-error-handling, path: patterns/error-handling.md, summary: "Erreurs par couche: exception -> Result -> failure typée -> état", tags: [error-handling, failure]}
-  - {id: arch-freezed, path: patterns/freezed.md, summary: "freezed 4.0.3: entités, états, unions sealed, switch", tags: [freezed, immutability]}
-  - {id: arch-go-router, path: patterns/go-router.md, summary: "go_router 18.1.1 feature-complete, shell routes, routes typées", tags: [go_router, routing]}
+  - {id: arch-freezed, path: patterns/freezed.md, summary: "freezed 4.0.3 (Dart 3.13+): entités, états, unions sealed, switch", tags: [freezed, immutability]}
+  - {id: arch-go-router, path: patterns/go-router.md, summary: "go_router 18.1.5 feature-complete, shell routes, routes typées (builder 4.5.4)", tags: [go_router, routing]}
   # synthesis/
   - {id: arch-clean-fsd-combo, path: synthesis/clean-fsd-combo.md, summary: "FSD vertical + Clean par slice, orchestrateur via ports d'entities", tags: [clean-architecture, fsd, multi-agent]}
   - {id: arch-recommended-dependency-rules, path: synthesis/recommended-dependency-rules.md, summary: "Graphe de dépendances autorisé et garde-fous lint/CI", tags: [imports, lint, ci]}
   - {id: arch-recommended-structure, path: synthesis/recommended-structure.md, summary: "Gabarit d'arborescence workspace (<repo>/apps/<app>, un package par agent) pour une app multi-agents", tags: [folder-structure, workspace, multi-agent]}
   # tooling/
   - {id: arch-analyzer-plugins, path: tooling/analyzer-plugins.md, summary: "Analyzer plugins natifs Dart 3.10 vs custom_lint", tags: [lint, analyzer-plugin, custom_lint]}
-  - {id: arch-dependency-validator, path: tooling/dependency-validator.md, summary: "dependency_validator 5.1: missing/unused/promoted en CI", tags: [tooling, pubspec, ci]}
+  - {id: arch-dependency-validator, path: tooling/dependency-validator.md, summary: "dependency_validator 5.1.1: missing/unused/promoted en CI, hook/ public, globs workspace", tags: [tooling, pubspec, ci]}
   - {id: arch-import-lint, path: tooling/import-lint.md, summary: "import_lint 2.0 (plugin natif Dart 3.10) règles target/from/except", tags: [lint, imports]}
-  - {id: arch-pub-workspaces, path: tooling/pub-workspaces.md, summary: "Pub workspaces Dart 3.6+, resolution: workspace, Melos 8", tags: [pub, workspace, monorepo]}
+  - {id: arch-flutter-3-50-upgrade, path: tooling/flutter-3-50-upgrade.md, summary: "Flutter 3.50 / Dart 3.14: page des changements cassants, hotfix 3.50.1, effets desktop Linux, Dart 3.14", tags: [flutter, dart, sdk-upgrade, breaking-changes, flutter-3-50]}
+  - {id: arch-pub-workspaces, path: tooling/pub-workspaces.md, summary: "Pub workspaces Dart 3.6+ (globs 3.11+), resolution: workspace, Melos 8.10", tags: [pub, workspace, monorepo]}

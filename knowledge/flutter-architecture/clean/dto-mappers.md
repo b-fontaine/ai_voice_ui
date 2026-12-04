@@ -3,9 +3,9 @@ id: arch-dto-mappers
 title: DTO et mappers — séparer modèles API et entités
 tags: [clean-architecture, dto, mapper, json, freezed]
 status: verified
-updated: 2026-10-26
-sources: [https://docs.flutter.dev/app-architecture/recommendations, https://docs.flutter.dev/app-architecture/case-study]
-links: [arch-clean-flutter-layers, arch-freezed, rt-provider-abstraction]
+updated: 2026-12-04
+sources: [https://docs.flutter.dev/app-architecture/recommendations, https://docs.flutter.dev/app-architecture/case-study, https://pub.dev/packages/a2ui_core/versions/0.10.0]
+links: [arch-clean-flutter-layers, arch-freezed, rt-provider-abstraction, genui-migration-to-a2ui-packages]
 ---
 # Modèles API ≠ modèles de domaine
 
@@ -30,5 +30,5 @@ extension ToolCallDtoX on ToolCallDto {
 On définit un DTO par fournisseur, puis on les mappe vers une entité commune `ToolCall` / `AgentEvent`. Le reste de l'app ignore ainsi le fournisseur (cf. `proj-avw-voice-runners`).
 
 ⚠️ Pièges
-- Les messages A2UI / GenUI sont déjà des modèles du package `genui` : ne pas les dupliquer en DTO maison sans raison.
+- Les messages A2UI sont déjà des modèles du paquet `a2ui_core` (`AgentToRendererMessage` ; il remplace `genui`, arrêté : [[genui-migration-to-a2ui-packages]]) : ne pas les dupliquer en DTO maison sans raison. Son `fromJson` refuse tout champ inconnu : ne pas l'appliquer à un flux qui doit tolérer des ajouts.
 - Le mapping doit tolérer les champs inconnus. Les API temps réel évoluent souvent : noter la date de version dans le DTO.

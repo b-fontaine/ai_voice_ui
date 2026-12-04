@@ -3,7 +3,7 @@ id: perf-avoid-rebuilds
 title: Éviter les rebuilds — const, setState bas, child réutilisé
 tags: [rebuild, const, widgets, build, best-practice]
 status: verified
-updated: 2026-10-26
+updated: 2026-12-04
 sources:
   - https://docs.flutter.dev/perf/best-practices
 links: [perf-bloc-scoped-rebuilds, perf-repaint-boundary, perf-audio-visualizer-60hz, perf-layoutbuilder-animated-descendant]
@@ -12,7 +12,7 @@ links: [perf-bloc-scoped-rebuilds, perf-repaint-boundary, perf-audio-visualizer-
 
 Quand le framework retrouve la **même instance** de widget, il ne reconstruit pas son sous-arbre. Les `const` et le pattern `child` exploitent ce comportement.
 
-**Règles (doc officielle, page de la 3.47) :**
+**Règles (doc officielle, page relue le 2026-12-04, qui reflète Flutter 3.50) :**
 - Pas de travail coûteux dans `build()` : il est rappelé souvent.
 - Appeler `setState()` sur le sous-arbre **le plus bas** qui change.
 - Découper en petits `StatelessWidget` plutôt qu'en méthodes helper `_buildX()`.
