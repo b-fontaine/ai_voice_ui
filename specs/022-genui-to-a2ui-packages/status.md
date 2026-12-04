@@ -1,6 +1,6 @@
 # 022 — État
 
-- **Étape** : Gherkin
+- **Étape** : TDD
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -15,6 +15,7 @@
 | 2026-12-04 | — | `spec.md` rédigée hors boucle par l'assistant à la demande du porteur, à partir du relevé `specs/020-post-talk-knowledge-refresh/research.md` | — |
 | 2026-12-04 | Définir | `plan.md` et `tasks.md` écrits. Versions relevées sur pub.dev : `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0 sont les dernières, donc Q-96 ne bloque pas. Choix d'architecture : le décodage passe du convertisseur au gate (décodage → validateur → moteur), pour que les refus de version et de champ inconnu soient visibles au panneau (spec, points 1 et 2). Couture `genesis_engine.dart`. PR #9 lue en référence (ref locale `pr-9-a2ui`), sans fusion | `plan.md`, `tasks.md` |
 | 2026-12-04 | Revue du plan | architect-reviewer (Opus, mode PLAN) : **À AMENDER**, avec 1 point bloquant et 5 importants. P1 à P8 sont intégrés à `plan.md` et `tasks.md`. Pas de question nouvelle pour le porteur | verdict ci-dessous |
+| 2026-12-04 | Gherkin | T01 : `product/functional/features/a2ui-engine-022.feature` (E-01, E-02). T03 : pdr-0096 remplace pdr-0018 pour les paquets. T02 : `apps/genesis_canvas/test/acceptance/moteur_a2ui.feature` automatisé. **Rouge pour la bonne raison.** E-01 échoue sur « Délai de 10000 ms dépassé : le panneau protocole doit marquer un message « refusé » » (journal `Message ignoré : message A2UI refusé` : le convertisseur jette le message « 1.0 » avant le validateur). E-02 échoue sur « Found 1 widget with key [<'surface-kpi'>] … la surface kpi ne doit pas être affichée » (le champ inconnu est accepté par `a2ui_core` 0.1.1 et par le validateur). Le code de refus est déjà affiché par `_RefusedMark` dans le panneau, sans changement de production | `.omc/state/loop/gates/20261204-224303-unit-flutter.log` (`--unit flutter`, 8 contrôles, vert) |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
