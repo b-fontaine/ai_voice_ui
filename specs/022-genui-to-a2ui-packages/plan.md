@@ -59,7 +59,7 @@ La classe est exportée par le barrel, avec `genesisCatalog`. Elle n'enveloppe n
 
 **Injection (revue P3).** `genesis_canvas_app.dart` construit `genesisCatalog(catalogId: config.catalogId)` et passe **un** `catalog` à la page, au lieu de `catalogs`. La page en tire `catalogId` par `catalog.id` et construit `GenesisEngine(catalog:)`. Les tests qui injectent un catalogue vide (`genesis_canvas_page_test.dart`) passent un `CatalogImplementation(id:, components: [])`. La page reste la seule à appeler `getIt` (pdr-0057). `CanvasBloc`, `CanvasBoard` et `EngineErrorWatcher` reçoivent le `GenesisEngine` par constructeur. L'hôte Widgetbook crée son moteur et le libère dans `State.dispose`.
 
-**Ordre de fermeture** (étape 8 de `_shutdown` dans la page) : `_bloc.close` → `_engineErrors.dispose` → `engine.dispose()`. Il est vérifié par un test d'ordre, sur le modèle de celui du routeur.
+**Ordre de fermeture** (étape 8 de `_shutdown` dans la page) : le Bloc du canevas est fermé avant la libération du moteur et de sa surveillance (test d'ordre). L'ordre entre `_engineErrors.dispose` et `engine.dispose()` n'a pas d'effet observable, puisque `unsubscribe` après `dispose` ne fait rien. Ce n'est donc pas une exigence (revue du code, R6).
 
 **`strict` partout, pour l'app et les tests, une seule configuration** (revue P6). pdr-0056 a retiré la surface partielle, et chaque `updateComponents` du contrat porte un graphe complet. En T11, un test fait passer par `GenesisEngine`, sans aucune erreur, tous les exemples de `contracts/a2ui/genesis/v1/examples/` et les journaux des actes 1 à 3 (`apps/genesis_canvas/assets/replays/`). Si l'un d'eux est refusé, l'app et les tests passent **ensemble** en `relaxed`, et c'est noté dans `status.md` puis dans la PDR.
 
