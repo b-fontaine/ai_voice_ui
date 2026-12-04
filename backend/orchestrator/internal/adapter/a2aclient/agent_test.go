@@ -2,6 +2,7 @@ package a2aclient_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -48,6 +49,7 @@ type testServer struct {
 	httpStatus  atomic.Int32 // ≠ 0 : POST répond ce statut HTTP, sans corps JSON-RPC
 	unknownEv   atomic.Bool  // true : un événement de type inconnu précède l'état completed
 	unknownSent atomic.Int32 // nombre d'événements inconnus effectivement écrits
+	unknownRepl atomic.Bool  // true : l'événement inconnu remplace l'état completed
 }
 
 func (s *testServer) CardURL() string { return s.URL + a2asrv.WellKnownAgentCardPath }
@@ -75,7 +77,7 @@ func startServer(t *testing.T, sc script) *testServer {
 			return
 		}
 		if s.unknownEv.Load() {
-			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w, sent: &s.unknownSent}, r)
+			rpc.ServeHTTP(&unknownEventInjector{ResponseWriter: w, sent: &s.unknownSent, replace: s.unknownRepl.Load()}, r)
 			return
 		}
 		if s.rewriteID.Load() {
@@ -1059,15 +1061,60 @@ func TestSendUnknownStreamEventIsSkipped(t *testing.T) {
 	}
 }
 
-// unknownEventInjector insère, avant l'événement SSE qui porte l'état completed,
-// un événement JSON-RPC dont le résultat est d'un type inconnu du protocole.
-type unknownEventInjector struct {
-	http.ResponseWriter
-	sent *atomic.Int32
-	buf  []byte
+// Sous-cas du précédent : l'événement inconnu remplace l'état completed. Le saut
+// introduit par a2a-go 2.9.0 (#532) ne doit pas devenir un succès silencieux :
+// le flux se termine sans état final et la tâche échoue (AgentProtocol).
+func TestSendUnknownStreamEventReplacingCompletedFails(t *testing.T) {
+	s := startServer(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
+		emit(state(ec, a2a.TaskStateCompleted))
+	})
+	s.unknownEv.Store(true)
+	s.unknownRepl.Store(true)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	us := collect(t, newAgent(t, s), ctx, "q", "ctx")
+	if n := s.unknownSent.Load(); n != 1 {
+		t.Fatalf("%d événements inconnus émis, attendu 1", n)
+	}
+	want := []port.AgentUpdateKind{port.UpdateSubmitted, port.UpdateFailed}
+	if got := kinds(us); !reflect.DeepEqual(got, want) {
+		t.Fatalf("natures = %v, attendu %v (%+v)", got, want, us)
+	}
+	var ae *port.AgentError
+	if !errors.As(us[1].Err, &ae) || ae.Kind != port.AgentProtocol || ae.Reason != "flux terminé sans état final" {
+		t.Fatalf("Err = %#v, attendu *AgentError{Protocol, « flux terminé sans état final »}", us[1].Err)
+	}
 }
 
-var rpcIDField = regexp.MustCompile(`"id":("[^"]*"|[0-9]+)`)
+// unknownEventInjector insère, avant l'événement SSE qui porte l'état completed,
+// un événement JSON-RPC dont le résultat est d'un type inconnu du protocole.
+// Avec replace, l'événement inconnu prend la place de l'état completed, qui
+// n'est pas transmis.
+type unknownEventInjector struct {
+	http.ResponseWriter
+	sent    *atomic.Int32
+	replace bool
+	buf     []byte
+}
+
+// rpcID renvoie l'id JSON-RPC brut de la ligne « data: » d'un événement SSE,
+// quel que soit l'ordre des champs (la tâche du résultat a aussi un champ id).
+func rpcID(ev []byte) (json.RawMessage, bool) {
+	for line := range strings.Lines(string(ev)) {
+		data, ok := strings.CutPrefix(strings.TrimRight(line, "\r\n"), "data:")
+		if !ok {
+			continue
+		}
+		var env struct {
+			ID json.RawMessage `json:"id"`
+		}
+		if err := json.Unmarshal([]byte(strings.TrimSpace(data)), &env); err != nil || len(env.ID) == 0 {
+			return nil, false
+		}
+		return env.ID, true
+	}
+	return nil, false
+}
 
 func (u *unknownEventInjector) Write(p []byte) (int, error) {
 	u.buf = append(u.buf, p...)
@@ -1077,19 +1124,21 @@ func (u *unknownEventInjector) Write(p []byte) (int, error) {
 			return len(p), nil
 		}
 		ev := u.buf[:i+2]
-		if strings.Contains(string(ev), string(a2a.TaskStateCompleted)) {
-			id := "1"
-			if m := rpcIDField.FindSubmatch(ev); m != nil {
-				id = string(m[1])
+		completed := strings.Contains(string(ev), string(a2a.TaskStateCompleted))
+		if completed {
+			// Sans id lisible, rien n'est injecté : le compteur sent le révèle.
+			if id, ok := rpcID(ev); ok {
+				unknown := `data: {"jsonrpc":"2.0","id":` + string(id) + `,"result":{"futureEvent":{"taskId":"x"}}}` + "\n\n"
+				if _, err := u.ResponseWriter.Write([]byte(unknown)); err != nil {
+					return 0, err
+				}
+				u.sent.Add(1)
 			}
-			unknown := `data: {"jsonrpc":"2.0","id":` + id + `,"result":{"futureEvent":{"taskId":"x"}}}` + "\n\n"
-			if _, err := u.ResponseWriter.Write([]byte(unknown)); err != nil {
+		}
+		if !completed || !u.replace {
+			if _, err := u.ResponseWriter.Write(ev); err != nil {
 				return 0, err
 			}
-			u.sent.Add(1)
-		}
-		if _, err := u.ResponseWriter.Write(ev); err != nil {
-			return 0, err
 		}
 		u.buf = u.buf[i+2:]
 	}
