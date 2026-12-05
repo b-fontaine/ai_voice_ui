@@ -246,3 +246,28 @@
 | 2026-10-29 | 000 : T10 faite (H-01 vert) ; reste T11 à T14. |
 | 2026-10-29 | 000 : Gherkin terminé (H-01 à H-03 rouges comme attendu, gate --unit vert) ; branche feat/000-loop-harness. |
 | 2026-10-29 | Dispositif de boucle préparé ; boucle non lancée (en attente de validation du porteur). |
+
+## Reste au porteur (025)
+Relevé du 2026-12-05 (025, T50). Ces fichiers sont interdits à la boucle ; rien n'y a été modifié.
+
+**`AGENTS.md`**
+- Ligne 5 : « OpenAI `gpt-live-1` en WebRTC » → le défaut est `gpt-live-1.1` (pdr-0097), et le modèle est injecté par `VOICE_MODEL`.
+- Ligne 6 : « un **agent GenUI**, qui génère des écrans avec le package `genui` et le protocole A2UI » → `genui` est arrêté ; le rendu passe par `a2ui_core` + `a2ui_flutter` (pdr-0096), avec le fil A2UI v1.0 (pdr-0098).
+- Ligne 13 : « modèles Live, `genui` en alpha, A2UI en pré-1.0 » → les paquets `a2ui_*` sont en 0.x, et A2UI v1.0 est publiée.
+- § 2 : aucune version n'y est citée ; rien à corriger.
+
+**`.claude/`**
+- `.claude/agents/architect-reviewer.md`, ligne 3 (« A2UI v0.9 » dans la `description`) et ligne 28 (« **A2UI / GenUI** : v0.9 exactement ») : c'est contraire à pdr-0098 (fil v1.0, catalogue `genesis/v2` ; la v0.9 ne sert plus qu'au rejeu). La revue du plan de 025 l'a signalé et n'a pas appliqué la règle.
+- `.claude/skills/dev-loop/SKILL.md`, ligne 57 : l'interdit « logistique et supports du talk » reste juste. 025 en a été exemptée par ta demande du 2026-12-04 (`specs/025-post-talk-docs-and-slides/spec.md`). Reformuler si d'autres mises à jour de supports suivent.
+
+**`tools/loop/README.md`**
+- Ligne 3 : « jusqu'au talk du 12/11/2026 » → le talk est passé, et la boucle continue avec les fonctionnalités d'après le talk (pdr-0092).
+
+**Actions publiques ou à confirmer**
+- Tag local `talk-2026-11-12` (→ `68345fc`) à pousser : `git push origin talk-2026-11-12`. `slides/README.md` donne déjà la commande `git checkout talk-2026-11-12 -- slides`. Hypothèse non confirmée : `68345fc` est bien la version **jouée** le 12/11 (dernier commit du jour ; `slides/` et `docs/` y sont identiques à `d040b23`).
+- PR #9 (migration vers `a2ui_flutter` proposée par l'équipe A2UI) à fermer, avec une réponse : 022 a fait la migration.
+- Q-97 (forme des instructions vocales pour `gpt-live-1.1`) : l'essai réel de 023 l'attend. **Tant que 025 est sur `loop` sans être publiée, la publication depuis `loop` reste gelée** : le prochain `publish.sh` emporterait 025. T91 (après l'essai) remet à jour la partie voix, puis publie.
+- Q-95 (widget d'erreur de `genui`, disparu avec 022) : à clore ou à reformuler.
+
+**Laissé tel quel dans 025, à reprendre hors 025**
+- `docker-compose.yaml`, ligne 58 (« provisoire … Q-68 », alors que Q-68 est tranchée par pdr-0067) et ligne 82 (« à régler en répétition, Q-80 », alors que Q-80 est tranchée par pdr-0091 et que Q-99 est ouverte). Le guide `docs/flux` cite ces lignes à `ee11c95` (`c-v-conf`) : corriger ces commentaires oblige à recaler cet extrait.
