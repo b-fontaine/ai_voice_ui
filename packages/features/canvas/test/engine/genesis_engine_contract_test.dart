@@ -142,6 +142,10 @@ void main() {
     });
   }
 
+  test('le décodeur lit la version du fil de GenesisWire.v10', () {
+    expect(A2uiDecoder.version, GenesisWire.v10.version);
+  });
+
   group('contrat v2 (A2UI 1.0) par genesisCatalog()', () {
     test('le catalogue cible A2UI 1.0, sur l\'identifiant v2', () {
       final CatalogImplementation catalog = genesisCatalog();

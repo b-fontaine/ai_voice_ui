@@ -30,11 +30,10 @@ CatalogImplementation genesisCatalog({
 /// `{"path"}`), pour relire les journaux enregistrés avant la spec 024 (C3).
 ///
 /// Il ne déclare pas de `protocolVersion` : pour le moteur, il est antérieur à
-/// 1.0 et ne sert que des surfaces v0.9.
-CatalogImplementation genesisCatalogV09({
-  String catalogId = GenesisContract.legacyCatalogId,
-}) => CatalogImplementation(
-  id: catalogId,
+/// 1.0 et ne sert que des surfaces v0.9. Son identifiant est fixe
+/// (`GenesisContract.legacyCatalogId`) : les journaux v0.9 le portent tel quel.
+CatalogImplementation genesisCatalogV09() => CatalogImplementation(
+  id: GenesisContract.legacyCatalogId,
   components: _components(A2uiProtocolVersion.v0_9),
 );
 

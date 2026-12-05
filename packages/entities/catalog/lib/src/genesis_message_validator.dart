@@ -156,13 +156,13 @@ class GenesisMessageValidator {
     if (kind == null) return (ValidationCodes.badOperation, null, guessed);
     final body = msg[kind];
     if (body is! Map) return (ValidationCodes.badOperation, null, guessed);
+    // Clés fermées du corps avant le `surfaceId`, dans l'ordre du Go.
+    if (!body.keys.every(_bodyKeys[kind]!.contains)) {
+      return (ValidationCodes.badOperation, null, guessed);
+    }
     final sid = body['surfaceId'];
     if (sid is! String || !_surfaceIdPattern.hasMatch(sid)) {
       return (ValidationCodes.badSurfaceId, null, guessed);
-    }
-
-    if (!body.keys.every(_bodyKeys[kind]!.contains)) {
-      return (ValidationCodes.badOperation, null, sid);
     }
 
     List<String> ids = const <String>[];
