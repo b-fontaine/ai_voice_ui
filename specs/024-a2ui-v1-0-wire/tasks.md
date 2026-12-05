@@ -13,7 +13,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 - [x] T02 Go — acceptation (build tag `acceptance`) : (a) agents : chaque message émis par Qualité, Voix du client, Livraison porte `"version":"1.0"` et lie `data` par `@path` ; (b) orchestrateur : un agent qui émet `"v0.9"` voit son message refusé `bad_version` avec compensation (`orchestrate_invalid_a2ui_test.go`) · test d'abord : rouge, `v0.9` reçu.
 
 ## TDD
-- [ ] T10 Contrat (session principale) — `contracts/a2ui/genesis/v2/` généré depuis v1 par un script jetable (scratchpad) qui ne change que `version` et la valeur de `data` (C1 ; `updateDataModel.path` intact), relu à la main ; `catalog.json` : `"version": "v2"`, `"protocolVersion": "1.0"`, `binding.data = {"@path": …}` ; `invalid/` porté (`bad_property_literal_binding.jsonl` tel quel, corps `data: {"value": …}`) + nouvelles fixtures et `expected.json` :
+- [x] T10 Contrat (session principale) — `contracts/a2ui/genesis/v2/` généré depuis v1 par un script jetable (scratchpad) qui ne change que `version` et la valeur de `data` (C1 ; `updateDataModel.path` intact), relu à la main ; `catalog.json` : `"version": "v2"`, `"protocolVersion": "1.0"`, `binding.data = {"@path": …}` ; `invalid/` porté (`bad_property_literal_binding.jsonl` tel quel, corps `data: {"value": …}`) + nouvelles fixtures et `expected.json` :
   | Fichier | Code |
   |---|---|
   | `bad_version_v09.jsonl` | `bad_version` |
