@@ -4,7 +4,7 @@
      knowledge/ (ids entre crochets), specs/000 à 015, specs/progress.md, tools/loop/,
      product/sources/2026-10-31-repetition-micro.md.
      État décrit : versions et pile au 05/12/2026 (après 020 à 024, pdr-0092 à pdr-0098) ;
-     chiffres de p05-12 et 12 bis recomptés le 10/11/2026 (recompte suivant : 025, T45) ;
+     chiffres de p05-12 et 12 bis recomptés le 05/12/2026 (025, T45) ; coûts de p05-13 : mesure datée du 10/11 ;
      mesures et répétitions datées (31/10 au 11/11, pile du talk : gpt-live-1, genui 0.10.4, A2UI v0.9).
      ================================================================ -->
 
@@ -447,6 +447,7 @@
 <section data-start-indexv="0">
 <!-- 12 · Méthode -->
 <section id="p05-12">
+  <!-- source: specs/025-post-talk-docs-and-slides/t45-count.sh 3e926ac (recompte du 05/12/2026 ; règles calibrées sur d040b23, qui redonne les chiffres du 10/11) ; gate --full : .omc/state/loop/gates.tsv, dernier passage vert (70 contrôles) ; fonctionnalités : specs/progress.md -->
   <p class="eyebrow">Méthode · éléments réutilisables</p>
   <h2>Docs vivantes et boucle autonome</h2>
   <div class="grid-2-1">
@@ -454,13 +455,13 @@
       <div class="card fragment rise-in">
         <span class="card-icon">KB</span>
         <h3>knowledge/</h3>
-        <p class="small">272 notes datées, index YAML, ADR réutilisables</p>
+        <p class="small">281 notes datées, index YAML, ADR réutilisables</p>
         <p class="small mono accent">kb-lookup<br>kb-curate</p>
       </div>
       <div class="card card--amber fragment rise-in">
         <span class="card-icon">PR</span>
         <h3>product/</h3>
-        <p class="small">91 PDR (88 en vigueur, 3 remplacées), 94 questions dont 4 ouvertes, exigences FR / NFR</p>
+        <p class="small">98 PDR (92 en vigueur, 6 remplacées), 99 questions dont 8 ouvertes, exigences FR / NFR</p>
         <p class="small mono amber">product-lookup<br>product-decide</p>
       </div>
     </div>
@@ -475,7 +476,7 @@
         <li>Refactorisation</li>
         <li>Vérification, clôture</li>
       </ol>
-      <p class="small mb-0">20 fonctionnalités publiées (000 à 019) · <code>gate --full</code> : 67 contrôles</p>
+      <p class="small mb-0">25 fonctionnalités publiées (000 à 024) · <code>gate --full</code> : 70 contrôles</p>
     </div>
   </div>
   <p class="refs">AGENTS.md · tools/loop/README.md · .claude/skills · .claude/agents · pdr-0043 · pdr-0062 · specs/progress.md</p>
@@ -484,23 +485,24 @@
     L'assistant recommande et je tranche ; il décide seul quand les faits ne laissent qu'une réponse, et le signale.
     La boucle tourne dans un worktree séparé et ne publie sur main que par un script.
     Garde-fous : quota, trois tentatives par étape, tests désactivés refusés, budget OpenAI.
-    Les fonctionnalités 016 à 019 viennent de la répétition et du design system. Chiffres recomptés le 10 novembre.
+    Les fonctionnalités 016 à 019 viennent de la répétition et du design system ; 020 à 024, de la mise à jour après le talk. Chiffres recomptés le 5 décembre.
     → ↓ en option : ce que le dépôt met à disposition. Sinon → le coût de cette méthode.
   </aside>
 </section>
 
 <!-- 12 bis · Ce que vous pouvez réutiliser -->
 <section data-hud="low">
+  <!-- source: specs/025-post-talk-docs-and-slides/t45-count.sh 3e926ac (recompte du 05/12/2026 ; règles calibrées sur d040b23, qui redonne les chiffres du 10/11) ; gate --full : .omc/state/loop/gates.tsv, dernier passage vert (70 contrôles) ; fonctionnalités : specs/progress.md -->
   <h2>Ce que vous pouvez réutiliser</h2>
   <div class="reuse-split">
     <div class="grid-2 stretch-items">
       <div class="card fragment rise-in">
         <h3>knowledge/</h3>
-        <p class="small mb-0">Base de connaissances zettelkasten : <strong class="accent">272</strong> notes datées et sourcées, sur <strong class="accent">12</strong> domaines ; <strong class="accent">8</strong> ADR.</p>
+        <p class="small mb-0">Base de connaissances zettelkasten : <strong class="accent">281</strong> notes datées et sourcées, sur <strong class="accent">12</strong> domaines ; <strong class="accent">8</strong> ADR.</p>
       </div>
       <div class="card fragment rise-in">
         <h3>product/</h3>
-        <p class="small mb-0">Doc produit : <strong class="accent">19</strong> FR, <strong class="accent">11</strong> NFR, <strong class="accent">29</strong> règles (RG) en vigueur, <strong class="accent">91</strong> décisions (PDR), <strong class="accent">94</strong> questions tracées.</p>
+        <p class="small mb-0">Doc produit : <strong class="accent">19</strong> FR, <strong class="accent">11</strong> NFR, <strong class="accent">29</strong> règles (RG) en vigueur, <strong class="accent">98</strong> décisions (PDR), <strong class="accent">99</strong> questions tracées.</p>
       </div>
       <div class="card card--amber fragment rise-in">
         <h3>.claude/</h3>
@@ -521,9 +523,9 @@
   <aside class="notes">
     Le dépôt est public : ces briques peuvent se reprendre sur d'autres projets.
     La base existe parce que ces API évoluent plus vite que les données d'entraînement des modèles.
-    Sur les 272 notes, 220 sont vérifiées sur la doc officielle, 19 viennent d'une source secondaire, 33 sont des opinions.
+    Sur les 281 notes, 228 sont vérifiées sur la doc officielle, 19 viennent d'une source secondaire, 34 sont des opinions.
     Les 4 agents (product-steward, feature-developer, architect-reviewer, refactorer) lisent la base avant d'agir.
-    Chiffres recomptés le 10 novembre sur la branche principale du dépôt.
+    Chiffres recomptés le 5 décembre ; le 10 novembre : 272 notes, 91 PDR, 94 questions.
     → Retour au fil principal : ce que tout cela coûte.
   </aside>
 </section>
@@ -617,7 +619,7 @@
     Pour conclure : l'idée centrale en une phrase, puis six points que je retiendrais de ce projet.
     La voix et A2UI évoluent vite, d'où les versions épinglées exactement et une base de notes datées.
     Sécurité : en plus du catalogue fermé, les retours d'agents sont traités comme des données non fiables.
-    Sept répétitions au micro relevées dans le journal, du 31/10 au 11/11. Chiffres du dépôt recomptés le 10/11.
+    Sept répétitions au micro relevées dans le journal, du 31/10 au 11/11. Chiffres du dépôt recomptés le 05/12.
     → Avant les questions : ce qui a changé dans le dépôt depuis le talk, puis mes contacts.
   </aside>
 </section>
