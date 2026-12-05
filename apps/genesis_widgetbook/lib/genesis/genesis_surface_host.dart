@@ -5,7 +5,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart'
     show A2uiSurface, CatalogImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:feature_canvas/feature_canvas.dart'
-    show GenesisEngine, genesisCatalog, genesisCatalogV09;
+    show GenesisEngine, genesisCatalog;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 
@@ -23,7 +23,7 @@ enum GenesisSurfaceState {
 }
 
 /// Dossier des assets : copies des exemples de
-/// `contracts/a2ui/genesis/v1/examples/` (déclarées dans le `pubspec.yaml`,
+/// `contracts/a2ui/genesis/v2/examples/` (A2UI 1.0, déclarées dans le `pubspec.yaml`,
 /// comparées aux originaux par `examples_assets_test.dart`).
 const String _assetPrefix = 'assets/examples';
 
@@ -74,8 +74,7 @@ List<Map<String, dynamic>> messagesFor(
 
 /// Hôte d'une surface du catalogue genesis, pour les stories.
 ///
-/// Crée un `GenesisEngine` sur les catalogues `genesis` A2UI 1.0 et v0.9
-/// (comme l'app), libéré dans
+/// Crée un `GenesisEngine` sur le catalogue `genesis` A2UI 1.0, libéré dans
 /// [State.dispose], lui injecte les messages A2UI de l'exemple [example] du
 /// contrat (adaptés à [state]) et affiche la surface. C'est le motif
 /// `CachedSurface` de la doc Widgetbook GenUI (ds-widgetbook-4-genui) : le
@@ -105,7 +104,7 @@ class GenesisSurfaceHost extends StatefulWidget {
 
 class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
   late final GenesisEngine _engine = GenesisEngine(
-    catalogs: <CatalogImplementation>[genesisCatalog(), genesisCatalogV09()],
+    catalogs: <CatalogImplementation>[genesisCatalog()],
   );
   String? _surfaceId;
   String? _error;
@@ -139,9 +138,7 @@ class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
         return;
       }
       final messages = messagesFor(
-        // Exemples encore en A2UI v0.9 (contrat `genesis` v1) : ils visent le
-        // catalogue v0.9 jusqu'à leur passage au contrat v2 (spec 024, T25).
-        parseExample(text, GenesisContract.legacyCatalogId),
+        parseExample(text, GenesisContract.defaultCatalogId),
         state,
       );
       // Un second `createSurface` sur le même moteur serait refusé et le

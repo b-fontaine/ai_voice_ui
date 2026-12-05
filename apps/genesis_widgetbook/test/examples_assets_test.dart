@@ -10,7 +10,7 @@ final _examples = genesisExamples.values.toList();
 
 /// Dossier des exemples du contrat, relatif à la racine du paquet (le
 /// répertoire de travail de `flutter test`).
-const _contractDir = '../../contracts/a2ui/genesis/v1/examples';
+const _contractDir = '../../contracts/a2ui/genesis/v2/examples';
 
 void main() {
   group('les assets sont des copies exactes du contrat', () {
