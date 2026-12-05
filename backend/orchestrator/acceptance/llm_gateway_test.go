@@ -22,8 +22,10 @@ import (
 
 // Acceptation 012 (T02) : C-07, la passerelle LLM interne de l'orchestrateur.
 // Le vrai binaire `orchestrator` est lancé avec LLM_GATEWAY_ADDR ; le serveur OpenAI est
-// un faux serveur httptest, joint par OPENAI_BASE_URL (hypothèse de ces tests : le
-// adaptateur texte lit la variable standard du SDK OpenAI, comme l'adaptateur voix).
+// un faux serveur httptest, joint par OPENAI_BASE_URL, que bootstrap lit dans
+// ComposerConfig.BaseURL pour l'adaptateur texte openaitext (HTTP brut, hors SDK).
+// L'adaptateur voix (openai-go v4) n'est pas exercé ici : il refuserait une base http://
+// (HTTPS exigé, TestProductionRefusesPlainHTTP).
 //
 // Contrat fixé par ces tests (plan 012, D1, A4) :
 //   - POST /v1/complete, JSON {instructions, input, schema_name, schema}, aucun autre champ ;

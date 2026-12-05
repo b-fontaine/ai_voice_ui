@@ -148,6 +148,29 @@ func TestCharacterizeCreateSessionBody(t *testing.T) {
 	}
 }
 
+// Les instructions arrivent dans session.instructions octet pour octet : multiligne,
+// accents, guillemets français, tiret long, apostrophe, markdown, caractères à échapper
+// en JSON ou en HTML, tabulation, saut de ligne final.
+func TestCharacterizeCreateSessionInstructionsVerbatim(t *testing.T) {
+	o := testOptions("")
+	o.Instructions = "# Rôle\n« Brise » — n'invente rien.\n- `code` <b>&\"\t\n"
+	req, _ := createSessionRequest(t, o, minimalCreateResponse)
+	var body struct {
+		Session struct {
+			Instructions *string `json:"instructions"`
+		} `json:"session"`
+	}
+	if err := json.Unmarshal(req.body, &body); err != nil {
+		t.Fatalf("corps de création illisible : %v", err)
+	}
+	if body.Session.Instructions == nil {
+		t.Fatal("session.instructions absent du corps de création")
+	}
+	if got := *body.Session.Instructions; got != o.Instructions {
+		t.Fatalf("session.instructions = %q, attendu %q", got, o.Instructions)
+	}
+}
+
 // (e) Une réponse de création complète et réaliste (champs inconnus, nombres,
 // objets imbriqués) est décodée : seuls l'ID et l'answer SDP sont retenus.
 func TestCharacterizeCreateSessionDecodesFullResponse(t *testing.T) {

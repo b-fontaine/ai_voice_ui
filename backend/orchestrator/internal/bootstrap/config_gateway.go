@@ -64,6 +64,16 @@ type ComposerConfig struct {
 	MaxSchemaDepth       int
 }
 
+// isLoopbackHost dit si h désigne la machine locale : localhost (casse ignorée) ou une
+// IP littérale de bouclage. Aucune résolution DNS.
+func isLoopbackHost(h string) bool {
+	if strings.EqualFold(h, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return ip != nil && ip.IsLoopback()
+}
+
 var reasoningEffortPattern = regexp.MustCompile(`^[a-z]{1,16}$`)
 
 // parseGateway lit les variables de la passerelle LLM interne. Les erreurs nomment la
@@ -76,6 +86,11 @@ func parseGateway(getenv func(string) string, cfg *Config) error {
 		u, err := url.Parse(raw)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 			return errors.New("OPENAI_BASE_URL doit être une URL http ou https sans identifiants (par exemple https://api.openai.com/v1)")
+		}
+		if u.Scheme == "http" && !isLoopbackHost(u.Hostname()) {
+			// La clé part dans l'en-tête Authorization : en clair, seulement vers la machine
+			// locale (faux serveur de test, mandataire local).
+			return errors.New("OPENAI_BASE_URL en http n'est admise que vers localhost ou une IP de bouclage ; utiliser https pour un hôte distant")
 		}
 		c.BaseURL = raw
 	}

@@ -107,12 +107,14 @@ func TestG01_VoiceInstructionsCarrySilenceGuard(t *testing.T) {
 }
 
 // G-02 — Le texte du vrai fichier arrive au fournisseur : liveOptions (lecture du fichier
-// comprise) le place tel quel dans openailive.Options.Instructions. Le transport de
+// comprise) le place tel quel dans openailive.Options.Instructions, et newOpenAI se réduit à
+// liveOptions puis openailive.New(opts), sans transformation. Le transport verbatim de
 // Options.Instructions vers session.instructions du corps de création est prouvé, lui, par la
-// caractérisation d'openailive (TestCharacterizeCreateSessionBody,
-// provider_characterization_test.go : instructions non vides, corps figé). Aucun faux serveur
-// HTTP ici : openai-go v4 exige HTTPS pour toute requête authentifiée, règle de production
-// qu'aucun test de ce paquet ne contourne.
+// caractérisation d'openailive (provider_characterization_test.go :
+// TestCharacterizeCreateSessionBody, corps figé, et
+// TestCharacterizeCreateSessionInstructionsVerbatim, égalité octet pour octet). Aucun faux
+// serveur HTTP ici : openai-go v4 exige HTTPS pour toute requête authentifiée, règle de
+// production qu'aucun test de ce paquet ne contourne.
 func TestG02_RealInstructionsReachTheProvider(t *testing.T) {
 	file, err := os.ReadFile(realInstructionsPath())
 	if err != nil {
@@ -133,7 +135,7 @@ func TestG02_RealInstructionsReachTheProvider(t *testing.T) {
 	t.Run("la consigne de silence est livrée", func(t *testing.T) {
 		requireSilenceGuard(t, opts.Instructions)
 	})
-	t.Run("l'adaptateur est construit avec la même configuration", func(t *testing.T) {
+	t.Run("newOpenAI accepte la configuration", func(t *testing.T) {
 		p, err := newOpenAI(cfg, logger)
 		if err != nil {
 			t.Fatalf("newOpenAI : %v", err)
