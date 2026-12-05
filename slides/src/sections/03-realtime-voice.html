@@ -3,10 +3,12 @@
      Sources : knowledge/realtime-voice/, proto-rtc-transport-choice,
      perf-audio-latency, ma-filler-acknowledgements, proj-avw-risks ;
      product/ (pdr-0012, pdr-0037, pdr-0038, pdr-0041, pdr-0045, pdr-0050,
-     pdr-0052, pdr-0069, pdr-0076, pdr-0077, pdr-0080, pdr-0081, NFR-01,
-     NFR-02, NFR-09, FR-12, FR-13, FR-17, FR-19, FR-20, Q-79, Q-80, Q-87 ;
+     pdr-0052, pdr-0069, pdr-0076, pdr-0077, pdr-0080, pdr-0081, pdr-0097,
+     NFR-01, NFR-02, NFR-09, FR-12, FR-13, FR-17, FR-19, FR-20, Q-79, Q-80,
+     Q-87, Q-97, Q-99 ;
      architecture/voice-interruption.md, architecture/voice-overlap.md,
-     sources/2026-10-31-repetition-micro.md). État au 2026-10-31.
+     sources/2026-10-31-repetition-micro.md). État au 2026-12-05 ; mesures
+     et répétitions datées d'octobre et novembre, sur gpt-live-1.
      =================================================================== -->
 
 <section class="chapter" data-hud="high">
@@ -17,7 +19,8 @@
   <aside class="notes">
     Deuxième brique du talk : faire parler l'application, à voix haute et en temps réel.
     On verra les modèles, le transport et le tour de parole, puis comment Genesis Canvas fait taire l'IA.
-    ⚠ Ces API bougent très vite (gpt-live-1, Gemini 3.8 Live) : tout ce qui suit est l'état relevé fin octobre 2026.
+    ⚠ Ces API bougent très vite (gpt-live-1.1, Gemini 4 Live) : tout ce qui suit est l'état relevé le 5 décembre 2026.
+    Les mesures et répétitions citées sont datées d'octobre et novembre, sur gpt-live-1, le modèle joué au talk.
     → D'abord, ce qui distingue un modèle voice-to-voice de l'approche historique.
   </aside>
 </section>
@@ -57,36 +60,38 @@
   <aside class="notes">
     Un modèle natif traite l'audio de bout en bout, sans repasser par du texte entre deux étapes.
     Dans la cascade, chaque étape attend la précédente, et le passage par le texte perd l'intonation.
-    Gemini « native audio » choisit même la langue de réponse : on la contraint par l'instruction système.
+    Gemini 2.5 « native audio » choisit même la langue de réponse : on la contraint par l'instruction système ; 4 Live la fixe par speechConfig.languageCode.
     ⚠ Cette comparaison est un cadrage général : la base ne contient aucun chiffre mesuré sur la cascade.
-    → Plusieurs modèles natifs existent fin octobre : voyons lesquels, et lequel on a retenu.
+    → Plusieurs modèles natifs existent : voyons lesquels, et lequel on a retenu.
   </aside>
 </section>
 
 <!-- 2. Panorama des modèles -->
 <section data-hud="low">
-  <p class="eyebrow">État relevé fin octobre 2026</p>
+  <p class="eyebrow">État relevé le 04/12/2026</p>
   <h2>Panorama des modèles temps réel</h2>
   <table class="compare">
     <thead>
       <tr><th></th><th class="hl">OpenAI GPT-Live</th><th>OpenAI Realtime</th><th>Gemini Live</th></tr>
     </thead>
     <tbody>
-      <tr><th>Modèle</th><td class="hl mono">gpt-live-1</td><td class="mono">gpt-realtime-2.1</td><td class="mono">gemini-3.8-live</td></tr>
+      <tr><th>Modèle</th><td class="hl mono">gpt-live-1.1</td><td class="mono">gpt-realtime-2.1</td><td class="mono">gemini-4-live</td></tr>
       <tr><th>Endpoint</th><td class="hl mono">/v1/live/sessions</td><td class="mono">/v1/realtime/calls</td><td>Live API (WebSocket)</td></tr>
       <tr><th>Outils</th><td class="hl">délégués à un backend</td><td class="mono">function_call</td><td>toolCall, NON_BLOCKING</td></tr>
       <tr><th>Tour de parole</th><td class="hl">géré par le modèle</td><td class="mono">semantic_vad…</td><td>VAD auto ou manuel</td></tr>
       <tr><th>Auth client</th><td class="hl">relais SDP backend</td><td>relais ou client_secrets</td><td>jeton éphémère</td></tr>
     </tbody>
   </table>
-  <p class="mt-1">Genesis Canvas : <span class="mono">gpt-live-1</span> <span class="badge badge--accepted">pdr-0012 acceptée</span> voix <span class="mono">brise</span> <span class="badge badge--accepted">pdr-0037 acceptée</span></p>
-  <p class="refs">[rt-openai-realtime-vs-live] · [rt-gpt-live-overview] · [rt-gemini-live-models] · [rt-gemini-function-calling] · pdr-0012 · pdr-0037</p>
+  <p class="mt-1">Genesis Canvas : <span class="mono">gpt-live-1.1</span> <span class="badge badge--accepted">pdr-0097 acceptée</span> <span class="badge badge--open">Q-97 : essai réel à faire</span> voix <span class="mono">brise</span> <span class="badge badge--accepted">pdr-0037 acceptée</span></p>
+  <p class="refs">[rt-openai-realtime-vs-live] · [rt-gpt-live-overview] · [rt-gemini-live-models] · [rt-gemini-function-calling] · pdr-0012 · pdr-0097 · pdr-0037 · Q-97</p>
   <aside class="notes">
     Chez OpenAI, Realtime et GPT-Live sont deux API distinctes, qu'on confond facilement.
-    gpt-live-1 n'est pas un modèle Realtime : l'URL /v1/realtime?model=gpt-live-1 ne fonctionne pas.
-    Prix : 0,05 $ la minute, à la seconde ; en WebRTC, 15 s sont facturées dès l'ouverture, puis créditées.
-    gemini-3.8-live est le défaut de l'API Gemini directe, mais il manquait à Firebase AI Logic au 20 octobre.
-    ⚠ Le spike SP-02 du 29/10 n'a validé ce choix que partiellement : une machine, un seul essai de barge-in.
+    gpt-live-1.1 n'est pas un modèle Realtime : l'URL /v1/realtime?model=gpt-live-1.1 ne fonctionne pas.
+    gpt-live-1, le modèle joué au talk, est déprécié depuis le 01/12 et arrêté le 01/06/2027 ; il reste le repli par configuration.
+    Prix : 0,05 $ la minute, à la durée réelle ; en WebRTC, 15 s sont facturées dès l'ouverture, puis créditées.
+    gemini-4-live, stable depuis le 02/12, succède à 3.8 Live dans l'API Gemini directe ; Firebase AI Logic ne propose ni l'un ni l'autre.
+    ⚠ Le spike SP-02 du 29/10, sur gpt-live-1, n'a validé le fournisseur que partiellement : une machine, un seul essai de barge-in.
+    gpt-live-1.1 est le défaut depuis le 05/12 (pdr-0097), mais n'a pas encore été essayé en réel : Q-97.
     → Les fournisseurs divergent dès le transport : WebRTC chez OpenAI, WebSocket chez Gemini.
   </aside>
 </section>
@@ -115,7 +120,7 @@
   <aside class="notes">
     Pour la voix, WebRTC fournit d'office ce qu'il faudrait sinon écrire soi-même, surtout l'annulation d'écho.
     Un paquet perdu est simplement sauté, ce qui convient à la voix ; en TCP, il bloque tout ce qui suit.
-    Gemini Live reste en WebSocket avec état (PCM 16 bits, 24 kHz) : les deux transports coexistent.
+    Gemini Live reste en WebSocket avec état (PCM 16 bits, 16 kHz en entrée, 24 kHz en sortie) : les deux transports coexistent.
     Entre agents non vocaux, HTTP + SSE nous semble suffire ; c'est une recommandation interne.
     ⚠ Le prix de WebRTC : une vraie piste micro, et un serveur TURN sur les réseaux d'entreprise restrictifs.
     → ↓ ouvre les détails facultatifs (session, sécurité, écho, latence, outils) ; → passe au chapitre A2A.
@@ -146,7 +151,7 @@
     Pour GPT-Live, la seule façon documentée d'ouvrir une session passe par notre propre backend.
     L'exemple officiel attend la fin de la collecte ICE, avec 10 s de timeout, avant d'envoyer l'offre.
     Ne pas envoyer audio.format (négocié par SDP) ni session.start : attendre session.started.
-    Genesis Canvas ne lit pas le DataChannel : tout arrive par l'app-channel (pdr-0045). Création ≈ 1 s au spike.
+    Genesis Canvas ne lit pas le DataChannel : tout arrive par l'app-channel (pdr-0045). Création ≈ 1 s au spike (gpt-live-1).
     → ↓ Ce relais est aussi ce qui garde la clé hors de l'app : comparons les fournisseurs. (→ : chapitre A2A)
   </aside>
 </section>
@@ -229,7 +234,7 @@
     Une session GPT-Live suit une séquence stricte, et presque tout s'y décide à la création.
     Modèle, voix et délégation sont immuables : changer de voix impose une nouvelle session.
     thinking reste silencieux, commentary est dit en paraphrase ; l'accusé ne garantit pas la prononciation.
-    Durée max non documentée ; au spike, expires_at valait 2 h. Le porteur a retenu une session par acte (pdr-0052).
+    Durée max non documentée ; au spike du 29/10 (gpt-live-1), expires_at valait 2 h. Le porteur a retenu une session par acte (pdr-0052).
     ⚠ session.closed peut ne jamais arriver : le backend borne l'attente à 5 s (VOICE_CLOSE_GUARD).
     → ↓ Pendant la conversation, la question centrale devient : qui a la parole. (→ : chapitre A2A)
   </aside>
@@ -245,8 +250,8 @@
     </thead>
     <tbody>
       <tr><th>Fin de tour</th><td class="hl">le modèle, full-duplex</td><td class="mono">semantic_vad</td><td><span class="mono">silenceDurationMs</span> 500–800 ms</td></tr>
-      <tr><th>Interruption</th><td class="hl no">aucun événement</td><td class="mono">speech_started, response.cancelled</td><td class="mono">interrupted</td></tr>
-      <tr><th>Audio non joué</th><td class="hl partial">la voix continue ≈ 0,6 à 1 s (mesuré)</td><td class="yes">tronqué par le serveur</td><td class="partial">au client de vider son buffer</td></tr>
+      <tr><th>Interruption</th><td class="hl no">aucun événement</td><td class="mono">speech_started, response.done (cancelled)</td><td class="mono">interrupted</td></tr>
+      <tr><th>Audio non joué</th><td class="hl partial">la voix continue ≈ 0,6 à 1 s (mesuré, gpt-live-1)</td><td class="yes">tronqué par le serveur (relevé d'octobre)</td><td class="partial">au client de vider son buffer</td></tr>
     </tbody>
   </table>
   <div class="grid-2 mt-2">
@@ -257,7 +262,7 @@
   <aside class="notes">
     Les trois fournisseurs traitent l'interruption très différemment, et GPT-Live en dit le moins.
     Barge-in : l'utilisateur coupe la parole à l'IA. FR-13 exige qu'elle se taise et écoute aussitôt.
-    Les 0,6 à 1 s viennent du spike SP-02, horloge du relais, sans compter la lecture côté client.
+    Les 0,6 à 1 s viennent du spike SP-02 (29/10, gpt-live-1), horloge du relais, sans compter la lecture côté client.
     Gemini : sans vider la file PCM, l'IA continue depuis le tampon ; à 100–200 ms de silence, phrases fragmentées.
     ⚠ Couper la voix n'annule pas les outils : la doc dit d'annuler, d'attendre la confirmation, puis d'annoncer.
     → ↓ Autre interruption, involontaire celle-là : l'écho de l'IA dans le micro. (→ : chapitre A2A)
@@ -306,14 +311,14 @@
     <p class="fragment rise-in"><span class="ok">WebRTC</span> : APM de libwebrtc, référence d'écho disponible</p>
     <p class="fragment rise-in"><span class="alert">PCM maison</span> : capture et lecture séparées, AEC non garanti</p>
   </div>
-  <p class="fragment rise-in small">En plus, côté backend (015) : les mots que l'IA vient de dire ne comptent pas pour juger un chevauchement. Sur enceinte, 15 s de commentaire sans auto-interruption <span class="badge badge--verified">confirmé en répétition</span></p>
+  <p class="fragment rise-in small">En plus, côté backend (015) : les mots que l'IA vient de dire ne comptent pas pour juger un chevauchement. Sur enceinte, 15 s de commentaire sans auto-interruption <span class="badge badge--verified">confirmé en répétition, sur gpt-live-1</span></p>
   <p class="refs">[rt-echo-cancellation] · [rt-barge-in] · [proj-avw-risks] · SP-06 · p-ar-voice-overlap · Q-80</p>
   <aside class="notes">
     Sans annulation d'écho, l'IA s'entend dans le micro, croit que l'utilisateur parle et se coupe elle-même.
     APM : module de traitement audio de libwebrtc, actif par défaut ; la même pile capte et joue, d'où la référence.
     PCM maison (Gemini via firebase_ai) : casque, micro coupé pendant que l'IA parle (sans barge-in) ou VAD d'énergie.
     Le filtre de 015 travaille sur les mots transcrits ; il complète l'annulation acoustique sans la remplacer.
-    Premier essai sur enceinte le 31/10 ; confirmé par les répétitions suivantes, jusqu'au 11/11.
+    Premier essai sur enceinte le 31/10 ; confirmé par les répétitions suivantes, jusqu'au 11/11, toutes sur gpt-live-1.
     → ↓ L'écho traité, reste la latence perçue. (→ : chapitre A2A)
   </aside>
 </section>
@@ -368,7 +373,7 @@
     <text class="d-sub" x="200" y="240">audio + rendu A2UI</text>
 
     <rect class="d-node d-node--amber" x="560" y="40" width="280" height="110" rx="4" />
-    <text class="d-label" x="700" y="85">gpt-live-1</text>
+    <text class="d-label" x="700" y="85">GPT-Live</text>
     <text class="d-sub" x="700" y="120">tour de parole</text>
 
     <rect class="d-node" x="1040" y="160" width="300" height="110" rx="4" />
@@ -401,7 +406,7 @@
     GPT-Live n'exécute pas les outils : il les délègue à un backend qui s'attache à la session.
     Le sideband reçoit transcripts, délégations et même une copie de l'audio ; chaque append fait 500 tokens au plus.
     Les surfaces A2UI ne repassent pas par le modèle vocal ; on ne lui renvoie qu'un résumé court (reco interne).
-    Mesuré au spike : la délégation arrive ≈ 1 s après la fin de la parole, et sans le texte de la demande.
+    Mesuré au spike sur gpt-live-1 : la délégation arrive ≈ 1 s après la fin de la parole, et sans le texte de la demande.
     ⚠ Client et serveur peuvent répondre au même appel : sans propriétaire unique, doublon ou action faite deux fois.
     → ↓ Ce « sans le texte » a des conséquences : comparons les deux modes. (→ : chapitre A2A)
   </aside>
@@ -431,7 +436,8 @@
     En mode client, notre orchestrateur fait le travail, mais doit reconstruire la demande depuis les transcripts.
     Le mode vaut client par défaut s'il est omis ; on le fixe toujours explicitement, ici par configuration.
     En mode responses, sans response.create, le backend ne reprend pas.
-    Genesis envoie un commentaire générique dès la délégation ; le modèle le paraphrase, jamais mot pour mot.
+    Un troisième mode, decisions (questions fermées posées à un modèle texte), existe aussi ; le projet ne l'a pas adopté (pdr-0097).
+    Genesis envoie un commentaire générique dès la délégation ; le modèle le paraphrase, sans garantie du mot pour mot.
     ⚠ Piège : l'append qui annule les accusés touche aussi ceux des autres délégations en cours.
     → ↓ Transcription d'entrée et délégations donnent aussi le moyen de faire taire l'IA. (→ : chapitre A2A)
   </aside>
@@ -470,6 +476,7 @@
     Q-87, close le 11/11 : la correction en vol a été observée en répétition.
     Le risque était que GPT-Live ne crée pas de délégation pour la correction : l'IA se serait tue sans rien replanifier.
     Q-79, close le 11/11 : la coupure locale du son et du micro sous flutter_webrtc Linux a été vérifiée en répétition.
+    Ces répétitions ont eu lieu sur gpt-live-1 ; leur reprise sur gpt-live-1.1 relève de Q-99.
     → ↓ La carte 03 repose sur un classifieur : voyons comment le backend juge un chevauchement. (→ : chapitre A2A)
   </aside>
 </section>
@@ -493,12 +500,12 @@
     <li class="fragment rise-in">Mots de moins de 3 lettres et acquiescements (« ok », « super »…) ignorés ; un nombre comme « 3.3 » compte</li>
     <li class="fragment rise-in">La demande précédente est annulée, celle du speaker est conservée</li>
   </ul>
-  <p class="fragment glow-in mt-1 small">Sept variables <span class="mono">VOICE_OVERLAP_*</span>, activées dans le compose : réglages confirmés en répétition</p>
-  <p class="refs">[p-ar-voice-overlap] · [rt-gpt-live-output-level] · [rt-transcription] · [rt-echo-cancellation] · pdr-0077 · pdr-0080 · Q-80</p>
+  <p class="fragment glow-in mt-1 small">Sept variables <span class="mono">VOICE_OVERLAP_*</span>, activées dans le compose : réglées en répétition sur <span class="mono">gpt-live-1</span>, à rejuger sur <span class="mono">gpt-live-1.1</span> <span class="badge badge--open">Q-99 ouverte</span></p>
+  <p class="refs">[p-ar-voice-overlap] · [rt-gpt-live-output-level] · [rt-transcription] · [rt-echo-cancellation] · pdr-0077 · pdr-0080 · Q-80 · Q-99</p>
   <aside class="notes">
     Le plus délicat est de savoir si l'IA parle encore au moment où le speaker commence.
     Le flux de sortie du sideband est continu, silence compris, par blocs de 200 ms : d'où le seuil de niveau.
-    La garde est figée au premier delta, car GPT-Live coupe sa voix 0,6 à 1 s après le début de la parole.
+    La garde est figée au premier delta, car GPT-Live coupe sa voix 0,6 à 1 s après le début de la parole (SP-02, gpt-live-1).
     Pour l'écho, seuls les mots complets comptent, car les deltas arrivent en fragments.
     ⚠ Limites : « super » dit sur son propre accusé l'annule ; une reprise moins de 2 s après l'IA compte aussi.
     → ↓ Tout cela a été essayé une première fois au micro le 31 octobre. (→ : chapitre A2A)
@@ -507,7 +514,7 @@
 
 <!-- 11 quater. Répétition au micro du 31 octobre -->
 <section data-hud="low">
-  <p class="eyebrow">Première répétition au micro et sur enceinte · 31/10/2026</p>
+  <p class="eyebrow">Première répétition au micro et sur enceinte · 31/10/2026 · gpt-live-1, genui 0.10.4</p>
   <h2>Ce qu'on a mesuré, ce qui restait ouvert</h2>
   <div class="kpi-row kpi-row--compact">
     <div class="kpi"><span class="kpi-value">≈ 1,5<small>s</small></span><span class="kpi-label">accusé vocal après la fin de la phrase</span></div>
@@ -588,14 +595,17 @@
   <p class="eyebrow">Abstraction des fournisseurs</p>
   <h2>Les ports de la voix, tels que livrés</h2>
   <div class="grid-2-1 center-items">
+    <!-- source: packages/features/voice_session/lib/src/model/voice_transport.dart:27-51 @ ee11c95, commentaires de doc omis sauf ceux de stop et dispose -->
     <pre data-title="voice_transport.dart"><code class="language-dart" data-trim data-line-numbers>
 abstract interface class VoiceTransport {
   Future&lt;String&gt; createOfferSdp();
   Future&lt;void&gt; applyAnswer(String sdp);
   Future&lt;void&gt; setRemoteAudioEnabled(bool enabled);
   Future&lt;bool&gt; setMicEnabled(bool enabled);
-  Future&lt;void&gt; stop();    // capture arrêtée, connexion fermée
-  Future&lt;void&gt; dispose(); // après stop
+  /// Arrête la capture et ferme la connexion. Ne lève pas.
+  Future&lt;void&gt; stop();
+  /// Libère les ressources restantes, après [stop].
+  Future&lt;void&gt; dispose();
 }
     </code></pre>
     <ul class="compact">
@@ -607,7 +617,7 @@ abstract interface class VoiceTransport {
   <p class="refs">[rt-provider-abstraction] · [rt-graceful-close] · [p-ar-frontend] · pdr-0012 · pdr-0050</p>
   <aside class="notes">
     Le port de l'app s'est réduit au transport, parce que les outils sont délégués au backend (pdr-0050).
-    Lignes 2-3 : la négociation SDP. Lignes 4-5 : couper la voix de l'IA ou le micro. Lignes 6-7 : stop puis dispose.
+    Lignes 2-3 : la négociation SDP. Lignes 4-5 : couper la voix de l'IA ou le micro. Lignes 6 à 9 : stop, puis dispose.
     La reco de départ était un port VoiceSession unique, avec les outils ; l'app ne renvoie finalement aucun résultat.
     Une instance par démarrage ; un compteur de génération écarte les événements d'une session précédente.
     Le booléen de setMicEnabled ne prouve que l'absence d'exception côté Dart ; la coupure réelle a été vérifiée en répétition.
