@@ -274,6 +274,29 @@ func TestValidateDoesNotMutate(t *testing.T) {
 	}
 }
 
+// Une clé reçue (venue d'un LLM) n'est jamais recopiée dans l'erreur, qui est
+// journalisée : le message d'erreur reste fixe.
+func TestValidateErrorDoesNotEchoReceivedKey(t *testing.T) {
+	const received = "injectedKeyXyz"
+	cases := map[string]string{
+		"clé inconnue":       `{"version":"1.0","` + received + `":{}}`,
+		"opération multiple": `{"version":"1.0","deleteSurface":{"surfaceId":"s"},"` + received + `":{}}`,
+	}
+	v := newValidator(t)
+	for name, raw := range cases {
+		t.Run(name, func(t *testing.T) {
+			_, err := v.Validate(parse(t, raw))
+			var ve *a2ui.ValidationError
+			if !errors.As(err, &ve) || ve.Code != "bad_operation" {
+				t.Fatalf("erreur = %v, bad_operation attendu", err)
+			}
+			if strings.Contains(err.Error(), received) {
+				t.Fatalf("l'erreur recopie la clé reçue : %q", err.Error())
+			}
+		})
+	}
+}
+
 // Une surface active ne reçoit plus que l'updateDataModel (pdr-0064, D1) : le
 // validateur, sans état, l'accepte seul, chemin entier compris.
 func TestValidateAcceptsLoneUpdateDataModelOnActiveSurface(t *testing.T) {

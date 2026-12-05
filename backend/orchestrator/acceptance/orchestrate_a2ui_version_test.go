@@ -18,8 +18,8 @@ import (
 
 // Fil A2UI v1.0 (spec 024, T02) : l'orchestrateur n'admet en direct que la version
 // "1.0", avec la liaison `data: {"@path": …}` et le catalogId configuré
-// (A2UI_CATALOG_ID du compose). Les messages sont écrits ici en ligne : le contrat
-// v2 n'existe pas encore au moment de ce test.
+// (A2UI_CATALOG_ID du compose). Les messages sont écrits ici en ligne, sans lire
+// le contrat : le test vérifie le fil en boîte noire.
 
 // wireVersion est la seule version A2UI admise en direct (plan 024, C2).
 const wireVersion = "1.0"

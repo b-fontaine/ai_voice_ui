@@ -240,7 +240,7 @@ func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 			}
 		}
 		if !known || kind != "" {
-			return Operation{}, fail(CodeBadOperation, "clé de premier niveau %q non admise ou opération multiple", k)
+			return Operation{}, fail(CodeBadOperation, "clé de premier niveau non admise ou opération multiple")
 		}
 		kind = Kind(k)
 	}

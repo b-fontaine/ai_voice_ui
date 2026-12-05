@@ -2,8 +2,8 @@
 
 - **Étape** : Refactorisation
 - **Tentatives** : 1/3
-- **Tâche en cours** : lots F1 (R1 Dart, R4, R6) et G (R7, R8) ; fixtures R1 ajoutées au contrat, non committées (rouges côté Dart jusqu'à F1)
-- **Fichiers touchés** (tâche en cours) : `contracts/a2ui/genesis/v2/invalid/{create_inline_metadata,create_extra_key_bad_surface_id}.jsonl`, `expected.json` ; F1 : `packages/entities/catalog/**`, `packages/features/canvas/**` ; G : `backend/orchestrator/**`
+- **Tâche en cours** : lot F1 (R1 Dart, R4, R6) ; fixtures R1 ajoutées au contrat, non committées (rouges côté Dart jusqu'à F1)
+- **Fichiers touchés** (tâche en cours) : `contracts/a2ui/genesis/v2/invalid/{create_inline_metadata,create_extra_key_bad_surface_id}.jsonl`, `expected.json` ; F1 : `packages/entities/catalog/**`, `packages/features/canvas/**`
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)
 - **Dépend de** : 022
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Refactorisation (lot G : R7, R8) | R7 : message fixe pour une clé de premier niveau refusée ; `TestValidateErrorDoesNotEchoReceivedKey` rouge d'abord (`clé de premier niveau \"injectedKeyXyz\"`), autres `fail(…)` vérifiés (aucune valeur reçue) ; R8 : commentaire réécrit (fil testé en boîte noire) | `.omc/state/loop/gates/20261205-024143-unit-go.log` |
 | 2026-12-05 | Revue | `architect-reviewer` (Opus, mode CODE) : **À REFACTORISER**, aucun bloquant ; R1 à R3 majeures, R4 à R8 mineures ; 3 points à remonter (PDR de T80) | rapport ci-dessous |
 | 2026-12-05 | TDD → terminé (T90) | `gate.sh --full` **vert, 70 contrôles** (acceptation Go et Flutter comprises) sur arbre propre (`dbc96dd`). Reste T80 (docs, à la clôture). Prochaine étape : revue de code (`architect-reviewer`, mode CODE) | `.omc/state/loop/gates/20261205-022550-full.log` |
 | 2026-12-05 | TDD (T25, T26) | T25 : exemples du Widgetbook = copies exactes de `v2/examples`, hôte sur `defaultCatalogId` et `GenesisEngine(catalogs: [genesisCatalog()])`, README corrigé. **Rouge d'abord** : 6 copies périmées (`version":"v0.9"`), puis 23 refus moteur (exemples 1.0 sur `legacyCatalogId`) ; Widgetbook 119/119. T26 : aucun commentaire ne décrit encore le fil en v0.9 ; restes justifiés : `GenesisWire.legacyV09`, `genesisCatalogV09`, politique `recorded`, décodeur et source à versions admises, `act1-replay-v09.jsonl`, contrat v1 des fixtures, support d'acceptation de W-02/E-01, tests du rejeu v0.9 ; hors sujet : l'id du catalogue de base `a2ui.org/specification/v0_9` dans 5 tests qui ne valident pas `genesis` | `.omc/state/loop/gates/20261205-022444-unit-flutter.log` |
@@ -46,8 +47,8 @@ Conformes : version unique par pile Go reliée au contrat ; clés fermées (`bod
 - [ ] **R4 (mineure, Flutter)** `GenesisWire.v10.version` est un second littéral `'1.0'` non relié au contrat. → `genesis_contract_test` : `v10`/`legacyV09` (version, clé de liaison) égaux à `v2`/`v1` `catalog.json` ; `A2uiDecoder.version == GenesisWire.v10.version` (test canvas).
 - [ ] **R5 (mineure, Flutter)** Invariants de `RecordedWirePolicy` non contrôlés à la construction (`const`, liste modifiable) ; `switch` mort dans l'app. → constructeur qui refuse liste vide et versions en double, `List.unmodifiable`, `versions` getter, suppression du `throw` de `_initialWire`.
 - [ ] **R6 (mineure, Flutter)** `genesisCatalogV09({catalogId})` : paramètre inutilisé, contraire à C3. → sans paramètre.
-- [ ] **R7 (mineure, Go, défaut antérieur à 024)** `validator.go:243` recopie une clé reçue (`%q`) dans `Detail`, journalisé. → message fixe + test sans la clé.
-- [ ] **R8 (mineure, Go)** Commentaire périmé `orchestrate_a2ui_version_test.go:20-22` (« le contrat v2 n'existe pas encore »).
+- [x] **R7 (mineure, Go, défaut antérieur à 024)** `validator.go:243` recopie une clé reçue (`%q`) dans `Detail`, journalisé. → message fixe + test sans la clé.
+- [x] **R8 (mineure, Go)** Commentaire périmé `orchestrate_a2ui_version_test.go:20-22` (« le contrat v2 n'existe pas encore »).
 **Conflits avec une décision (pas de code)** : pdr-0096 D1/D6 à remplacer explicitement par la PDR de T80 avant toute fusion (`strict` reconfirmé pour deux catalogues) ; version absente du panneau du protocole (tranché pdr-0062) : à inscrire dans une **PDR acceptée** (T80) et à signaler au porteur ; `AGENTS.md` à signaler (T80).
 
 Réponses : C2 acceptable (propriété du format, pas un réglage de déploiement) ; un catalogue par version vérifié (`processor.dart:1250-1268`, `semver.dart:128-150`) ; `sendDataModel` valide en 1.0 ; `too_large.jsonl` reste > 64 Kio ; journal JSONL du backend indépendant de la version.
