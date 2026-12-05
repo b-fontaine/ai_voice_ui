@@ -117,17 +117,20 @@ func (s *sideband) run(ctx context.Context) {
 }
 
 // route livre les acquittements et erreurs de commandes aux appelants en attente.
+// Une erreur rattachée à aucune commande en attente (sans client_event_id, ou
+// arrivée après le délai d'acquittement) laisse une ligne Warn avec son code et
+// son type tronqués, jamais son message (revue R2 de 023).
 func (s *sideband) route(f frame) {
-	if f.ClientEventID == "" {
-		return
-	}
 	switch f.Type {
 	case ackCommentary, ackInstructions:
 		s.resolve(f.ClientEventID, f.Type, nil)
 	case "error":
 		msg := strings.ReplaceAll(f.Error.Message, s.p.secret, "[masquée]")
-		s.resolve(f.ClientEventID, "", fmt.Errorf("%w (code %q, type %q) : %s",
-			port.ErrVoiceRefused, f.Error.Code, f.Error.Type, msg))
+		if !s.resolve(f.ClientEventID, "", fmt.Errorf("%w (code %q, type %q) : %s",
+			port.ErrVoiceRefused, f.Error.Code, f.Error.Type, msg)) {
+			s.p.log.Warn("erreur sideband non rattachée à une commande",
+				"code", truncateLogValue(f.Error.Code), "type", truncateLogValue(f.Error.Type))
+		}
 	}
 }
 
@@ -268,10 +271,11 @@ func (s *sideband) appendCommand(ctx context.Context, prefix, ackType, text stri
 
 // resolve livre l'acquittement (err nil) ou l'erreur d'une commande en attente.
 // ackType est le type de l'événement d'acquittement (vide pour une erreur, qui
-// résout toute commande).
-func (s *sideband) resolve(clientEventID, ackType string, err error) {
+// résout toute commande). Renvoie vrai si une commande en attente portant
+// clientEventID a été trouvée.
+func (s *sideband) resolve(clientEventID, ackType string, err error) bool {
 	if clientEventID == "" {
-		return
+		return false
 	}
 	s.mu.Lock()
 	p, ok := s.pending[clientEventID]
@@ -282,6 +286,7 @@ func (s *sideband) resolve(clientEventID, ackType string, err error) {
 		default:
 		}
 	}
+	return ok
 }
 
 type frame struct {
@@ -329,33 +334,33 @@ var knownFrameTypes = map[string]struct{}{
 	"session.input_audio.append": {},
 }
 
-// noteUnknown journalise en Debug le seul type d'une trame inconnue, une fois
-// par type et par session, jamais sa charge utile (audio, transcription ou
-// message d'erreur pourraient s'y trouver). Le type est tronqué et le nombre
-// de types retenus borné, pour qu'un flux anormal ne gonfle ni la mémoire ni
-// le journal.
+// noteUnknown journalise en Info (niveau du journal de production, revue R1
+// de 023) le seul type d'une trame inconnue, une fois par type et par session,
+// jamais sa charge utile (audio, transcription ou message d'erreur pourraient
+// s'y trouver). Le type est tronqué et le nombre de types retenus borné, pour
+// qu'un flux anormal ne gonfle ni la mémoire ni le journal.
 func (s *sideband) noteUnknown(typ string) {
 	if _, known := knownFrameTypes[typ]; known {
 		return
 	}
-	typ = truncateType(typ)
+	typ = truncateLogValue(typ)
 	if _, seen := s.unknownSeen[typ]; seen || len(s.unknownSeen) >= maxUnknownTypes {
 		return
 	}
 	s.unknownSeen[typ] = struct{}{}
-	s.p.log.Debug("événement sideband inconnu ignoré", "type", typ)
+	s.p.log.Info("événement sideband inconnu ignoré", "type", typ)
 }
 
-// truncateType coupe typ à maxLoggedTypeBytes octets sans couper une rune.
-func truncateType(typ string) string {
-	if len(typ) <= maxLoggedTypeBytes {
-		return typ
+// truncateLogValue coupe v à maxLoggedTypeBytes octets sans couper une rune.
+func truncateLogValue(v string) string {
+	if len(v) <= maxLoggedTypeBytes {
+		return v
 	}
 	cut := maxLoggedTypeBytes
-	for cut > 0 && !utf8.RuneStart(typ[cut]) {
+	for cut > 0 && !utf8.RuneStart(v[cut]) {
 		cut--
 	}
-	return typ[:cut]
+	return v[:cut]
 }
 
 // translate traduit une trame décodée. ok=false : trame ignorée (inconnue ou

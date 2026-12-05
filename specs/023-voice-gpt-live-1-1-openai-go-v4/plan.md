@@ -40,13 +40,13 @@ Lu avant d'écrire : [ma-openai-go-v4-migration], [ma-backend-sdk-go], [rt-gpt-l
 2. **T10** caractérisation sous v3 (verts dès l'écriture, prouvés par mutation, y compris par **ajout** d'un champ) et compteurs d'appels des tests de fuite de clé.
 3. **T11** montée v4.2.0 : test d'abord « une base `http://127.0.0.1` sans l'option de test échoue avant d'atteindre le serveur » (rouge sous v3 : la requête arrive) ; puis imports, `go mod tidy`, option de test, faux serveurs. T10 reste vert sans retouche d'assertion.
 4. **T12** défaut du compose (session principale), T01 au vert.
-5. **T15** journal `Debug` des types sideband inconnus.
+5. **T15** journal des types sideband inconnus (`Debug` à T15, passé en `Info` par la revue de code R1 : le logger de production est au niveau Info).
 6. **T13** docs : PDR contrainte, `product/architecture/`, `knowledge/`.
 
 ## Essai réel (Vérification)
 - Bloqué par **Q-97** (forme des instructions vocales pour `gpt-live-1.1`, décision du porteur) : l'unique essai payant n'a lieu qu'après la réponse. Q-97 est remontée **dès Définir** (`status.md` § Questions, `progress.md`), pas à la Vérification (revue P4). Si Q-97 est tranchée « option 2 », la restructuration de `config/voice-instructions.fr.md` devient T14 (garde : `voice_instructions_test.go`, `voice_instructions_guard_test.go`) **avant** l'essai.
 - Si Q-97 reste ouverte à la Vérification (revue P4, convention de `progress.md`) : `gate --full` et `app-smoke` sont faits ; clôture « Terminée ⚠️ (essai réel en attente de Q-97 ; dette 021 : Flutter 3.50.1 et flutter_webrtc 1.7.0 jamais essayés en réel) » ; **essai obligatoire avant la publication de 025**. `status.md` et pdr-0097 notent que `main` aura `gpt-live-1.1` par défaut sans validation réelle, avec le repli `VOICE_MODEL=gpt-live-1` (servi jusqu'au 2027-06-01) ; l'hypothèse ⚠️ de pdr-0092 reste ouverte. Critère d'acceptation de la spec amendé en conséquence.
-- Observabilité de l'essai (revue P6, T15) : un type d'événement sideband inconnu est journalisé en `Debug` (type seul, une fois par type et par session), pour diagnostiquer un événement renommé ou ajouté par `gpt-live-1.1`.
+- Observabilité de l'essai (revue P6, T15) : un type d'événement sideband inconnu est journalisé en `Info` (revue de code R1 ; `Debug` à T15, invisible au niveau de production) (type seul, une fois par type et par session), pour diagnostiquer un événement renommé ou ajouté par `gpt-live-1.1`.
 - `openai-budget.sh check` avant ; observations : session `gpt-live-1.1` établie, première réponse audio, une délégation jusqu'à une surface, « Stop ».
 
 ## Hors périmètre (renvoyé)
