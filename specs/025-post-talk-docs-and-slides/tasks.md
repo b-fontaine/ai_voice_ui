@@ -14,7 +14,7 @@ T10 à T12 partent de l'inventaire de `status.md` § Inventaire par slide, y com
 - [ ] T12 Slides — `05-project.html` (versions du projet, SVG « A2UI v0.9 », PDR remplacées ; slide finale `p05-15` réécrite « Depuis le talk » ; **chiffres laissés à T45**), `01-intro.html` (contenu : `gpt-live-1`, « A2UI v0.9 »), `notes.html`, `README.md` (dont la ligne « Version jouée le 2026-11-12 : `git checkout talk-2026-11-12 -- slides` »), `STYLEGUIDE.md` (numéros, débranchements, renvois) · constat d'abord : « Dernière minute », « ce soir », « PR #9 en cours » dans `p05-15` et `slides/README.md`
 
 ## Rédiger — guide et dépôt
-- [ ] T20 [P] Docs — `docs/index.html` et `docs/flux/index.html` (trois flux : GenUI, voix, acte 1) : paquets, types, messages v1.0, modèle · constat d'abord : la recherche trouve `"v0.9"`, `genesis/v1`, `SurfaceController` dans `docs/flux/index.html`
+- [x] T20 [P] Docs — `docs/index.html` et `docs/flux/index.html` (trois flux : GenUI, voix, acte 1) : paquets, types, messages v1.0, modèle · constat d'abord : la recherche trouve `"v0.9"`, `genesis/v1`, `SurfaceController` dans `docs/flux/index.html`
 - [ ] T30 [P] Dépôt (en parallèle de T11) — `README.md`, `apps/*/README.md`, `backend/**/README.md` et `doc.go`, `contracts/a2ui/genesis/{v1,v2}/README.md` (v1 = catalogue v0.9 conservé pour le rejeu, dit comme tel), `specs/README.md`, `specs/_templates/`, `Taskfile.yml` (descriptions), `.env.template`, commentaires de `docker-compose.yaml` ; `gate.sh --unit go` si un fichier Go ou le compose change · constat d'abord : la recherche sur ces fichiers
 
 ## Rédiger — documentation produit et base

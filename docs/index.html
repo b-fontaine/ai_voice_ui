@@ -67,8 +67,8 @@ footer p{color:var(--faint);margin:0 0 4px}
   <p class="eyebrow">Meetup Flutter Nantes · 12 novembre 2026</p>
   <h1>Genesis Canvas</h1>
   <p class="lead">Une app Flutter desktop qui compose ses écrans pendant qu'on lui parle.</p>
-  <p>Le speaker dit « Prépare la release 3.4 ». Un modèle vocal temps réel confie la demande à un orchestrateur, qui appelle trois agents. Les agents décrivent l'interface en JSON (protocole A2UI) et Flutter l'affiche avec son propre catalogue de widgets. Le cas d'usage, « Release Copilot », aide à décider si une release mobile peut sortir, sur des données fictives.</p>
-  <p>Ce site accompagne le talk. Le code, les slides et la documentation sont dans le <a href="https://github.com/b-fontaine/ai_voice_ui">dépôt GitHub</a>.</p>
+  <p>Le speaker dit « Prépare la release 3.4 ». Un modèle vocal temps réel confie la demande à un orchestrateur, qui appelle trois agents. Les agents décrivent l'interface en JSON (protocole A2UI, version 1.0) et Flutter l'affiche avec son propre catalogue de widgets, à l'aide des paquets <code>a2ui_core</code> et <code>a2ui_flutter</code>. Le cas d'usage, « Release Copilot », aide à décider si une release mobile peut sortir, sur des données fictives.</p>
+  <p>Ce site accompagne le talk. Il décrit le dépôt tel qu'il est après les mises à jour de décembre 2026. Le code, les slides et la documentation sont dans le <a href="https://github.com/b-fontaine/ai_voice_ui">dépôt GitHub</a>.</p>
 </header>
 
 <section aria-labelledby="h-flux">
@@ -94,7 +94,7 @@ footer p{color:var(--faint);margin:0 0 4px}
     <li><div><h3>Lire l'architecture</h3>
       <p>La <a href="https://github.com/b-fontaine/ai_voice_ui/blob/main/product/architecture/overview.md">vue d'ensemble</a> explique où tourne chaque composant. Le <a href="https://github.com/b-fontaine/ai_voice_ui/blob/main/product/README.md">guide de la documentation produit</a> propose un parcours par profil : développeur Flutter, développeur backend, agent IA.</p></div></li>
     <li><div><h3>Ouvrir le code cité dans les schémas</h3>
-      <p>Chaque étape des schémas donne ses fichiers. L'app est dans <code>apps/</code> et <code>packages/</code>, l'orchestrateur et les agents dans <code>backend/</code>, le catalogue de composants partagé dans <code>contracts/a2ui/genesis/v1/</code>.</p></div></li>
+      <p>Chaque étape des schémas donne ses fichiers. L'app est dans <code>apps/</code> et <code>packages/</code>, l'orchestrateur et les agents dans <code>backend/</code>, le catalogue de composants partagé dans <code>contracts/a2ui/genesis/v2/</code>.</p></div></li>
     <li><div><h3>Lancer la démo chez soi</h3>
       <p>Les commandes sont plus bas. Un contrôle sans micro ni coût permet de vérifier l'installation avant d'ouvrir une vraie session vocale.</p></div></li>
   </ol>
