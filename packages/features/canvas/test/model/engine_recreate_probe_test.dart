@@ -95,7 +95,7 @@ void main() {
       states = <CanvasState>[];
       // Scénario embarqué : la forme du fil suit le journal (spec 024, C3).
       gate = A2uiGate(
-        policy: const A2uiWirePolicy.recorded(<GenesisWire>[
+        policy: A2uiWirePolicy.recorded(const <GenesisWire>[
           GenesisWire.v10,
           GenesisWire.legacyV09,
         ]),

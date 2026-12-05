@@ -79,14 +79,7 @@ class A2uiGate {
 
   static GenesisWire _initialWire(A2uiWirePolicy policy) => switch (policy) {
     LiveWirePolicy(:final GenesisWire wire) => wire,
-    RecordedWirePolicy(:final List<GenesisWire> admitted) =>
-      admitted.isEmpty
-          ? throw ArgumentError.value(
-              policy,
-              'policy',
-              'aucune forme du fil admise',
-            )
-          : admitted.first,
+    RecordedWirePolicy(:final List<GenesisWire> admitted) => admitted.first,
   };
 
   static GenesisMessageValidator _validatorFor(GenesisWire wire) =>

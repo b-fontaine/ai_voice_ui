@@ -10,7 +10,7 @@ import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 const A2uiMessages _m = A2uiMessages();
 const A2uiMessages _legacy = A2uiMessages(GenesisWire.legacyV09);
 const A2uiWirePolicy _live = A2uiWirePolicy.live(GenesisWire.v10);
-const A2uiWirePolicy _recorded = A2uiWirePolicy.recorded(<GenesisWire>[
+final A2uiWirePolicy _recorded = A2uiWirePolicy.recorded(const <GenesisWire>[
   GenesisWire.v10,
   GenesisWire.legacyV09,
 ]);

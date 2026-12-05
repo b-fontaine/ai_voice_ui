@@ -15,9 +15,13 @@ sealed class A2uiWirePolicy {
   /// [admitted], quel que soit son verdict ; un message d'une autre version
   /// est ensuite refusé `bad_version`. La remise à vide déverrouille : le
   /// rejeu du même journal reverrouille à l'identique (pdr-0066, mêmes
-  /// verdicts). [admitted] n'est pas vide et ses versions sont distinctes.
-  const factory A2uiWirePolicy.recorded(List<GenesisWire> admitted) =
+  /// verdicts). Lève [ArgumentError] si [admitted] est vide ou si deux de
+  /// ses formes ont la même version.
+  factory A2uiWirePolicy.recorded(Iterable<GenesisWire> admitted) =
       RecordedWirePolicy;
+
+  /// Versions A2UI admises par la politique.
+  Set<String> get versions;
 }
 
 /// Voir [A2uiWirePolicy.live].
@@ -26,6 +30,9 @@ final class LiveWirePolicy extends A2uiWirePolicy {
 
   /// Seule forme admise.
   final GenesisWire wire;
+
+  @override
+  Set<String> get versions => <String>{wire.version};
 
   @override
   bool operator ==(Object other) =>
@@ -40,11 +47,34 @@ final class LiveWirePolicy extends A2uiWirePolicy {
 
 /// Voir [A2uiWirePolicy.recorded].
 final class RecordedWirePolicy extends A2uiWirePolicy {
-  const RecordedWirePolicy(this.admitted);
+  /// Voir [A2uiWirePolicy.recorded].
+  RecordedWirePolicy(Iterable<GenesisWire> admitted)
+    : admitted = List<GenesisWire>.unmodifiable(admitted) {
+    if (this.admitted.isEmpty) {
+      throw ArgumentError.value(
+        this.admitted,
+        'admitted',
+        'aucune forme du fil admise',
+      );
+    }
+    if (versions.length != this.admitted.length) {
+      throw ArgumentError.value(
+        this.admitted,
+        'admitted',
+        'deux formes du fil ont la même version',
+      );
+    }
+  }
 
-  /// Formes admises, dans l'ordre de préférence ; la première sert à juger
-  /// les messages reçus avant tout verrouillage.
+  /// Formes admises (non modifiables, jamais vides, versions distinctes),
+  /// dans l'ordre de préférence ; la première sert à juger les messages reçus
+  /// avant tout verrouillage.
   final List<GenesisWire> admitted;
+
+  @override
+  Set<String> get versions => <String>{
+    for (final GenesisWire wire in admitted) wire.version,
+  };
 
   /// Forme admise dont la version est [version], ou `null`.
   GenesisWire? wireFor(Object? version) {

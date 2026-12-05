@@ -16,7 +16,7 @@ import 'package:genesis_canvas/app/config/genesis_config.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart'
     show CatalogImplementation, ComponentImplementation;
 import 'package:genesis_canvas/app/di/injection.dart';
-import 'package:genesis_canvas/app/scenario/a2ui_wire_policy_of.dart';
+import 'package:genesis_canvas/app/a2ui/a2ui_wire_policy_of.dart';
 import 'package:genesis_canvas/app/scenario/scenario_player.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
 import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;

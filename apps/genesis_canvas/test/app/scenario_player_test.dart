@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genesis_canvas/app/config/genesis_config.dart';
-import 'package:genesis_canvas/app/scenario/a2ui_wire_policy_of.dart';
+import 'package:genesis_canvas/app/a2ui/a2ui_wire_policy_of.dart';
 import 'package:genesis_canvas/app/scenario/scenario_player.dart';
 import 'package:shared_core/shared_core.dart';
 
