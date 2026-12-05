@@ -7,7 +7,7 @@
 | Go | `backend/<module>` | domaine / port / adaptateur | … |
 
 ## Contrats
-<!-- Ports, messages (A2UI v0.9, A2A, canal app ↔ backend), events/states Bloc, configuration injectée. -->
+<!-- Ports, messages (A2UI v1.0, A2A, canal app ↔ backend), events/states Bloc, configuration injectée. -->
 
 ## Références
 - `product/architecture/<page>.md` § …
