@@ -10,7 +10,7 @@ tags: [au-dela, hors-perimetre, evolutions, roadmap]
 ---
 # Au-delà du talk : pistes hors périmètre MVP
 
-**En bref.** Pistes d'évolution après J9. **Toutes sont hors périmètre du MVP** ([pdr-0001](../decisions/pdr-0001-conference-demo-deliverable.md), [pdr-0004](../decisions/pdr-0004-mvp-three-acts.md)) : aucune ne doit consommer d'effort avant le talk sans décision explicite du porteur. Chaque piste retenue fera l'objet d'un PDR via le skill `product-decide`.
+**En bref.** Pistes d'évolution après J9. **Toutes sont hors périmètre du MVP** ([pdr-0001](../decisions/pdr-0001-conference-demo-deliverable.md), [pdr-0004](../decisions/pdr-0004-mvp-three-acts.md)) : aucune ne doit consommer d'effort avant le talk sans décision explicite du porteur. Chaque piste retenue fera l'objet d'un PDR via le skill `product-decide`. Après le talk, le porteur a engagé la mise à jour du dépôt ([pdr-0092](../decisions/pdr-0092-post-talk-update-scope-and-order.md), fonctionnalités 020 à 025, suivies dans [roadmap.md](roadmap.md) § « Après le talk ») ; parmi les pistes ci-dessous, seul le passage à A2UI v1.0 en relevait (fait par 022 et 024). Les montées de Flutter (021) et du modèle voix (023) n'y figuraient pas.
 
 | Piste | Ce que ça apporte | Ce que ça demande | Source / lien | Statut |
 |---|---|---|---|---|
