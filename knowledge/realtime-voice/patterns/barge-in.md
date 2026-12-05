@@ -3,7 +3,7 @@ id: rt-barge-in
 title: Interruption / barge-in — comportement par fournisseur
 tags: [pattern, barge-in, interruption, vad, audio]
 status: verified
-updated: 2026-10-29
+updated: 2026-12-05
 sources: [https://developers.openai.com/api/docs/guides/realtime-conversations, https://developers.openai.com/api/docs/guides/live-conversations.md, https://ai.google.dev/gemini-api/docs/live-guide]
 links: [rt-gpt-live-output-level, rt-echo-cancellation, rt-gemini-audio-vad, rt-gpt-live-delegation, rt-openai-realtime-vs-live, ux-voice-multimodal]
 ---
@@ -17,7 +17,7 @@ links: [rt-gpt-live-output-level, rt-echo-cancellation, rt-gemini-audio-vad, rt-
   - essai réel avec une personne (Chrome et Firefox, `echoCancellation: true`, enceintes du PC) : le porteur a signalé un **décalage perceptible** entre son interruption et l'arrêt de la voix, puis **60 s de parole continue de l'IA sans auto-interruption** ni transcript parasite côté micro. Un seul essai, une machine, AEC du navigateur ; `flutter_webrtc` sous Linux **non testé**.
 - **Realtime + WebRTC :** le serveur tronque lui-même l'audio non joué. Événements à suivre :
   - `input_audio_buffer.speech_started`,
-  - `response.cancelled`.
+  - `response.done` avec `response.status: "cancelled"` (il n'existe pas d'événement `response.cancelled` : correction du 2026-12-05, d'après [[rt-openai-realtime-vs-live]]).
   - En push-to-talk : `output_audio_buffer.clear`.
 - **Gemini Live (WebSocket) :** `LiveServerContent.interrupted == true`. Le **client** doit couper la lecture et **vider son buffer PCM**, sinon l'IA « continue de parler » à partir du tampon.
 
