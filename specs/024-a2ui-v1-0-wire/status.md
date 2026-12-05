@@ -1,9 +1,9 @@
 # 024 — État
 
-- **Étape** : Revue
-- **Tentatives** : 0/3
-- **Tâche en cours** : —
-- **Fichiers touchés** (tâche en cours) : —
+- **Étape** : Refactorisation
+- **Tentatives** : 1/3
+- **Tâche en cours** : lots F1 (R1 Dart, R4, R6) et G (R7, R8) ; fixtures R1 ajoutées au contrat, non committées (rouges côté Dart jusqu'à F1)
+- **Fichiers touchés** (tâche en cours) : `contracts/a2ui/genesis/v2/invalid/{create_inline_metadata,create_extra_key_bad_surface_id}.jsonl`, `expected.json` ; F1 : `packages/entities/catalog/**`, `packages/features/canvas/**` ; G : `backend/orchestrator/**`
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)
 - **Dépend de** : 022
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Revue | `architect-reviewer` (Opus, mode CODE) : **À REFACTORISER**, aucun bloquant ; R1 à R3 majeures, R4 à R8 mineures ; 3 points à remonter (PDR de T80) | rapport ci-dessous |
 | 2026-12-05 | TDD → terminé (T90) | `gate.sh --full` **vert, 70 contrôles** (acceptation Go et Flutter comprises) sur arbre propre (`dbc96dd`). Reste T80 (docs, à la clôture). Prochaine étape : revue de code (`architect-reviewer`, mode CODE) | `.omc/state/loop/gates/20261205-022550-full.log` |
 | 2026-12-05 | TDD (T25, T26) | T25 : exemples du Widgetbook = copies exactes de `v2/examples`, hôte sur `defaultCatalogId` et `GenesisEngine(catalogs: [genesisCatalog()])`, README corrigé. **Rouge d'abord** : 6 copies périmées (`version":"v0.9"`), puis 23 refus moteur (exemples 1.0 sur `legacyCatalogId`) ; Widgetbook 119/119. T26 : aucun commentaire ne décrit encore le fil en v0.9 ; restes justifiés : `GenesisWire.legacyV09`, `genesisCatalogV09`, politique `recorded`, décodeur et source à versions admises, `act1-replay-v09.jsonl`, contrat v1 des fixtures, support d'acceptation de W-02/E-01, tests du rejeu v0.9 ; hors sujet : l'id du catalogue de base `a2ui.org/specification/v0_9` dans 5 tests qui ne valident pas `genesis` | `.omc/state/loop/gates/20261205-022444-unit-flutter.log` |
 | 2026-12-05 | TDD (T23, T24) | T23 : `A2uiWirePolicy` scellée (`live`, `recorded`), injectée dans `A2uiGate(policy:)` ; verrou au premier message de version admise, `reset()` déverrouille, compensations à la version en vigueur ; paquet de test `testing/a2ui_messages` (constructeur commun de messages, ajouté au workspace). T24 : page à `catalogs` + `wirePolicy` (plus de `catalog.id`) ; `a2uiWirePolicyOf(config, recorded: scenario != null)` ; moteur `[genesisCatalog(config.catalogId), genesisCatalogV09()]` ; faux backend en v1.0 (`ContractFixtures` v2, `a2uiVersion` reliée au contrat) ; `gen_replay.dart --contract v1|v2` : les 4 scénarios régénérés en v1.0 (les anciens étaient octet pour octet la sortie du script sur v1) et `act1-replay-v09.jsonl` (= ancien `act1-replay`). **Rouge d'abord** : `Type 'A2uiWirePolicy' not found` puis 4 tests de verrou/rejeu/compensation ; dérivation : 5 échecs (`"version":"v0.9"`, `existsSync false`). **Acceptation Flutter : 143/143** (W-01 à W-04, E-01, E-02 compris) ; le test Go `TestValidateAcceptsReplayAct1` repasse au vert : **`gate --unit go` de nouveau vert** | `.omc/state/loop/gates/20261205-021820-unit-flutter.log`, `…022029-unit-go.log` |
@@ -37,6 +38,18 @@
 - [x] **P6** `check-compose.sh` ne vérifie que l'ancre : contrôle « défaut finit par `/v2` » ; couplage avec A5e (`genesis_config_test.dart:108`) → T13 et T20 dans le même commit ; `tools/demo/run.sh:19` (T13).
 - [x] **P7** C2 acceptable mais spec à amender (fait) ; constantes reliées au contrat par test ; utilitaire de chemin du contrat dans ~14 tests Go ; ~35 tests Flutter à `'v0.9'` → constructeur commun dès T23/T24.
 - [x] **P8** Extension A2A v1.0 : garder notre format de part, changer URI et carte, binding en tableau listé comme non adopté (T11, T80) ; PDR qui remplace pdr-0096 D1 **et D6** ; reconfirmations pdr-0053 et pdr-0096 ; `docs/` (T80).
+### Revue de code (2026-12-05) — VERDICT : À REFACTORISER (aucun bloquant)
+Conformes : version unique par pile Go reliée au contrat ; clés fermées (`bodyKeys`, `_bodyKeys`) ; `value` obligatoire ; `@…` sur composant ; `@path` exact ; `catalogId` absent → `bad_catalog` ; parité Dart v2 puis v1 ; `A2uiWirePolicy` injectée depuis la racine, verrou, `reset()`, compensations, mêmes verdicts au rejeu ; `A2uiReplaySource` ; `GenesisEngine(catalogs:)` strict ; aucun Cubit, `getIt` hors racine, `skip`, `.only`, TODO.
+- [ ] **R1 (majeure, Go + Flutter)** Ordre des codes divergent : Go ferme les clés du corps avant `surfaceId`, Dart après (`genesis_message_validator.dart:159-166` / `validator.go:254-262`) ; `{"surfaceId":"a b",…,"metadata":{}}` → Go `bad_operation`, Dart `bad_surface_id`. → Dart : clés fermées juste après `body is! Map` ; fixtures `create_inline_metadata`, `create_extra_key_bad_surface_id` (`bad_operation`).
+- [ ] **R2 (majeure, Flutter)** Deux sources de l'id de catalogue : en `recorded`, le validateur exige `GenesisWire.v10.catalogId` (constante) mais le moteur reçoit `genesisCatalog(config.catalogId)` → scénario 1.0 accepté puis refusé par le moteur si `GENESIS_CATALOG_ID` ≠ défaut ; en `live`, `genesisCatalogV09()` inutile. → `genesisCatalogsOf(policy)` (fichier déplacé en `app/a2ui/`), tests live/recorded.
+- [ ] **R3 (majeure, Flutter)** `testing/a2ui_messages` dépend de `entity_catalog` : `shared/backend_channel` (dev) en dépend donc transitivement, contournant « `shared/*` ne dépend pas d'`entities/*` » ; même latéralité pour `entities/session`. → retirer la dépendance de `backend_channel` (`data` opaque), étendre `workspace_dependency_rules_test.dart` à la fermeture via `testing/*`, messages locaux pour `entities/session`.
+- [ ] **R4 (mineure, Flutter)** `GenesisWire.v10.version` est un second littéral `'1.0'` non relié au contrat. → `genesis_contract_test` : `v10`/`legacyV09` (version, clé de liaison) égaux à `v2`/`v1` `catalog.json` ; `A2uiDecoder.version == GenesisWire.v10.version` (test canvas).
+- [ ] **R5 (mineure, Flutter)** Invariants de `RecordedWirePolicy` non contrôlés à la construction (`const`, liste modifiable) ; `switch` mort dans l'app. → constructeur qui refuse liste vide et versions en double, `List.unmodifiable`, `versions` getter, suppression du `throw` de `_initialWire`.
+- [ ] **R6 (mineure, Flutter)** `genesisCatalogV09({catalogId})` : paramètre inutilisé, contraire à C3. → sans paramètre.
+- [ ] **R7 (mineure, Go, défaut antérieur à 024)** `validator.go:243` recopie une clé reçue (`%q`) dans `Detail`, journalisé. → message fixe + test sans la clé.
+- [ ] **R8 (mineure, Go)** Commentaire périmé `orchestrate_a2ui_version_test.go:20-22` (« le contrat v2 n'existe pas encore »).
+**Conflits avec une décision (pas de code)** : pdr-0096 D1/D6 à remplacer explicitement par la PDR de T80 avant toute fusion (`strict` reconfirmé pour deux catalogues) ; version absente du panneau du protocole (tranché pdr-0062) : à inscrire dans une **PDR acceptée** (T80) et à signaler au porteur ; `AGENTS.md` à signaler (T80).
+
 Réponses : C2 acceptable (propriété du format, pas un réglage de déploiement) ; un catalogue par version vérifié (`processor.dart:1250-1268`, `semver.dart:128-150`) ; `sendDataModel` valide en 1.0 ; `too_large.jsonl` reste > 64 Kio ; journal JSONL du backend indépendant de la version.
 
 ## Questions pour le porteur
