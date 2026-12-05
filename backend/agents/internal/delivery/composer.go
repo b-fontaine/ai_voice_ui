@@ -99,7 +99,7 @@ func composeAction(req kit.Request, ds dataset.Dataset) (kit.Composition, error)
 	if !slices.Contains(req.ActiveSurfaces, "checklist") {
 		return kit.Composition{}, fmt.Errorf("%w : surface checklist absente", kit.ErrOutOfScope)
 	}
-	msg := map[string]any{"version": "v0.9", "updateDataModel": map[string]any{
+	msg := map[string]any{"version": kit.A2UIVersion, "updateDataModel": map[string]any{
 		"surfaceId": "checklist", "path": "/checklist/decisionStatus", "value": dec.Status,
 	}}
 	return kit.Composition{

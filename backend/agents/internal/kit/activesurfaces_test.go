@@ -45,9 +45,9 @@ func (m *surfaceComposer) Compose(ctx context.Context, req kit.Request, _ datase
 		}
 	}
 	if create {
-		msgs = append(msgs, map[string]any{"version": "v0.9", "createSurface": map[string]any{"surfaceId": surface, "catalogId": catalogID}})
+		msgs = append(msgs, map[string]any{"version": kit.A2UIVersion, "createSurface": map[string]any{"surfaceId": surface, "catalogId": catalogID}})
 	}
-	msgs = append(msgs, map[string]any{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": surface, "path": "/a", "value": "x"}})
+	msgs = append(msgs, map[string]any{"version": kit.A2UIVersion, "updateDataModel": map[string]any{"surfaceId": surface, "path": "/a", "value": "x"}})
 	m.mu.Lock()
 	m.creates = append(m.creates, create)
 	m.actives = append(m.actives, req.ActiveSurfaces)

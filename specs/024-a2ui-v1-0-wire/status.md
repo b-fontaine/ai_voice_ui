@@ -1,9 +1,9 @@
 # 024 — État
 
 - **Étape** : TDD
-- **Tentatives** : 0/3
-- **Tâche en cours** : —
-- **Fichiers touchés** (tâche en cours) : —
+- **Tentatives** : 1/3
+- **Tâche en cours** : T20 (T13 prêt, non committé : part avec T20, P6)
+- **Fichiers touchés** (tâche en cours) : T13 : `backend/check-compose.sh`, `docker-compose.yaml`, `tools/demo/run.sh` ; T20 : `packages/entities/catalog/**`, `apps/genesis_canvas/test/app/genesis_config_test.dart`
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)
 - **Dépend de** : 022
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | TDD (T11) | Go agents : `kit.A2UIVersion = "1.0"` reliée au `protocolVersion` du contrat v2 (test) ; `SurfaceMessages`/`SurfaceSkeleton` en `"1.0"` et `data: {"@path"}` ; décision de Livraison en v1.0 ; carte : extension `…/a2ui/v1.0` (format des parts inchangé) ; utilitaire `internal/contracttest` (fin du chemin `v1` codé en dur). **Rouge d'abord** : `TestQualityMessagesMatchFixtures` (`data:map[path:/kpi] version:v0.9`, attendu `@path`/`1.0`), `TestAgentCard`, `TestA2UIVersionIsTheContractProtocolVersion`. T02 agents vert ; `grep v0.9 backend/agents` = 0 | `.omc/state/loop/gates/20261205-014726-unit-go.log` |
 | 2026-12-05 | TDD (T10) | `contracts/a2ui/genesis/v2/` généré par script (scratchpad `t10/gen_v2.py`) : seules `version` et la valeur de `data` changent ; contrôle par transformation inverse : les 31 `.jsonl` v2 redonnent v1 octet pour octet ; `catalog.json` : `version: v2`, `protocolVersion: 1.0`, 6 liaisons `@path` (les `dataModel.path` inchangés) ; 8 fixtures négatives nouvelles (P1, P5) et `expected.json` (21 entrées) ; `too_large.jsonl` = 66 091 octets ; `README.md` (clés fermées) ; `v1/` intact | `git status contracts/a2ui/genesis/v1` vide |
 | 2026-12-05 | Gherkin (T01) | Flutter : `test/acceptance/fil_a2ui_v1.feature` (W-01 à W-04) et `moteur_a2ui.feature` (E-01 réécrit, E-02 en v1.0), `support/wire_harness.dart`, 10 steps, `harness.dart` (`errorSink`). **Rouge attendu** (137 verts, exactement 6 rouges) : W-01 8 messages v0.9 retenus (`genesis/v1`, `path`) ; W-02 `Rejeu impossible : Unable to load asset` (même suite vérifiée verte sur `act1-replay`) ; W-03 `bad_version` au lieu de `bad_catalog` ; W-04 et E-02 `bad_version` au lieu de `bad_operation` ; E-01 surface `kpi` affichée. **Choix (pdr-0062, détail d'interface)** : le panneau retire la clé `version` (`ProtocolFeedBloc._compactJson`) ; la spec exclut tout changement visuel, donc W-01 lit la version par le `catalogId` v2 et la clé `@path` ; aucun affichage de la version ajouté | `.omc/state/loop/gates/20261205-014144-unit-flutter.log` |
 | 2026-12-05 | Gherkin (T02) | Go : `agents/acceptance/a2ui_v1_wire_test.go` (acte 1 des trois agents et décision de Livraison en `"1.0"`, `data: {"@path"}`) et `orchestrator/acceptance/orchestrate_a2ui_version_test.go` (B3ter : `v0.9` refusé `bad_version`, compensation `deleteSurface` 1.0, flux 1.0 relayé) ; helper `startDelegatingAppLogged`. **Rouge attendu** : `version = v0.9, attendu "1.0"`, `data = map[path:/kpi]` ; `message A2UI v0.9 relayé` ; `bad_version: version attendue v0.9` sur le flux 1.0. À T14 : `genesisCatalogID` des deux paquets d'acceptation → `…/genesis/v2` | `.omc/state/loop/gates/20261205-013819-unit-go.log` |
