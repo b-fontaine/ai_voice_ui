@@ -8,7 +8,7 @@
 # (liste blanche) et les agents (createSurface).
 # Valeur par défaut PROVISOIRE : l'identifiant définitif du catalogue Genesis est
 # une question ouverte du porteur (Q-44).
-x-a2ui-catalog: &a2ui_catalog ${A2UI_CATALOG_ID:-https://genesis-canvas.example/a2ui/catalogs/genesis/v1}
+x-a2ui-catalog: &a2ui_catalog ${A2UI_CATALOG_ID:-https://genesis-canvas.example/a2ui/catalogs/genesis/v2}
 
 # Compositeur LLM (pdr-0074). La passerelle interne de l'orchestrateur est le seul point de sortie vers
 # le modèle ; les agents l'appellent par l'adresse FIXE de l'orchestrateur sur le réseau `agents`

@@ -20,7 +20,7 @@ class _FakeBundle extends CachingAssetBundle {
   }
 }
 
-const _catalog = GenesisContract.defaultCatalogId;
+const _catalog = GenesisContract.legacyCatalogId;
 
 const _replay =
     '''

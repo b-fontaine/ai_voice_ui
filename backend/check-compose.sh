@@ -109,8 +109,15 @@ for label, url in (
           "orchestrator : AGENTS doit contenir la carte " + label)
 
 # A8 f : composants autorisés = exactement le catalogue Genesis J3, jamais Column ni Text.
-with open("contracts/a2ui/genesis/v1/catalog.json", encoding="utf-8") as fh:
+with open("contracts/a2ui/genesis/v2/catalog.json", encoding="utf-8") as fh:
     catalog = json.load(fh)
+# Spec 024 (revue du plan P6) : le catalogId par défaut nomme la version du contrat lu
+# (pdr-0055 : une évolution incompatible crée .../v2).
+raw_catalog_id = str(env.get("A2UI_CATALOG_ID", ""))
+if raw_catalog_id.startswith("${A2UI_CATALOG_ID:-") and raw_catalog_id.endswith("}"):
+    raw_catalog_id = raw_catalog_id[len("${A2UI_CATALOG_ID:-"):-1]
+check(raw_catalog_id.endswith("/" + str(catalog.get("version", ""))),
+      "A2UI_CATALOG_ID (defaut) doit se terminer par /" + str(catalog.get("version", "")) + " (version du catalogue genesis)")
 catalog_components = catalog["components"]  # liste blanche J3, pas catalogComponents (étagère de l app)
 raw_components = str(env.get("A2UI_COMPONENTS", ""))
 default_components = raw_components
@@ -118,7 +125,7 @@ if default_components.startswith("${A2UI_COMPONENTS:-") and default_components.e
     default_components = default_components[len("${A2UI_COMPONENTS:-"):-1]
 listed = [c.strip() for c in default_components.split(",") if c.strip()]
 check(listed == catalog_components,
-      "A2UI_COMPONENTS (defaut) doit etre exactement la liste components du catalogue genesis/v1")
+      "A2UI_COMPONENTS (defaut) doit etre exactement la liste components du catalogue genesis/v2")
 check("Column" not in listed and "Text" not in listed,
       "A2UI_COMPONENTS ne doit contenir ni Column ni Text")
 check(bool(env.get("A2UI_ALLOWED_PROPS")), "orchestrator : A2UI_ALLOWED_PROPS requis")
@@ -141,9 +148,9 @@ for definition in definitions.values():
     catalog_props.update(definition.get("properties", []))
     catalog_binding.update((definition.get("binding") or {}).keys())
 check(default_of("A2UI_ALLOWED_PROPS") == catalog_props,
-      "A2UI_ALLOWED_PROPS (defaut) doit egaler l union des properties du catalogue genesis/v1")
+      "A2UI_ALLOWED_PROPS (defaut) doit egaler l union des properties du catalogue genesis/v2")
 check(default_of("A2UI_BINDING_PROPS") == catalog_binding,
-      "A2UI_BINDING_PROPS (defaut) doit egaler l union des cles binding du catalogue genesis/v1")
+      "A2UI_BINDING_PROPS (defaut) doit egaler l union des cles binding du catalogue genesis/v2")
 
 # R4 : sous-chemins inscriptibles de updateDataModel = ceux du catalogue (chemin:type, égalité d ensembles).
 catalog_writable = set()
@@ -151,7 +158,7 @@ for definition in definitions.values():
     for path, typ in ((definition.get("dataModel") or {}).get("writableSubPaths") or {}).items():
         catalog_writable.add(path + ":" + typ)
 check(default_of("A2UI_WRITABLE_SUBPATHS") == catalog_writable,
-      "A2UI_WRITABLE_SUBPATHS (defaut) doit egaler les writableSubPaths du catalogue genesis/v1")
+      "A2UI_WRITABLE_SUBPATHS (defaut) doit egaler les writableSubPaths du catalogue genesis/v2")
 for name in agent_names:
     check("A2UI_WRITABLE_SUBPATHS" not in (services[name].get("environment") or {}),
           name + " : A2UI_WRITABLE_SUBPATHS ne concerne que l orchestrateur")

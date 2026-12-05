@@ -131,7 +131,7 @@ void main() {
 
           final rejected = <String>[];
           final gate = A2uiGate(
-            catalogId: GenesisContract.defaultCatalogId,
+            catalogId: GenesisContract.legacyCatalogId,
             onRejected: rejected.add,
           );
           addTearDown(gate.dispose);

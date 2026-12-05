@@ -7,13 +7,13 @@ import 'package:test/test.dart';
 /// Remonte jusqu'à la racine du dépôt (celle qui porte `contracts/`).
 Map<String, dynamic> _catalogJson() {
   var dir = Directory.current.absolute;
-  while (!File('${dir.path}/contracts/a2ui/genesis/v1/catalog.json')
+  while (!File('${dir.path}/contracts/a2ui/genesis/v2/catalog.json')
       .existsSync()) {
     final parent = dir.parent;
     if (parent.path == dir.path) throw StateError('contracts/ introuvable');
     dir = parent;
   }
-  final source = File('${dir.path}/contracts/a2ui/genesis/v1/catalog.json')
+  final source = File('${dir.path}/contracts/a2ui/genesis/v2/catalog.json')
       .readAsStringSync();
   return jsonDecode(source) as Map<String, dynamic>;
 }
@@ -40,7 +40,7 @@ void main() {
       expect(
         GenesisContract.boundPathOf(name),
         (((definition['binding'] as Map<String, dynamic>)['data']
-            as Map<String, dynamic>)['path']),
+            as Map<String, dynamic>)['@path']),
         reason: name,
       );
       expect(
@@ -146,9 +146,24 @@ void main() {
     },
   );
 
-  test('l identifiant de catalogue par défaut est celui de pdr-0055', () {
+  test(
+    'l identifiant de catalogue par défaut est le v2 de pdr-0055 (A2UI 1.0)',
+    () {
+      expect(
+        GenesisContract.defaultCatalogId,
+        'https://genesis-canvas.example/a2ui/catalogs/genesis/v2',
+      );
+      expect(
+        GenesisContract.defaultCatalogId,
+        endsWith('/${catalog['version']}'),
+      );
+      expect(catalog['protocolVersion'], '1.0');
+    },
+  );
+
+  test('l identifiant hérité (journaux v0.9) est le v1 de pdr-0055', () {
     expect(
-      GenesisContract.defaultCatalogId,
+      GenesisContract.legacyCatalogId,
       'https://genesis-canvas.example/a2ui/catalogs/genesis/v1',
     );
   });

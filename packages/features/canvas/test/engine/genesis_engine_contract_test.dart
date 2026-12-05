@@ -29,7 +29,7 @@ List<Map<String, Object?>> _example(String name) =>
         .where((String l) => l.trim().isNotEmpty)
         .map(
           (String l) => jsonDecode(
-            l.replaceAll(r'${CATALOG_ID}', GenesisContract.defaultCatalogId),
+            l.replaceAll(r'${CATALOG_ID}', GenesisContract.legacyCatalogId),
           ) as Map<String, Object?>,
         )
         .toList();
@@ -50,7 +50,9 @@ List<Map<String, Object?>> _journal(String name) =>
 /// `ValidationConfig.strict`) ; rend toutes les erreurs vues, par `apply`
 /// et par `onError`.
 Future<List<String>> _run(List<Map<String, Object?>> messages) async {
-  final GenesisEngine engine = GenesisEngine(catalog: genesisCatalog());
+  final GenesisEngine engine = GenesisEngine(
+    catalog: genesisCatalog(catalogId: GenesisContract.legacyCatalogId),
+  );
   final List<String> errors = <String>[];
   engine.onError(
     (A2uiRendererError e) => errors.add('onError ${jsonEncode(e.toJson())}'),

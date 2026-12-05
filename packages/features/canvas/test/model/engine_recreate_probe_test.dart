@@ -87,14 +87,16 @@ void main() {
         'reviews',
         'checklist',
       ];
-      engine = GenesisEngine(catalog: genesisCatalog());
+      engine = GenesisEngine(
+        catalog: genesisCatalog(catalogId: GenesisContract.legacyCatalogId),
+      );
       bloc = CanvasBloc(engine);
       input = StreamController<SessionEvent>.broadcast();
       rejected = <String>[];
       engineErrors = <String>[];
       states = <CanvasState>[];
       gate = A2uiGate(
-        catalogId: GenesisContract.defaultCatalogId,
+        catalogId: GenesisContract.legacyCatalogId,
         onRejected: rejected.add,
       );
       final a2ui.Subscription errors = engine.onError(

@@ -16,7 +16,7 @@ PROJECT="${DEMO_PROJECT:-genesis-demo}"
 PORT="${DEMO_PORT:-8090}"
 NET="${DEMO_NET:-172.30.78}"
 CATALOG_ID="$(sed -n 's/^x-a2ui-catalog: &a2ui_catalog \${A2UI_CATALOG_ID:-\(.*\)}$/\1/p' "$ROOT/docker-compose.yaml")"
-CATALOG_ID="${A2UI_CATALOG_ID:-${CATALOG_ID:-https://genesis-canvas.example/a2ui/catalogs/genesis/v1}}"
+CATALOG_ID="${A2UI_CATALOG_ID:-${CATALOG_ID:-https://genesis-canvas.example/a2ui/catalogs/genesis/v2}}"
 OVERRIDE="$(mktemp --suffix=.yaml)"
 compose() { docker compose -p "$PROJECT" -f "$ROOT/docker-compose.yaml" -f "$OVERRIDE" "$@"; }
 

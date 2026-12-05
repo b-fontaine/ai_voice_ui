@@ -52,7 +52,7 @@ void main() {
     (tester) async {
       _demoScreen(tester);
       final clock = _CountingClock();
-      const catalog = GenesisContract.defaultCatalogId;
+      const catalog = GenesisContract.legacyCatalogId;
       await tester.pumpWidget(
         GenesisCanvasApp(
           config: const GenesisConfig(scenario: 'demo'),

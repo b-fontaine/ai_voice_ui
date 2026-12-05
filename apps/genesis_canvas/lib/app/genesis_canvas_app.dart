@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' as io;
 
+import 'package:entity_catalog/entity_catalog.dart' show GenesisWire;
 import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
 import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
@@ -107,7 +108,12 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         type: MaterialType.transparency,
         child: GenesisCanvasPage(
           getIt: _getIt,
-          catalog: genesisCatalog(catalogId: config.catalogId),
+          // Le canevas ne parle encore que A2UI v0.9 (décodeur, catalogue,
+          // scénarios embarqués, faux backend) : le catalogue v0.9 porte
+          // l'identifiant hérité `genesis` v1 (spec 024, C3). L'identifiant
+          // configuré (`config.catalogId`, `genesis` v2 par défaut) désigne
+          // le catalogue A2UI 1.0, que la composition reçoit avec la tâche T24.
+          catalog: genesisCatalog(catalogId: GenesisWire.legacyV09.catalogId),
           replay: _replay,
           onClosing: (closing) => _pageClosing = closing,
           snapshotFactory: (exitHandler) => SnapshotService(

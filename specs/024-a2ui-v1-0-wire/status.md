@@ -1,9 +1,9 @@
 # 024 — État
 
 - **Étape** : TDD
-- **Tentatives** : 1/3
-- **Tâche en cours** : T20 (T13 prêt, non committé : part avec T20, P6)
-- **Fichiers touchés** (tâche en cours) : T13 : `backend/check-compose.sh`, `docker-compose.yaml`, `tools/demo/run.sh` ; T20 : `packages/entities/catalog/**`, `apps/genesis_canvas/test/app/genesis_config_test.dart`
+- **Tentatives** : 0/3
+- **Tâche en cours** : —
+- **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)
 - **Dépend de** : 022
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | TDD (T13, T20) | T13 (session principale) : `check-compose.sh` lit `v2/catalog.json` et exige un défaut `A2UI_CATALOG_ID` en `/v2` (rouge : « doit se terminer par /v2 », puis vert) ; compose et `tools/demo/run.sh` en `…/genesis/v2`. T20 Flutter : `GenesisWire` (`v10`, `legacyV09`) ; `GenesisContract` sur v2, `legacyCatalogId` v1 ; `GenesisMessageValidator(wire:)` à version exacte, liaison `{bindingKey}`, clés du corps fermées dans les deux versions (`theme` refusé aussi en v0.9 : aucune fixture ne le porte), `value` obligatoire ; parité : 21 fixtures v2 en v1.0 + 13 fixtures v1 en v0.9. **Rouge d'abord** : A5e `Expected …/v2 Actual …/v1` ; 100 tests (`rejected(bad_version)` au lieu du code). **Transitoire** jusqu'à T24 : l'app et le gate restent en v0.9 sur le catalogue v1 (commentaire, pas de TODO) | `.omc/state/loop/gates/20261205-015357-unit-flutter.log` |
 | 2026-12-05 | TDD (T12, T14) | Go orchestrateur : `a2ui.Version = "1.0"` reliée au contrat ; clés du corps fermées (`bodyKeys`, `bad_operation`), `catalogId` absent → `bad_catalog`, `value` obligatoire, `@…` sur un composant → `bad_property`, liaison exactement `{"@path"}` ; `deleteSurface` du registre en 1.0 ; utilitaire `internal/contracttest` (`LegacyVersion()` lue dans `bad_version_v09.jsonl`) ; tous les tests portés, B3ter verts, acceptation Go verte (145,8 s) ; `grep v0.9 backend` = 0. **Rouge d'abord** : `undefined: a2ui.Version` ; fixtures v2 `bad_version` ; nouvelles fixtures acceptées à tort ; `TestValidateRejects` (clés en plus) `<nil>`. **Écart assumé** : `gate --unit go` ROUGE sur un seul test, `TestValidateAcceptsReplayAct1`, qui lit l'asset Flutter `act1-replay.jsonl` encore en v0.9 ; il repasse au vert avec T24 (asset régénéré). Committé quand même pour que la reprise après interruption ne restaure pas un travail juste (§ 0.3) ; aucune fusion avant `gate --full` vert | `.omc/state/loop/gates/20261205-015334-unit-go.log` (seul échec : l. 51) |
 | 2026-12-05 | TDD (T11) | Go agents : `kit.A2UIVersion = "1.0"` reliée au `protocolVersion` du contrat v2 (test) ; `SurfaceMessages`/`SurfaceSkeleton` en `"1.0"` et `data: {"@path"}` ; décision de Livraison en v1.0 ; carte : extension `…/a2ui/v1.0` (format des parts inchangé) ; utilitaire `internal/contracttest` (fin du chemin `v1` codé en dur). **Rouge d'abord** : `TestQualityMessagesMatchFixtures` (`data:map[path:/kpi] version:v0.9`, attendu `@path`/`1.0`), `TestAgentCard`, `TestA2UIVersionIsTheContractProtocolVersion`. T02 agents vert ; `grep v0.9 backend/agents` = 0 | `.omc/state/loop/gates/20261205-014726-unit-go.log` |
 | 2026-12-05 | TDD (T10) | `contracts/a2ui/genesis/v2/` généré par script (scratchpad `t10/gen_v2.py`) : seules `version` et la valeur de `data` changent ; contrôle par transformation inverse : les 31 `.jsonl` v2 redonnent v1 octet pour octet ; `catalog.json` : `version: v2`, `protocolVersion: 1.0`, 6 liaisons `@path` (les `dataModel.path` inchangés) ; 8 fixtures négatives nouvelles (P1, P5) et `expected.json` (21 entrées) ; `too_large.jsonl` = 66 091 octets ; `README.md` (clés fermées) ; `v1/` intact | `git status contracts/a2ui/genesis/v1` vide |

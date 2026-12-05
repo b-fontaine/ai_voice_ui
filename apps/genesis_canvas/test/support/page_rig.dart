@@ -25,7 +25,7 @@ import 'package:testing_voice_fakes/testing_voice_fakes.dart';
 import 'page_settings.dart';
 import 'replay_rig.dart' show withOverlay;
 
-const rigCatalog = GenesisContract.defaultCatalogId;
+const rigCatalog = GenesisContract.legacyCatalogId;
 
 /// Étapes de `_GenesisCanvasPageState._shutdown` bornées par
 /// `sessionCloseTimeout` : l'arrêt de la session (`stop`) puis sa libération

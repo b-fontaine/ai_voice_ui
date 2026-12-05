@@ -36,10 +36,20 @@ import 'canvas_event.dart';
 /// avant son écoute.
 /// La fin et les erreurs de la source sont relayées à [accepted] (le Bloc en
 /// déduit « rejeu terminé » ou « rejeu impossible »).
+///
+/// Forme du fil : A2UI v0.9 (version et liaison de
+/// [GenesisWire.legacyV09]) avec le `catalogId` reçu, celui de la
+/// configuration. La politique de version qui suit la source (A2UI 1.0 en
+/// direct, version verrouillée pour un journal enregistré) arrive avec la
+/// tâche T23 de la spec 024.
 class A2uiGate {
   A2uiGate({required String catalogId, this.onRejected})
     : _validator = GenesisMessageValidator(
-        catalogId: catalogId,
+        wire: GenesisWire(
+          version: GenesisWire.legacyV09.version,
+          catalogId: catalogId,
+          bindingKey: GenesisWire.legacyV09.bindingKey,
+        ),
         writableSubPaths: GenesisContract.writableSubPaths,
       );
 
