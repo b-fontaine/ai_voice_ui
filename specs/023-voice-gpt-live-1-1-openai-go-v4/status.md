@@ -1,6 +1,6 @@
 # 023 — État
 
-- **Étape** : Refactorisation
+- **Étape** : Vérification
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -27,6 +27,7 @@
 | 2026-12-05 | Revue | `architect-reviewer` (mode CODE) : **À REFACTORISER**, aucun bloquant, aucun conflit avec une décision ; R1 à R5 ci-dessous. Lots : A = R1 + R2 (`sideband.go`, observabilité) ; B = R3 + R4 + R5 (mineures Go) | rapport ci-dessous |
 | 2026-12-05 | Refactorisation | Lot A (R1, R2, `refactorer`) : ligne « événement sideband inconnu ignoré » en `Info` ; `resolve` renvoie un `bool` ; une trame `error` non rattachée (sans `client_event_id` ou arrivée après `AppendAckTimeout`) donne une ligne `Warn` avec `code` et `type` tronqués, jamais le message ; `truncateType` → `truncateLogValue`. Tests rouges d'abord : `sideband_unknown_test.go:60`, `:100`, `:117` (ligne invisible au niveau de production), `:157`, `:196` ; ajout de `TestCorrelatedSidebandErrorNotLoggedAsUncorrelated` (non-régression). Assertion `level=DEBUG` → `level=INFO` modifiée et justifiée ; caractérisation et HTTPS inchangés ; `plan.md`/`tasks.md` Debug → Info | `gate --unit go` vert : `.omc/state/loop/gates/20261205-010032-unit-go.log` |
 | 2026-12-05 | Refactorisation | Lot B (R3, R4, R5, `refactorer`) : `TestCharacterizeCreateSessionInstructionsVerbatim` (mutation `TrimSpace` → rouge `provider_characterization_test.go:170`, annulée) ; G-02 : sous-test « newOpenAI accepte la configuration », commentaire précisé ; commentaire `acceptance/llm_gateway_test.go:24-27` corrigé ; `OPENAI_BASE_URL` en `http` admise seulement vers `localhost`/IP de bouclage (`isLoopbackHost`), rejet rouge d'abord `config_gateway_test.go:144: OPENAI_BASE_URL="http://api.example.com/v1" accepté`, `TestConfigGateway_PlainHTTPBaseOnlyOnLoopback` ; `product/architecture/security.md` § Transport vers OpenAI mis à jour (session principale). `go test -race ./...` et `-tags acceptance ./...` verts | `gate --unit go` vert : `.omc/state/loop/gates/20261205-010505-unit-go.log` |
+| 2026-12-05 | Refactorisation → Vérification | R1 à R5 appliquées en 2 lots ; `gate --full` **vert**, 67 contrôles | `.omc/state/loop/gates/20261205-010554-full.log` |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
