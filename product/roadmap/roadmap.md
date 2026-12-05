@@ -82,7 +82,7 @@ Le talk a eu lieu le 2026-11-12. Le 2026-12-04, le porteur a demandé de remettr
 | 022 | `genui` (arrêté) remplacé par `a2ui_core` 0.10.0 + `a2ui_flutter` 0.6.0, fil v0.9 inchangé | [pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) | terminée, publiée ; Q-95 au porteur |
 | 023 | `gpt-live-1.1` par défaut, `openai-go` v4.2.0 | [pdr-0097](../decisions/pdr-0097-voice-model-gpt-live-1-1-default.md) | terminée ⚠️, publiée : **essai réel en attente de Q-97**, Q-99 ouverte |
 | 024 | Fil A2UI v1.0, catalogue `genesis/v2`, rejeu des journaux v0.9 conservé | [pdr-0098](../decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md) (remplace pdr-0096 D1 et D6) | terminée, publiée |
-| 025 | Slides (tag `talk-2026-11-12` de la version jouée), guide `docs/`, README, balayage de `product/` (documentaire) | aucune | **en cours** ; publiée seulement après l'essai réel de 023 (pdr-0097) |
+| 025 | Slides (tag `talk-2026-11-12` de la version jouée), guide `docs/`, README, balayage de `product/` (documentaire) | aucune | **terminée** le 2026-12-05, fusionnée sur `loop`, **non publiée** : publiée après l'essai réel de 023 (pdr-0097, Q-97), par T91 de `specs/025-post-talk-docs-and-slides/tasks.md` ; tag local `talk-2026-11-12` à pousser par le porteur |
 
 Pistes restantes (capacités A2UI v1.0 non adoptées, agent tiers, web et mobile…) : [beyond.md](beyond.md), toutes à décider par le porteur.
 

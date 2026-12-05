@@ -34,5 +34,5 @@ T10 à T12 partent de l'inventaire de `status.md` § Inventaire par slide, y com
 - [x] T84 `product_lint` et `kb_lint` à 0 erreur ; chaque `[id]` de `slides/src` et `docs/` correspond à un `id:` de `knowledge/` ou de `product/` ; `tools/loop/gate.sh --full` vert
 
 ## Clôture
-- [ ] T90 `status.md` et `progress.md` ; tableau « Après le talk » de `product/roadmap/roadmap.md` (025 terminée) ; fusion dans `loop` **sans** `publish.sh` ; `progress.md` : « publication depuis `loop` gelée : le prochain `publish.sh` emporte 025 ; faire T91 d'abord » ; état `Terminée — publication en attente de l'essai réel de 023 (Q-97)`
+- [x] T90 `status.md` et `progress.md` ; tableau « Après le talk » de `product/roadmap/roadmap.md` (025 terminée) ; fusion dans `loop` **sans** `publish.sh` ; `progress.md` : « publication depuis `loop` gelée : le prochain `publish.sh` emporte 025 ; faire T91 d'abord » ; état `Terminée — publication en attente de l'essai réel de 023 (Q-97)`
 - [ ] T91 (conditionnelle, après l'essai réel de 023) balayage de la zone voix ; « non validé en réel » et « ce qui reste » mis à jour (p05-15, 03, flux vocal, `product/`) ; repli `gpt-live-1` si l'essai est négatif (pdr-0097) ; badges Q-97 retirés si Q-97 est close ; puis `publish.sh`
