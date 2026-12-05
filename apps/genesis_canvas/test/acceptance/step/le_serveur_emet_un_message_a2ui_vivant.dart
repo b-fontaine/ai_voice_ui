@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
 import '../support/session_harness.dart';
 
@@ -13,13 +14,10 @@ Future<void> leServeurEmetUnMessageA2uiVivant(WidgetTester tester) async {
     backend.emit(
       session,
       'a2ui',
-      <String, Object?>{
-        'version': 'v0.9',
-        'createSurface': <String, Object?>{
-          'surfaceId': 'vivant',
-          'catalogId': backend.catalogId,
-        },
-      },
+      const A2uiMessages().createSurface(
+        'vivant',
+        catalogId: backend.catalogId,
+      ),
       agent: 'Qualité',
       task: 'task_vivant',
     );

@@ -87,14 +87,18 @@ void main() {
         'reviews',
         'checklist',
       ];
-      engine = GenesisEngine(catalogs: [genesisCatalogV09()]);
+      engine = GenesisEngine(catalogs: [genesisCatalog(), genesisCatalogV09()]);
       bloc = CanvasBloc(engine);
       input = StreamController<SessionEvent>.broadcast();
       rejected = <String>[];
       engineErrors = <String>[];
       states = <CanvasState>[];
+      // Scénario embarqué : la forme du fil suit le journal (spec 024, C3).
       gate = A2uiGate(
-        catalogId: GenesisContract.legacyCatalogId,
+        policy: const A2uiWirePolicy.recorded(<GenesisWire>[
+          GenesisWire.v10,
+          GenesisWire.legacyV09,
+        ]),
         onRejected: rejected.add,
       );
       final a2ui.Subscription errors = engine.onError(

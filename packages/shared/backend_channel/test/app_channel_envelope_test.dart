@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_backend_channel/shared_backend_channel.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 String _env({
   Object? v = 1,
@@ -67,7 +71,7 @@ void main() {
       AppChannelTypes.a2ui: _env(
         type: 'a2ui',
         data: {
-          'version': 'v0.9',
+          'version': _wire.version,
           'createSurface': {'surfaceId': 'quality'},
         },
         agent: 'Qualité',
@@ -94,9 +98,9 @@ void main() {
 
     test('a2ui garde data comme Map brute', () {
       final env = AppChannelEnvelope.parse(
-        _env(type: 'a2ui', data: {'version': 'v0.9', 'x': 1}),
+        _env(type: 'a2ui', data: {'version': _wire.version, 'x': 1}),
       );
-      expect(env.data, {'version': 'v0.9', 'x': 1});
+      expect(env.data, {'version': _wire.version, 'x': 1});
     });
 
     test('type inconnu accepté', () {

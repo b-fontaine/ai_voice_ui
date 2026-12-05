@@ -1,0 +1,16 @@
+name: testing_a2ui_messages
+description: Messages A2UI bruts au format du fil de Genesis Canvas (A2UI 1.0 par défaut), partagés par les tests.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: 3.14.0
+resolution: workspace
+
+dependencies:
+  entity_catalog:
+    path: ../../packages/entities/catalog
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  test: 1.32.0

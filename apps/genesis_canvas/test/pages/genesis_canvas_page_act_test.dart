@@ -14,6 +14,11 @@ import 'package:shared_core/shared_core.dart' show ReplayedMessage;
 import '../support/act_indicator_finder.dart';
 import '../support/page_rig.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// Avance automatique de l'indicateur d'acte (011, T24) : la page relie la
 /// surface `actions` (acte 2) et l'action acceptée (acte 3) au `StageBloc`.
 void main() {
@@ -26,7 +31,7 @@ void main() {
         'type': 'a2ui',
         'session': 's1',
         't_ms': 10,
-        'data': <String, Object?>{'version': 'v0.9', ...a2ui},
+        'data': <String, Object?>{'version': _wire.version, ...a2ui},
       };
 
   Map<String, Object?> createSurface(String id) => envelopeOf(<String, Object?>{

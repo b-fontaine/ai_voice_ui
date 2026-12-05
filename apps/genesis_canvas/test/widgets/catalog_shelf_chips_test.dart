@@ -11,13 +11,17 @@ import 'package:flutter_test/flutter_test.dart'
     show testWidgets;
 import 'package:genesis_canvas/widgets/catalog_shelf/catalog_shelf.dart';
 import 'package:shared_design_system/shared_design_system.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 /// Puces du catalogue (`.gc-chip`, FR-06, T33) : 30 points de haut, rayon
 /// `sm`, états inutilisé / utilisé, lueur `gc-flash` à la première utilisation.
 ValidatedEnvelope _update(String surface, String component) =>
     ValidatedEnvelope(
       raw: <String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'updateComponents': <String, Object?>{
           'surfaceId': surface,
           'components': <Object?>[

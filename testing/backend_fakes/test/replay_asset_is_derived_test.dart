@@ -4,31 +4,115 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_backend_fakes/testing_backend_fakes.dart';
 
-/// L'asset de rejeu de l'acte 1 est un artefact dérivé du contrat (A5d) : le
-/// script le produit et le fichier versionné lui est identique. Après un
-/// changement du contrat : `dart run tool/gen_replay.dart --out
-/// ../../apps/genesis_canvas/assets/replays/act1-replay.jsonl`.
-void main() {
-  test('l\'asset versionné est identique à la sortie du script', () async {
-    final genesis = await ContractFixtures.genesisDirectory();
-    // contracts/a2ui/genesis/v1 : la racine du dépôt est 4 niveaux au-dessus.
-    final root = genesis.parent.parent.parent.parent;
-    final asset = File.fromUri(
-      root.uri.resolve('apps/genesis_canvas/assets/replays/act1-replay.jsonl'),
-    );
-    expect(asset.existsSync(), isTrue, reason: 'asset de rejeu introuvable');
+// Les assets de rejeu sont des artefacts dérivés du contrat (A5d) : le
+// script les produit et les fichiers versionnés lui sont identiques. Après un
+// changement du contrat : `dart run tool/gen_replay.dart --scenario SCÉNARIO
+// [--contract v1] --out ../../apps/genesis_canvas/assets/replays/ASSET`.
+// Les quatre scénarios sont en A2UI 1.0 (contrat `genesis` v2) ;
+// `act1-replay-v09.jsonl` est l'acte 1 du contrat v1, journal A2UI v0.9
+// (spec 024, C4).
 
+/// Racine du dépôt : `contracts/a2ui/genesis/<v>` est 4 niveaux au-dessous.
+Future<Directory> _root() async =>
+    (await ContractFixtures.genesisDirectory()).parent.parent.parent.parent;
+
+/// Sortie standard de `tool/gen_replay.dart` avec [args].
+Future<String> _script(List<String> args) async {
+  final result = await Process.run('dart', <String>[
+    'run',
+    'tool/gen_replay.dart',
+    ...args,
+  ], workingDirectory: Directory.current.path);
+  expect(result.exitCode, 0, reason: '${result.stderr}');
+  return result.stdout as String;
+}
+
+void main() {
+  group('chaque asset versionné est identique à la sortie du script', () {
+    for (final (asset, args) in <(String, List<String>)>[
+      ('act1-replay.jsonl', <String>[]),
+      ('act2-replay.jsonl', <String>['--scenario', 'act2']),
+      ('act3-replay.jsonl', <String>['--scenario', 'act3']),
+      ('crashlist-replay.jsonl', <String>['--scenario', 'crashlist']),
+      ('act1-replay-v09.jsonl', <String>['--contract', 'v1']),
+    ]) {
+      test(asset, () async {
+        final file = File.fromUri(
+          (await _root()).uri.resolve(
+            'apps/genesis_canvas/assets/replays/$asset',
+          ),
+        );
+        expect(file.existsSync(), isTrue, reason: 'asset de rejeu introuvable');
+        expect(
+          file.readAsStringSync(),
+          await _script(args),
+          reason: 'asset périmé : régénérer avec tool/gen_replay.dart',
+        );
+      });
+    }
+  });
+
+  test('les scénarios embarqués sont en A2UI 1.0, liaison @path, catalogue '
+      'genesis v2', () async {
+    for (final text in <String>[
+      await ContractFixtures.act1ReplayJsonl(),
+      await ContractFixtures.act2ReplayJsonl(),
+      await ContractFixtures.act3ReplayJsonl(),
+      await ContractFixtures.crashlistReplayJsonl(),
+    ]) {
+      for (final line in const LineSplitter().convert(text)) {
+        final message =
+            (jsonDecode(line) as Map<String, Object?>)['message']! as Map;
+        expect(message['version'], '1.0');
+      }
+      expect(text, contains('"@path":'));
+      expect(text, isNot(contains('"data":{"path"')));
+      expect(text, contains(ContractFixtures.defaultCatalogId));
+      expect(text, isNot(contains(ContractFixtures.legacyCatalogId)));
+    }
+  });
+
+  test('act1-replay-v09 : même acte 1 en A2UI v0.9 sur le catalogue genesis '
+      'v1, mêmes horodatages et mêmes surfaces', () async {
+    final v10 = const LineSplitter()
+        .convert(await ContractFixtures.act1ReplayJsonl())
+        .map((l) => jsonDecode(l) as Map<String, Object?>)
+        .toList();
+    final v09 = const LineSplitter()
+        .convert(
+          await ContractFixtures.act1ReplayJsonl(
+            contract: GenesisContractDir.v1,
+          ),
+        )
+        .map((l) => jsonDecode(l) as Map<String, Object?>)
+        .toList();
+    expect(v09, hasLength(v10.length));
+    for (var i = 0; i < v09.length; i++) {
+      expect(v09[i]['t_ms'], v10[i]['t_ms']);
+      final old = v09[i]['message']! as Map<String, Object?>;
+      final current = v10[i]['message']! as Map<String, Object?>;
+      expect(old['version'], 'v0.9');
+      expect(
+        old.keys.where((k) => k != 'version'),
+        current.keys.where((k) => k != 'version'),
+      );
+    }
+    final text = await ContractFixtures.act1ReplayJsonl(
+      contract: GenesisContractDir.v1,
+    );
+    expect(text, contains(ContractFixtures.legacyCatalogId));
+    expect(text, contains('"data":{"path":'));
+    expect(text, isNot(contains('"@path"')));
+  });
+
+  test('une option de contrat inconnue est refusée', () async {
     final result = await Process.run('dart', <String>[
       'run',
       'tool/gen_replay.dart',
+      '--contract',
+      'v9',
     ], workingDirectory: Directory.current.path);
-    expect(result.exitCode, 0, reason: '${result.stderr}');
-
-    expect(
-      asset.readAsStringSync(),
-      result.stdout,
-      reason: 'asset périmé : régénérer avec tool/gen_replay.dart',
-    );
+    expect(result.exitCode, 64);
   });
 
   test('le script produit exactement le rejeu dérivé du contrat', () async {
@@ -63,7 +147,7 @@ void main() {
       final t = entry['t_ms']! as int;
       expect(t, greaterThan(previous));
       previous = t;
-      expect((entry['message']! as Map)['version'], 'v0.9');
+      expect((entry['message']! as Map)['version'], '1.0');
     }
   });
 
@@ -73,31 +157,6 @@ void main() {
   });
 
   group('rejeu de l\'acte 2', () {
-    test('l\'asset versionné est identique à la sortie du script', () async {
-      final genesis = await ContractFixtures.genesisDirectory();
-      final root = genesis.parent.parent.parent.parent;
-      final asset = File.fromUri(
-        root.uri.resolve(
-          'apps/genesis_canvas/assets/replays/act2-replay.jsonl',
-        ),
-      );
-      expect(asset.existsSync(), isTrue, reason: 'asset de rejeu introuvable');
-
-      final result = await Process.run('dart', <String>[
-        'run',
-        'tool/gen_replay.dart',
-        '--scenario',
-        'act2',
-      ], workingDirectory: Directory.current.path);
-      expect(result.exitCode, 0, reason: '${result.stderr}');
-
-      expect(
-        asset.readAsStringSync(),
-        result.stdout,
-        reason: 'asset périmé : régénérer avec tool/gen_replay.dart',
-      );
-    });
-
     test('acte 1 (douze messages), quatre updateDataModel, puis la création de '
         'la Barre d\'actions : dix-neuf lignes, horodatage strictement '
         'croissant', () async {
@@ -151,31 +210,6 @@ void main() {
   });
 
   group('rejeu de l\'acte 3', () {
-    test('l\'asset versionné est identique à la sortie du script', () async {
-      final genesis = await ContractFixtures.genesisDirectory();
-      final root = genesis.parent.parent.parent.parent;
-      final asset = File.fromUri(
-        root.uri.resolve(
-          'apps/genesis_canvas/assets/replays/act3-replay.jsonl',
-        ),
-      );
-      expect(asset.existsSync(), isTrue, reason: 'asset de rejeu introuvable');
-
-      final result = await Process.run('dart', <String>[
-        'run',
-        'tool/gen_replay.dart',
-        '--scenario',
-        'act3',
-      ], workingDirectory: Directory.current.path);
-      expect(result.exitCode, 0, reason: '${result.stderr}');
-
-      expect(
-        asset.readAsStringSync(),
-        result.stdout,
-        reason: 'asset périmé : régénérer avec tool/gen_replay.dart',
-      );
-    });
-
     test('actes 1 et 2 à l\'identique, puis le résultat du clic sur '
         '« Bloquer la release » : vingt lignes', () async {
       final act2 = const LineSplitter().convert(
@@ -213,31 +247,6 @@ void main() {
   });
 
   group('rejeu de la liste des crashs (012)', () {
-    test('l\'asset versionné est identique à la sortie du script', () async {
-      final genesis = await ContractFixtures.genesisDirectory();
-      final root = genesis.parent.parent.parent.parent;
-      final asset = File.fromUri(
-        root.uri.resolve(
-          'apps/genesis_canvas/assets/replays/crashlist-replay.jsonl',
-        ),
-      );
-      expect(asset.existsSync(), isTrue, reason: 'asset de rejeu introuvable');
-
-      final result = await Process.run('dart', <String>[
-        'run',
-        'tool/gen_replay.dart',
-        '--scenario',
-        'crashlist',
-      ], workingDirectory: Directory.current.path);
-      expect(result.exitCode, 0, reason: '${result.stderr}');
-
-      expect(
-        asset.readAsStringSync(),
-        result.stdout,
-        reason: 'asset périmé : régénérer avec tool/gen_replay.dart',
-      );
-    });
-
     test('acte 1 à l\'identique, puis les trois messages de '
         '`crashlist-global.jsonl` : quinze lignes, horodatage strictement '
         'croissant', () async {

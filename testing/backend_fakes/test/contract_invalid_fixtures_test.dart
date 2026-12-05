@@ -36,6 +36,8 @@ void main() {
 
   test('chaque ligne est un objet JSON valide ; chaque code est connu', () {
     const known = {
+      'bad_version',
+      'bad_operation',
       'component_not_allowed',
       'bad_property',
       'bad_catalog',

@@ -1,80 +1,62 @@
-import 'package:a2ui_core/a2ui_core.dart' show AgentToRendererMessage;
+import 'package:a2ui_core/a2ui_core.dart'
+    show AgentToRendererMessage, BasicCatalog;
+import 'package:entity_catalog/entity_catalog.dart' show GenesisWire;
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
-const String testCatalogId =
-    'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json';
+/// Catalogue de base A2UI 1.0 (`basicCatalog()` de `a2ui_flutter`).
+const String testCatalogId = BasicCatalog.v1_0Id;
 
-/// Messages A2UI v0.9 minimaux, décodés depuis leur forme JSON.
+/// Fil A2UI 1.0 sur le catalogue de base (liaison `@path`).
+const A2uiMessages _wire = A2uiMessages(
+  GenesisWire(version: '1.0', catalogId: testCatalogId, bindingKey: '@path'),
+);
+
+AgentToRendererMessage _decoded(Map<String, Object?> raw) =>
+    AgentToRendererMessage.fromJson(raw);
+
+/// Messages A2UI 1.0 minimaux, décodés depuis leur forme JSON.
 AgentToRendererMessage createSurface(String id) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'createSurface': <String, dynamic>{
-        'surfaceId': id,
-        'catalogId': testCatalogId,
-      },
-    });
+    _decoded(_wire.createSurface(id));
 
-AgentToRendererMessage updateComponents(String id, String text) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'updateComponents': <String, dynamic>{
-        'surfaceId': id,
-        'components': <Map<String, dynamic>>[
-          <String, dynamic>{'id': 'root', 'component': 'Text', 'text': text},
-        ],
-      },
-    });
+AgentToRendererMessage updateComponents(String id, String text) => _decoded(
+  _wire.updateComponents(
+    id,
+    components: <Map<String, Object?>>[
+      <String, Object?>{'id': 'root', 'component': 'Text', 'text': text},
+    ],
+  ),
+);
 
 /// Composant dont le texte est lié au modèle de données.
 AgentToRendererMessage updateBoundComponents(String id, String path) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'updateComponents': <String, dynamic>{
-        'surfaceId': id,
-        'components': <Map<String, dynamic>>[
-          <String, dynamic>{
+    _decoded(
+      _wire.updateComponents(
+        id,
+        components: <Map<String, Object?>>[
+          <String, Object?>{
             'id': 'root',
             'component': 'Text',
-            'text': <String, dynamic>{'path': path},
+            'text': _wire.binding(path),
           },
         ],
-      },
-    });
+      ),
+    );
 
 AgentToRendererMessage updateDataModel(String id, String path, Object value) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'updateDataModel': <String, dynamic>{
-        'surfaceId': id,
-        'path': path,
-        'value': value,
-      },
-    });
+    _decoded(_wire.updateDataModel(id, value, path: path));
 
 AgentToRendererMessage deleteSurface(String id) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'deleteSurface': <String, dynamic>{'surfaceId': id},
-    });
+    _decoded(_wire.deleteSurface(id));
 
 /// Composant `root` d'un type que le catalogue ne déclare pas : le moteur
 /// (`ValidationConfig.strict`) refuse le message.
 AgentToRendererMessage updateUnknownComponent(String id) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'updateComponents': <String, dynamic>{
-        'surfaceId': id,
-        'components': <Map<String, dynamic>>[
-          <String, dynamic>{'id': 'root', 'component': 'Inconnu'},
-        ],
-      },
-    });
+    _decoded(_wire.updateComponents(id, component: 'Inconnu'));
 
 /// `createSurface` sur un catalogue que le moteur ne connaît pas.
-AgentToRendererMessage createSurfaceOnUnknownCatalog(String id) =>
-    AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
-      'createSurface': <String, dynamic>{
-        'surfaceId': id,
-        'catalogId': 'https://example.invalid/catalogue-inconnu',
-      },
-    });
+AgentToRendererMessage createSurfaceOnUnknownCatalog(String id) => _decoded(
+  _wire.createSurface(
+    id,
+    catalogId: 'https://example.invalid/catalogue-inconnu',
+  ),
+);

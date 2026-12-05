@@ -7,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../acceptance/support/session_harness.dart';
 import '../support/pump_until.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// R2 : les rappels de diagnostic sont branchés sur le puits d'erreurs de
 /// l'app (phrases fermées, jamais de contenu reçu).
 void main() {
@@ -33,7 +38,7 @@ void main() {
         () async => SessionHarness.backend.emit(
           session,
           'a2ui',
-          <String, Object?>{'version': 'v0.9', 'inconnu': 1},
+          <String, Object?>{'version': _wire.version, 'inconnu': 1},
         ),
       );
 

@@ -21,6 +21,7 @@ workspace:
   - packages/features/catalog_shelf
   - packages/features/stage_controls
   - packages/features/replay
+  - testing/a2ui_messages
   - testing/backend_fakes
   - testing/bloc_harness
   - testing/real_fonts

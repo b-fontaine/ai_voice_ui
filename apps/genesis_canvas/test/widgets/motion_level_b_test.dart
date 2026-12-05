@@ -22,6 +22,11 @@ import 'package:shared_design_system/shared_design_system.dart';
 import '../support/motion_probe.dart';
 import '../support/replay_rig.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// Animations de niveau B (019 T34, pdr-0088 F9 et F13) : chaque boucle suit
 /// `SceneMotionScope.loop`, a sa phase de repos sous `disabled`, son propre
 /// `RepaintBoundary` et un contrôleur lancé une seule fois (une
@@ -42,7 +47,7 @@ class _Clock implements AppClock {
 ValidatedEnvelope _accepted(String operation, String surface) =>
     ValidatedEnvelope(
       raw: <String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         operation: <String, Object?>{'surfaceId': surface},
       },
       verdict: const ValidationAccepted(),

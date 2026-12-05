@@ -1,8 +1,15 @@
 import 'dart:async';
 import 'dart:io' as io;
 
+import 'package:a2ui_flutter/a2ui_flutter.dart' show CatalogImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisWire;
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalogV09;
+import 'package:feature_canvas/feature_canvas.dart'
+    show
+        A2uiWirePolicy,
+        LiveWirePolicy,
+        RecordedWirePolicy,
+        genesisCatalog,
+        genesisCatalogV09;
 import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +25,7 @@ import '../pages/genesis_canvas/genesis_canvas_page_settings.dart';
 import 'bootstrap/snapshot_service.dart';
 import 'config/genesis_config.dart';
 import 'di/injection.dart';
+import 'scenario/a2ui_wire_policy_of.dart';
 import 'scenario/scenario_player.dart';
 
 /// Racine de l'application : couche `app`, qui assemble la configuration, les
@@ -64,6 +72,11 @@ class GenesisCanvasApp extends StatefulWidget {
 class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
   late final GetIt _getIt = GetIt.asNewInstance();
   late final Stream<ReplayedMessage>? _replay;
+  // Politique de version du fil A2UI : elle suit la source (spec 024, C3).
+  late final A2uiWirePolicy _wirePolicy = a2uiWirePolicyOf(
+    widget.config,
+    recorded: widget.config.scenario != null,
+  );
   late final StringSink _errorSink = widget.errorSink ?? io.stderr;
   Future<void>? _pageClosing;
 
@@ -82,11 +95,13 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         ? null
         : ScenarioPlayer(
             bundle: widget.assetBundle ?? rootBundle,
-            // Un scénario embarqué est en A2UI 1.0 ou, journal enregistré
-            // avant la spec 024, en v0.9 (C3).
-            admittedVersions: <String>{
-              GenesisWire.v10.version,
-              GenesisWire.legacyV09.version,
+            // Les versions admises du journal sont celles de sa politique
+            // (A2UI 1.0 ou v0.9, C3).
+            admittedVersions: switch (_wirePolicy) {
+              RecordedWirePolicy(:final admitted) => <String>{
+                for (final GenesisWire wire in admitted) wire.version,
+              },
+              LiveWirePolicy(:final wire) => <String>{wire.version},
             },
             delay: widget.replayDelay,
           ).entries(scenario);
@@ -114,13 +129,14 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         type: MaterialType.transparency,
         child: GenesisCanvasPage(
           getIt: _getIt,
-          // Le gate du canevas ne lit encore que A2UI v0.9 (scénarios
-          // embarqués, faux backend) : le catalogue v0.9 porte l'identifiant
-          // hérité `genesis` v1 (spec 024, C3). L'identifiant configuré
-          // (`config.catalogId`, `genesis` v2 par défaut) désigne le
-          // catalogue A2UI 1.0 (`genesisCatalog`), que la composition reçoit
-          // avec la tâche T24.
-          catalog: genesisCatalogV09(),
+          // Un catalogue par version A2UI (spec 024, P4) : `genesis` en 1.0
+          // sous l'identifiant de la configuration, et en v0.9 (journaux
+          // enregistrés) sous l'identifiant hérité `genesis` v1.
+          catalogs: <CatalogImplementation>[
+            genesisCatalog(catalogId: config.catalogId),
+            genesisCatalogV09(),
+          ],
+          wirePolicy: _wirePolicy,
           replay: _replay,
           onClosing: (closing) => _pageClosing = closing,
           snapshotFactory: (exitHandler) => SnapshotService(

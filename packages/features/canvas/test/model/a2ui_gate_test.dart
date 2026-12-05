@@ -5,40 +5,25 @@ import 'package:entity_catalog/entity_catalog.dart';
 import 'package:entity_session/entity_session.dart';
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
-const String _catalog = GenesisContract.defaultCatalogId;
+const A2uiMessages _m = A2uiMessages();
+const A2uiMessages _legacy = A2uiMessages(GenesisWire.legacyV09);
+const A2uiWirePolicy _live = A2uiWirePolicy.live(GenesisWire.v10);
+const A2uiWirePolicy _recorded = A2uiWirePolicy.recorded(<GenesisWire>[
+  GenesisWire.v10,
+  GenesisWire.legacyV09,
+]);
 
-Map<String, Object?> _create(String id, {String catalogId = _catalog}) =>
-    <String, Object?>{
-      'version': 'v0.9',
-      'createSurface': <String, Object?>{
-        'surfaceId': id,
-        'catalogId': catalogId,
-        'sendDataModel': false,
-      },
-    };
+Map<String, Object?> _create(String id, {String? catalogId}) =>
+    _m.createSurface(id, catalogId: catalogId);
 
 Map<String, Object?> _components(
   String id, {
   String component = 'KeyIndicator',
-}) => <String, Object?>{
-  'version': 'v0.9',
-  'updateComponents': <String, Object?>{
-    'surfaceId': id,
-    'components': <Object?>[
-      <String, Object?>{
-        'id': 'root',
-        'component': component,
-        'data': <String, Object?>{'path': '/kpi'},
-      },
-    ],
-  },
-};
+}) => _m.updateComponents(id, component: component);
 
-Map<String, Object?> _delete(String id) => <String, Object?>{
-  'version': 'v0.9',
-  'deleteSurface': <String, Object?>{'surfaceId': id},
-};
+Map<String, Object?> _delete(String id) => _m.deleteSurface(id);
 
 A2uiEnvelopeReceived _event(Map<String, Object?> raw, {String? agent}) =>
     A2uiEnvelopeReceived(
@@ -51,14 +36,8 @@ typedef Replayed = ({Map<String, Object?> raw});
 
 Replayed _replayed(Map<String, Object?> raw) => (raw: raw);
 
-Map<String, Object?> _data(String id, Object? value) => <String, Object?>{
-  'version': 'v0.9',
-  'updateDataModel': <String, Object?>{
-    'surfaceId': id,
-    'path': '/$id',
-    'value': value,
-  },
-};
+Map<String, Object?> _data(String id, Object? value) =>
+    _m.updateDataModel(id, value);
 
 /// Messages A2UI du flux de commandes (sans les remises à vide).
 Stream<a2ui.AgentToRendererMessage> _messagesOf(Stream<CanvasCommand> s) => s
@@ -80,7 +59,7 @@ void main() {
   setUp(() {
     input = StreamController<SessionEvent>.broadcast();
     rejected = <String>[];
-    gate = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
+    gate = A2uiGate(policy: _live, onRejected: rejected.add);
     validated = <ValidatedEnvelope>[];
     accepted = <a2ui.AgentToRendererMessage>[];
     gate.validatedBranch().listen(validated.add);
@@ -112,14 +91,7 @@ void main() {
     'R4 : seuls /<surfaceId> et les sous-chemins déclarés sont écrits',
     () async {
       Map<String, Object?> write(String path, Object? value) =>
-          <String, Object?>{
-            'version': 'v0.9',
-            'updateDataModel': <String, Object?>{
-              'surfaceId': 'checklist',
-              'path': path,
-              'value': value,
-            },
-          };
+          _m.updateDataModel('checklist', value, path: path);
 
       // Un refus supprime la surface (compensation) : on la recrée entre deux.
       input
@@ -256,7 +228,7 @@ void main() {
     'reset pousse CanvasResetRequested dans le flux accepté, au point du reset',
     () async {
       final source = StreamController<SessionEvent>(sync: true);
-      final g = A2uiGate(catalogId: _catalog);
+      final g = A2uiGate(policy: _live);
       final commands = <CanvasCommand>[];
       g.accepted.listen(commands.add);
       g.attach(source.stream);
@@ -283,7 +255,7 @@ void main() {
 
   test('le rejeu passe par le même gate (raw = ligne brute)', () async {
     final replay = StreamController<Replayed>();
-    final second = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
+    final second = A2uiGate(policy: _live, onRejected: rejected.add);
     addTearDown(second.dispose);
     final out = <a2ui.AgentToRendererMessage>[];
     final seen = <ValidatedEnvelope>[];
@@ -307,7 +279,7 @@ void main() {
   test('le rejeu valide la ligne BRUTE : une propriété hors contrat est '
       'refusée', () async {
     final replay = StreamController<Replayed>();
-    final second = A2uiGate(catalogId: _catalog, onRejected: rejected.add);
+    final second = A2uiGate(policy: _live, onRejected: rejected.add);
     addTearDown(second.dispose);
     final seen = <ValidatedEnvelope>[];
     second.validatedBranch().listen(seen.add);
@@ -341,11 +313,11 @@ void main() {
       expect(rejected, <String>['bad_version']);
     });
 
-    test('corps refusé par le décodeur sur une surface active : bad_operation '
-        'et deleteSurface local', () async {
-      // Conforme aux règles sans état du validateur (`theme` n'y est pas
-      // contrôlé), mais un `theme` qui n'est pas un objet fait échouer le
-      // décodeur : le refus suit la compensation commune (pdr-0056).
+    test('corps hors contrat sur une surface active : bad_operation et '
+        'deleteSurface local', () async {
+      // Un `theme` qui n'est pas un objet ferait aussi échouer le décodeur ;
+      // les clés fermées du corps (spec 024, P1) le refusent avant lui. Le
+      // refus suit la compensation commune (pdr-0056).
       final Map<String, Object?> undecodable = _create('kpi');
       (undecodable['createSurface']! as Map<String, Object?>)['theme'] = 'dark';
       input
@@ -424,7 +396,7 @@ void main() {
 
       Future<GenesisEngine> replayInto() async {
         final GenesisEngine engine = GenesisEngine(
-          catalogs: [genesisCatalogV09(catalogId: _catalog)],
+          catalogs: [genesisCatalog()],
         );
         addTearDown(engine.dispose);
         final int from = accepted.length;
@@ -467,7 +439,7 @@ void main() {
     'la fin et l\'erreur de la source sont relayées au flux accepté',
     () async {
       final source = StreamController<SessionEvent>();
-      final other = A2uiGate(catalogId: _catalog);
+      final other = A2uiGate(policy: _live);
       final events = <String>[];
       other.accepted.listen(
         (_) {},
@@ -487,7 +459,7 @@ void main() {
 
   test('dispose ferme les flux et se désabonne de la source', () async {
     final done = <String>[];
-    final other = A2uiGate(catalogId: _catalog);
+    final other = A2uiGate(policy: _live);
     other.validatedBranch().listen(null, onDone: () => done.add('validated'));
     other.accepted.listen(null, onDone: () => done.add('accepted'));
     other.attach(input.stream);
@@ -504,7 +476,7 @@ void main() {
     test(
       'reçoit les messages émis AVANT son écoute, avec leur verdict',
       () async {
-        final other = A2uiGate(catalogId: _catalog);
+        final other = A2uiGate(policy: _live);
         final branch = other.validatedBranch();
         final source = StreamController<SessionEvent>();
         other.attach(source.stream);
@@ -540,7 +512,7 @@ void main() {
     });
 
     test('la fin du gate ferme la branche écoutée', () async {
-      final other = A2uiGate(catalogId: _catalog);
+      final other = A2uiGate(policy: _live);
       final done = <String>[];
       other.validatedBranch().listen(null, onDone: () => done.add('fin'));
       other.attach(input.stream);
@@ -552,7 +524,7 @@ void main() {
     });
 
     test('une branche demandée après la fermeture est déjà terminée', () async {
-      final other = A2uiGate(catalogId: _catalog);
+      final other = A2uiGate(policy: _live);
       await other.dispose();
       final done = <String>[];
 
@@ -587,10 +559,8 @@ void main() {
       // Source synchrone : le gate traite chaque brut dès son `add`, comme si
       // le message était arrivé avant la remise à vide.
       source = StreamController<SessionEvent>.broadcast(sync: true);
-      other = A2uiGate(catalogId: _catalog);
-      engine = GenesisEngine(
-        catalogs: [genesisCatalogV09(catalogId: _catalog)],
-      );
+      other = A2uiGate(policy: _live);
+      engine = GenesisEngine(catalogs: [genesisCatalog()]);
       bloc = CanvasBloc(engine);
       engineErrors = <String>[];
       final a2ui.Subscription errors = engine.onError(
@@ -654,6 +624,206 @@ void main() {
 
       expect(engine.surfaceIds, isEmpty);
       expect(bloc.state.surfaceIds, isEmpty);
+    });
+  });
+
+  group('politique de version (spec 024, C3, P2)', () {
+    late StreamController<SessionEvent> source;
+    late List<ValidatedEnvelope> seen;
+    late List<a2ui.AgentToRendererMessage> out;
+
+    /// Gate branché sur une source neuve, avec la politique [policy].
+    A2uiGate gateWith(A2uiWirePolicy policy) {
+      source = StreamController<SessionEvent>.broadcast(sync: true);
+      seen = <ValidatedEnvelope>[];
+      out = <a2ui.AgentToRendererMessage>[];
+      final A2uiGate g = A2uiGate(policy: policy);
+      g.validatedBranch().listen(seen.add);
+      _messagesOf(g.accepted).listen(out.add);
+      g.attach(source.stream);
+      addTearDown(() async {
+        await g.dispose();
+        await source.close();
+      });
+      return g;
+    }
+
+    void play(List<Map<String, Object?>> journal) {
+      for (final Map<String, Object?> raw in journal) {
+        source.add(_event(raw));
+      }
+    }
+
+    List<ValidationVerdict> verdicts() =>
+        seen.map((ValidatedEnvelope e) => e.verdict).toList();
+
+    /// Journal v0.9 complet d'une surface : création, composants, données.
+    final List<Map<String, Object?>> legacyJournal = <Map<String, Object?>>[
+      _legacy.createSurface('kpi'),
+      _legacy.updateComponents('kpi'),
+      _legacy.updateDataModel('kpi', <String, Object?>{'label': 'Crashs'}),
+    ];
+
+    test('live : un message v0.9 est refusé bad_version', () async {
+      gateWith(_live);
+      play(<Map<String, Object?>>[_legacy.createSurface('kpi')]);
+      await settle();
+
+      expect(verdicts(), <ValidationVerdict>[
+        const ValidationRejected(ValidationCodes.badVersion),
+      ]);
+      expect(out, isEmpty);
+    });
+
+    test('live : la wire fixe aussi le catalogue exigé', () async {
+      gateWith(
+        const A2uiWirePolicy.live(
+          GenesisWire(
+            version: '1.0',
+            catalogId: 'https://exemple.test/c/v2',
+            bindingKey: '@path',
+          ),
+        ),
+      );
+      play(<Map<String, Object?>>[
+        _m.createSurface('kpi'),
+        _m.createSurface('trend', catalogId: 'https://exemple.test/c/v2'),
+      ]);
+      await settle();
+
+      expect(verdicts(), <ValidationVerdict>[
+        const ValidationRejected(ValidationCodes.badCatalog),
+        const ValidationAccepted(),
+      ]);
+    });
+
+    test('recorded : un journal v0.9 complet est accepté, puis un "1.0" qui '
+        'le suit est refusé bad_version', () async {
+      gateWith(_recorded);
+      play(<Map<String, Object?>>[...legacyJournal, _m.createSurface('trend')]);
+      await settle();
+
+      expect(verdicts(), <ValidationVerdict>[
+        const ValidationAccepted(),
+        const ValidationAccepted(),
+        const ValidationAccepted(),
+        const ValidationRejected(ValidationCodes.badVersion),
+      ]);
+      expect(out.map(_kind), <String>[
+        'createSurface',
+        'updateComponents',
+        'updateDataModel',
+      ]);
+      expect(
+        out.map((a2ui.AgentToRendererMessage m) => m.version).toSet(),
+        <String>{'v0.9'},
+      );
+    });
+
+    test('recorded : un journal 1.0 verrouille la version 1.0', () async {
+      gateWith(_recorded);
+      play(<Map<String, Object?>>[
+        _m.createSurface('kpi'),
+        _m.updateComponents('kpi'),
+        _legacy.createSurface('trend'),
+      ]);
+      await settle();
+
+      expect(verdicts(), <ValidationVerdict>[
+        const ValidationAccepted(),
+        const ValidationAccepted(),
+        const ValidationRejected(ValidationCodes.badVersion),
+      ]);
+    });
+
+    test(
+      'recorded : le premier message de version admise verrouille, quel '
+      'que soit son verdict ; une version non admise ne verrouille rien',
+      () async {
+        gateWith(_recorded);
+        play(<Map<String, Object?>>[
+          <String, Object?>{..._m.createSurface('kpi'), 'version': 'v0.8'},
+          // Refusé (surface inconnue), mais verrouille v0.9.
+          _legacy.updateComponents('absente'),
+          _m.createSurface('kpi'),
+          _legacy.createSurface('kpi'),
+        ]);
+        await settle();
+
+        expect(verdicts(), <ValidationVerdict>[
+          const ValidationRejected(ValidationCodes.badVersion),
+          const ValidationRejected(ValidationCodes.unknownSurface),
+          const ValidationRejected(ValidationCodes.badVersion),
+          const ValidationAccepted(),
+        ]);
+      },
+    );
+
+    test('recorded : reset puis rejeu du même journal, mêmes verdicts '
+        '(pdr-0066)', () async {
+      final A2uiGate g = gateWith(_recorded);
+      final List<Map<String, Object?>> journal = <Map<String, Object?>>[
+        ...legacyJournal,
+        _legacy.updateComponents('kpi', component: 'Inconnu'),
+        _m.createSurface('trend'),
+      ];
+      play(journal);
+      await settle();
+      final List<ValidationVerdict> first = verdicts();
+      expect(
+        first,
+        contains(const ValidationRejected('component_not_allowed')),
+      );
+
+      seen.clear();
+      g.reset();
+      play(journal);
+      await settle();
+
+      expect(verdicts(), first);
+    });
+
+    test('recorded : reset déverrouille, un journal d\'une autre version est '
+        'ensuite admis', () async {
+      final A2uiGate g = gateWith(_recorded);
+      play(legacyJournal);
+      await settle();
+
+      seen.clear();
+      g.reset();
+      play(<Map<String, Object?>>[
+        _m.createSurface('kpi'),
+        _m.updateComponents('kpi'),
+      ]);
+      await settle();
+
+      expect(verdicts(), everyElement(isA<ValidationAccepted>()));
+    });
+
+    test('les compensations portent la version verrouillée', () async {
+      gateWith(_recorded);
+      play(<Map<String, Object?>>[
+        _legacy.createSurface('kpi'),
+        _legacy.updateComponents('kpi', component: 'Inconnu'),
+      ]);
+      await settle();
+
+      final a2ui.AgentToRendererMessage compensation = out.last;
+      expect(compensation, isA<a2ui.DeleteSurfaceMessage>());
+      expect(compensation.version, GenesisWire.legacyV09.version);
+    });
+
+    test('les compensations en direct portent la version de la wire', () async {
+      gateWith(_live);
+      play(<Map<String, Object?>>[
+        _m.createSurface('kpi'),
+        _m.updateComponents('kpi', component: 'Inconnu'),
+      ]);
+      await settle();
+
+      final a2ui.AgentToRendererMessage compensation = out.last;
+      expect(compensation, isA<a2ui.DeleteSurfaceMessage>());
+      expect(compensation.version, GenesisWire.v10.version);
     });
   });
 }

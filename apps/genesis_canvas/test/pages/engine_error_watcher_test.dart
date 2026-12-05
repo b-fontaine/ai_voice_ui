@@ -3,11 +3,15 @@ import 'package:feature_canvas/feature_canvas.dart'
     show GenesisEngine, genesisCatalog;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/engine_error_watcher.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 /// `updateDataModel` d'une surface que le moteur ne connaît pas : refusé.
 AgentToRendererMessage _unknownSurface() =>
     AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'updateDataModel': <String, dynamic>{
         'surfaceId': 'inconnue',
         'path': '/inconnue',

@@ -27,6 +27,10 @@ import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart'
 import 'package:shared_core/shared_core.dart' show ReplayedMessage;
 import 'package:shared_backend_channel/shared_backend_channel.dart'
     show CanvasActionResult, CanvasResetResult;
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 const _catalog = rigCatalog;
 
@@ -133,7 +137,7 @@ void main() {
     await rig.mount(tester);
     await rig.start(tester);
     rig.receive(<String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'createSurface': <String, Object?>{
         'surfaceId': 'kpi',
         'catalogId': _catalog,
@@ -151,7 +155,7 @@ void main() {
     // aussitôt vers ses écouteurs.
     final AgentToRendererMessage unknown = AgentToRendererMessage.fromJson(
       <String, dynamic>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'updateDataModel': <String, dynamic>{
           'surfaceId': 'inconnue',
           'path': '/inconnue',
@@ -295,7 +299,7 @@ void main() {
 
   group('source vivante et mode scénario', () {
     Map<String, Object?> create() => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'createSurface': <String, Object?>{
         'surfaceId': 'kpi',
         'catalogId': _catalog,
@@ -303,20 +307,20 @@ void main() {
     };
     Map<String, Object?> components({String component = 'KeyIndicator'}) =>
         <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'updateComponents': <String, Object?>{
             'surfaceId': 'kpi',
             'components': <Object?>[
               <String, Object?>{
                 'id': 'root',
                 'component': component,
-                'data': <String, Object?>{'path': '/kpi'},
+                'data': _wire.binding('/kpi'),
               },
             ],
           },
         };
     Map<String, Object?> data() => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'updateDataModel': <String, Object?>{
         'surfaceId': 'kpi',
         'path': '/kpi',
@@ -471,7 +475,7 @@ void main() {
 
   group('écran de fabrication : Blocs de l\'acte 1 branchés par la page', () {
     Map<String, Object?> create(String id) => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'createSurface': <String, Object?>{
         'surfaceId': id,
         'catalogId': _catalog,
@@ -522,7 +526,7 @@ void main() {
       await rig.start(tester);
 
       rig.receive(<String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'updateComponents': <String, Object?>{
           'surfaceId': 'kpi',
           'components': <Object?>[
@@ -814,27 +818,27 @@ void main() {
     };
 
     Map<String, Object?> actionsCreate() => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'createSurface': <String, Object?>{
         'surfaceId': 'actions',
         'catalogId': _catalog,
       },
     };
     Map<String, Object?> actionsComponents() => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'updateComponents': <String, Object?>{
         'surfaceId': 'actions',
         'components': <Object?>[
           <String, Object?>{
             'id': 'root',
             'component': 'ActionBar',
-            'data': <String, Object?>{'path': '/actions'},
+            'data': _wire.binding('/actions'),
           },
         ],
       },
     };
     Map<String, Object?> actionsData() => <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'updateDataModel': <String, Object?>{
         'surfaceId': 'actions',
         'path': '/actions',

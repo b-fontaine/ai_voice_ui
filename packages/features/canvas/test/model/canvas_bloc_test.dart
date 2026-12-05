@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
+import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,7 +13,7 @@ void main() {
   late CanvasBloc bloc;
 
   setUp(() {
-    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
+    engine = GenesisEngine(catalogs: [basicCatalog()]);
     bloc = CanvasBloc(engine);
   });
   tearDown(() => engine.dispose());

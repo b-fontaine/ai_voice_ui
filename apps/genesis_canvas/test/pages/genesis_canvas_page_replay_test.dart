@@ -19,6 +19,11 @@ import 'package:shared_core/shared_core.dart' show ReplayedMessage;
 
 import '../support/page_rig.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// Câblage du journal de rejeu dans la page (010, T09a) : la page enregistre
 /// les messages A2UI qui entrent dans le gate, sans changer le rendu.
 void main() {
@@ -110,7 +115,7 @@ void main() {
     'session': 's1',
     't_ms': 10,
     'data': <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'createSurface': <String, Object?>{
         'surfaceId': surfaceId,
         'catalogId': rigCatalog,
@@ -188,7 +193,7 @@ void main() {
       rig.receiveEnvelope(<String, Object?>{
         ...liveCreate('kpi'),
         'data': <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'deleteSurface': <String, Object?>{'surfaceId': 'kpi'},
         },
       });

@@ -1,6 +1,7 @@
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:feature_canvas/src/ui/generation_target.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
 ValidatedEnvelope _envelope(
   Map<String, Object?> raw, {
@@ -8,10 +9,8 @@ ValidatedEnvelope _envelope(
   String? agent = 'release',
 }) => ValidatedEnvelope(raw: raw, verdict: verdict, agent: agent);
 
-Map<String, Object?> _create(String id) => <String, Object?>{
-  'version': 'v0.9',
-  'createSurface': <String, Object?>{'surfaceId': id, 'catalogId': 'c'},
-};
+Map<String, Object?> _create(String id) =>
+    const A2uiMessages().createSurface(id);
 
 void main() {
   group('generationTargetOf', () {

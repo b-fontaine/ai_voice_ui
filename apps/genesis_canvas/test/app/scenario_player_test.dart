@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:feature_canvas/feature_canvas.dart' show A2uiGate;
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:genesis_canvas/app/config/genesis_config.dart';
+import 'package:genesis_canvas/app/scenario/a2ui_wire_policy_of.dart';
 import 'package:genesis_canvas/app/scenario/scenario_player.dart';
 import 'package:shared_core/shared_core.dart';
 
@@ -149,6 +150,12 @@ void main() {
     });
 
     for (final (name, count, detail) in const [
+      ('act1-replay', 12, 'douze messages : l\'acte 1 en A2UI 1.0'),
+      (
+        'act1-replay-v09',
+        12,
+        'douze messages : l\'acte 1 enregistré en A2UI v0.9 (spec 024, C4)',
+      ),
       (
         'act2-replay',
         19,
@@ -182,8 +189,9 @@ void main() {
           expect(messages, hasLength(count));
 
           final rejected = <String>[];
+          // Politique de l'app pour un scénario embarqué (spec 024, C3).
           final gate = A2uiGate(
-            catalogId: GenesisContract.legacyCatalogId,
+            policy: a2uiWirePolicyOf(const GenesisConfig(), recorded: true),
             onRejected: rejected.add,
           );
           addTearDown(gate.dispose);

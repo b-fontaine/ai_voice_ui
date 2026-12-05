@@ -11,6 +11,10 @@ import 'package:flutter_test/flutter_test.dart'
 import 'package:genesis_canvas/widgets/protocol_panel/protocol_panel.dart';
 import 'package:shared_core/shared_core.dart';
 import 'package:shared_design_system/shared_design_system.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 /// Flux A2UI en liste mono (`gc-stream`, FR-05, T33) : en-tête de panneau,
 /// numéro `#nn` et genre du message en `signal`, une ligne par entrée avec
@@ -26,7 +30,7 @@ class _Clock implements AppClock {
 ValidatedEnvelope _accepted(String operation, String surface) =>
     ValidatedEnvelope(
       raw: <String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         operation: <String, Object?>{'surfaceId': surface},
       },
       verdict: const ValidationAccepted(),

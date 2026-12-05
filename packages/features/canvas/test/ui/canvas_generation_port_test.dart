@@ -1,4 +1,4 @@
-import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
+import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +29,7 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const Size(1872, 676);
     addTearDown(tester.view.reset);
-    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
+    engine = GenesisEngine(catalogs: [basicCatalog()]);
     bloc = CanvasBloc(engine);
     generation = ValueNotifier<GenerationTarget?>(null);
     highlight = ValueNotifier<String?>(null);
