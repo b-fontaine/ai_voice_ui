@@ -1,6 +1,6 @@
 # 023 — État
 
-- **Étape** : Vérification
+- **Étape** : Terminée ⚠️ (essai réel en attente de Q-97 ; dette 021 : Flutter 3.50.1 et flutter_webrtc 1.7.0 jamais essayés en réel) — essai obligatoire avant la publication de 025
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -28,6 +28,8 @@
 | 2026-12-05 | Refactorisation | Lot A (R1, R2, `refactorer`) : ligne « événement sideband inconnu ignoré » en `Info` ; `resolve` renvoie un `bool` ; une trame `error` non rattachée (sans `client_event_id` ou arrivée après `AppendAckTimeout`) donne une ligne `Warn` avec `code` et `type` tronqués, jamais le message ; `truncateType` → `truncateLogValue`. Tests rouges d'abord : `sideband_unknown_test.go:60`, `:100`, `:117` (ligne invisible au niveau de production), `:157`, `:196` ; ajout de `TestCorrelatedSidebandErrorNotLoggedAsUncorrelated` (non-régression). Assertion `level=DEBUG` → `level=INFO` modifiée et justifiée ; caractérisation et HTTPS inchangés ; `plan.md`/`tasks.md` Debug → Info | `gate --unit go` vert : `.omc/state/loop/gates/20261205-010032-unit-go.log` |
 | 2026-12-05 | Refactorisation | Lot B (R3, R4, R5, `refactorer`) : `TestCharacterizeCreateSessionInstructionsVerbatim` (mutation `TrimSpace` → rouge `provider_characterization_test.go:170`, annulée) ; G-02 : sous-test « newOpenAI accepte la configuration », commentaire précisé ; commentaire `acceptance/llm_gateway_test.go:24-27` corrigé ; `OPENAI_BASE_URL` en `http` admise seulement vers `localhost`/IP de bouclage (`isLoopbackHost`), rejet rouge d'abord `config_gateway_test.go:144: OPENAI_BASE_URL="http://api.example.com/v1" accepté`, `TestConfigGateway_PlainHTTPBaseOnlyOnLoopback` ; `product/architecture/security.md` § Transport vers OpenAI mis à jour (session principale). `go test -race ./...` et `-tags acceptance ./...` verts | `gate --unit go` vert : `.omc/state/loop/gates/20261205-010505-unit-go.log` |
 | 2026-12-05 | Refactorisation → Vérification | R1 à R5 appliquées en 2 lots ; `gate --full` **vert**, 67 contrôles | `.omc/state/loop/gates/20261205-010554-full.log` |
+| 2026-12-05 | Vérification | `gate --full` **vert**, 67 contrôles, arbre propre. `app-smoke` act1-replay et act2-replay : captures **identiques octet pour octet** à celles de 022 (backend seul touché) ; capture de l'acte 1 relue : quatre surfaces, rail, catalogue 4/6, rejeu, conforme. **Essai réel non fait** : Q-97 ouverte (porteur) ; `openai-budget.sh` non sollicité, aucune dépense | `.omc/state/loop/gates/20261205-011308-full.log` ; `.omc/state/loop/snapshots/20261205-011617-act1-replay.png`, `20261205-011707-act2-replay.png` |
+| 2026-12-05 | Clôture | Terminée ⚠️. `main` reçoit `gpt-live-1.1` par défaut **sans validation réelle** (repli `VOICE_MODEL=gpt-live-1`, servi jusqu'au 2027-06-01 ; pdr-0097). Q-99 créée (réglages `VOICE_OVERLAP_*` / `VOICE_RECOVERY_WINDOW` sur `gpt-live-1.1`, non bloquante). Nouveautés de l'API Live non adoptées listées dans `progress.md`. Fusion dans `loop` et `publish.sh` | — |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
@@ -54,4 +56,6 @@ Confinement à l'adaptateur confirmé ; migration essayée par la revue sur une 
 
 ## Questions pour le porteur
 <!-- Q-xx créées : ce qui est bloqué, ce qui continue. -->
-- **[Q-97](../../product/roadmap/open-questions.md)** (ouverte, porteur) : restructurer les instructions vocales selon le gabarit `gpt-live-1.1` avant l'unique essai payant ? Reco assistant : option 2. **Bloque seulement l'essai réel** de la Vérification ; T01 à T15 avancent sans elle. Si elle reste ouverte : clôture « Terminée ⚠️ », essai obligatoire avant la publication de 025.
+- **[Q-97](../../product/roadmap/open-questions.md)** (ouverte, porteur) : restructurer les instructions vocales selon le gabarit `gpt-live-1.1` avant l'unique essai payant ? Reco assistant : option 2. **Bloque seulement l'essai réel** de la Vérification ; T01 à T15 avancent sans elle. Si elle reste ouverte : clôture « Terminée ⚠️ », essai obligatoire avant la publication de 025. **C'est le cas à la clôture du 2026-12-05.**
+- **[Q-99](../../product/roadmap/open-questions.md)** (créée à la clôture, non bloquante) : réglages `VOICE_OVERLAP_*` et `VOICE_RECOVERY_WINDOW` sur `gpt-live-1.1`, à juger en répétition.
+- `AGENTS.md` ligne 5 cite encore `gpt-live-1` : la boucle n'a pas le droit de le modifier.
