@@ -22,7 +22,7 @@ zones:
   - name: roadmap
     prefix: p-rm-
     index: roadmap/index.yaml
-    description: "Trajectoire : jalons J0-J9 jusqu'au talk, mise à jour du dépôt après le talk (020 à 025, pdr-0092), backlog par epics, spikes, registre des questions ouvertes Q-xx, pistes après le talk"
+    description: "Trajectoire : jalons J0-J9 jusqu'au talk, mise à jour du dépôt après le talk (020 à 025, pdr-0092 ; 026 ajoutée le 2026-12-05, pdr-0101), backlog par epics, spikes, registre des questions ouvertes Q-xx, pistes après le talk"
     keywords: [roadmap, jalon, milestone, planification, backlog, epic, couverture, spike, question ouverte, Q-, hypothèse, échéance, après le talk, au-delà, évolution]
   - name: decisions
     prefix: pdr-
@@ -42,7 +42,7 @@ entrypoints:
   - {id: p-fn-screen, why: "l'écran unique en 6 zones et les états de l'orbe"}
   - {id: p-ar-overview, why: "architecture globale et répartition client / backend"}
   - {id: p-rm-roadmap, why: "jalons J0-J9 datés, dépendances, ordre de coupe ; après le talk : fonctionnalités 020 à 025 (pdr-0092)"}
-  - {id: p-rm-open-questions, why: "tout ce qui n'est pas décidé (écarts E1-E22, Q-01..Q-94 ; Q-88 et Q-89 tranchées par pdr-0081 ; Q-90 ouverte, pdr-0082 ; Q-91 retranchée par pdr-0087 (après pdr-0083 D4) ; Q-92 ouverte pour (b) à (e) : mise en page et rendu après 017, (a) tranchée par pdr-0085 et livrée par 018 ; Q-93 ouverte : panneau du protocole déplié ; Q-94 ouverte : « vs seuil » calculé et couleur des écarts du KeyIndicator, ajoutée par 019 ; Q-95 ajoutée par 021 ; Q-96 à Q-98 ajoutées par 020 : a2ui_flutter et material_ui, instructions vocales au gabarit gpt-live-1.1, Widgetbook 4 après le talk ; Q-99 ajoutée par 023 : réglages de chevauchement et de reprise sur gpt-live-1.1)"}
+  - {id: p-rm-open-questions, why: "tout ce qui n'est pas décidé (écarts E1-E22, Q-01..Q-94 ; Q-88 et Q-89 tranchées par pdr-0081 ; Q-90 ouverte, pdr-0082 ; Q-91 retranchée par pdr-0087 (après pdr-0083 D4) ; Q-92 ouverte pour (b) à (e) : mise en page et rendu après 017, (a) tranchée par pdr-0085 et livrée par 018 ; Q-93 ouverte : panneau du protocole déplié ; Q-94 ouverte : « vs seuil » calculé et couleur des écarts du KeyIndicator, ajoutée par 019 ; Q-95 ajoutée par 021 ; Q-96 à Q-98 ajoutées par 020 : a2ui_flutter et material_ui, instructions vocales au gabarit gpt-live-1.1, Widgetbook 4 après le talk ; Q-99 ajoutée par 023 : réglages de chevauchement et de reprise sur gpt-live-1.1 ; le 2026-12-05 : Q-97 → pdr-0099, Q-96 → pdr-0100, Q-98 → adr-0008, Q-95 close sans objet, Q-99 ouverte avec réponse notée)"}
   - {id: pdr-0011-adopt-knowledge-adrs, why: "comment les ADR génériques s'appliquent au produit"}
 
 tasks:
@@ -75,7 +75,7 @@ tasks:
     docs: [p-fn-requirements, p-fn-business-rules, p-fn-feature-barge-in, p-fn-feature-voice-interaction-011, p-fn-feature-silence-micro-correction-014, p-fn-feature-chevauchement-liaison-015, p-fn-feature-garde-fou-reprise-016, p-fn-screen, p-fn-nfr, p-ar-voice-interruption, p-ar-voice-overlap, p-ar-voice-recovery, p-ar-app-channel-contract, p-ar-agents-protocols, p-ar-frontend, p-ar-frontend-screen, p-ar-stage-runtime, p-rm-spikes, pdr-0033-optional-shortcuts-mouse-first, pdr-0069-voice-interruption-hybrid-stop-011, pdr-0073-011-voice-interaction-details-assistant-decided, pdr-0076-014-silence-mic-correction-assistant-decided, pdr-0077-011b-overlap-interrupt-delegation-link, pdr-0080-015-overlap-interrupt-delegation-link-assistant-decided, pdr-0081-rail-in-replay-and-ignore-stray-speech, pdr-0082-016-voice-guard-and-repeat-request, p-rm-open-questions]
     knowledge: [rt-barge-in, rt-gpt-live-lifecycle, rt-transcription, rt-echo-cancellation, rt-gpt-live-output-level, rt-gpt-live-delegation-latency, ux-voice-multimodal, rt-graceful-close, proto-a2a-task-lifecycle, proj-avw-risks]
   - task: "Implémenter la session voix (GPT-Live, modèle injecté par VOICE_MODEL, gpt-live-1.1 par défaut depuis 023 ; session créée par relais SDP backend, aucune clé dans l'app, délégation)"
-    docs: [pdr-0012-voice-provider-openai, p-ar-voice-interruption, p-ar-backend, p-ar-frontend, p-ar-security, p-ar-agents-protocols, p-ar-app-channel-contract, p-fn-nfr]
+    docs: [pdr-0012-voice-provider-openai, pdr-0097-voice-model-gpt-live-1-1-default, pdr-0099-voice-instructions-gpt-live-1-1-template, p-ar-voice-interruption, p-ar-backend, p-ar-frontend, p-ar-security, p-ar-agents-protocols, p-ar-app-channel-contract, p-fn-nfr]
     knowledge: [rt-gpt-live-overview, rt-gpt-live-webrtc-session, rt-gpt-live-delegation, rt-gpt-live-sideband, rt-ephemeral-keys, rt-provider-abstraction, rt-graceful-close, proj-avw-risks]
   - task: "Implémenter l'enregistrement du flux A2UI et le rejeu (acte 4)"
     docs: [p-ar-replay, p-ar-frontend-screen, p-fn-screen, p-fn-requirements, p-fn-business-rules, p-fn-feature-voice-screen-generation, p-fn-risks-acceptance, pdr-0032-obs-video-fallback-a2ui-replay-act, pdr-0066-010-act4-replay-details-assistant-decided, pdr-0085-replay-bar-not-covered-by-protocol-panel, pdr-0086-018-protocol-panel-above-bottom-row-assistant-decided, p-fn-feature-replay-bar-018, pdr-0005-frozen-fictional-dataset]
@@ -90,7 +90,7 @@ tasks:
     docs: [pdr-0098-a2ui-v1-0-wire-genesis-v2, p-ar-backend, p-ar-llm-composer, p-ar-agents-protocols, p-ar-app-channel-contract, p-fn-catalog, p-fn-dataset, p-ar-quality, pdr-0013-orchestrator-visible-agent-selection, pdr-0014-six-component-catalog, pdr-0023-example-guided-composition, pdr-0036-real-a2a-agents-produce-a2ui]
     knowledge: [proto-a2a-agent-card, genui-catalog-ids, genui-a2ui-messages, genui-data-model, genui-a2ui-v09-to-v10]
   - task: "Valider l'A2UI côté client ou modifier la remise à vide (A2uiGate, GenesisMessageValidator, POST /canvas/reset)"
-    docs: [p-ar-frontend-screen, p-ar-agents-protocols, p-ar-app-channel-contract, p-ar-security, p-ar-backend, p-ar-stage-runtime, pdr-0053-client-side-a2ui-validation-from-007, pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0058-backend-canvas-registry-survives-voice-sessions, pdr-0063-007-stage-ui-details-assistant-decided, pdr-0064-008-act2-transform-details-assistant-decided, pdr-0065-009-act3-interact-details-assistant-decided, p-rm-open-questions]
+    docs: [pdr-0101-026-validators-refuse-update-without-root, p-ar-frontend-screen, p-ar-agents-protocols, p-ar-app-channel-contract, p-ar-security, p-ar-backend, p-ar-stage-runtime, pdr-0053-client-side-a2ui-validation-from-007, pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0058-backend-canvas-registry-survives-voice-sessions, pdr-0063-007-stage-ui-details-assistant-decided, pdr-0064-008-act2-transform-details-assistant-decided, pdr-0065-009-act3-interact-details-assistant-decided, p-rm-open-questions]
     knowledge: [genui-a2ui-security, genui-custom-catalog-item, genui-data-model]
   - task: "Écrire ou faire évoluer un scénario BDD"
     docs: [p-fn-feature-voice-screen-generation, p-fn-feature-barge-in, p-fn-feature-voice-interaction-011, p-fn-feature-silence-micro-correction-014, p-fn-feature-chevauchement-liaison-015, p-fn-feature-garde-fou-reprise-016, p-fn-feature-llm-composer-012, p-fn-feature-design-ergonomics-013, p-fn-feature-design-system-017, p-fn-requirements, p-ar-quality]
@@ -99,7 +99,7 @@ tasks:
     docs: [p-fn-nfr, p-ar-quality, p-ar-design-system, p-ar-replay, p-fn-risks-acceptance, pdr-0038-latency-measured-on-app-clock, pdr-0030-llm-budget-20-eur]
     knowledge: [rt-latency, perf-desktop-specifics, ds-a11y-wcag-contrast, ma-otel-genai-spans, ma-voice-agent-evals]
   - task: "Choisir ou figer une version de la stack"
-    docs: [p-ar-stack, p-ar-design-system, pdr-0010-pinned-experimental-versions, pdr-0093-flutter-3-50-1-pinned, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0095-material-ui-migration-flutter-3-50, p-rm-spikes, p-rm-open-questions]
+    docs: [p-ar-stack, p-ar-design-system, pdr-0010-pinned-experimental-versions, pdr-0093-flutter-3-50-1-pinned, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0095-material-ui-migration-flutter-3-50, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade, p-rm-spikes, p-rm-open-questions]
     knowledge: [ma-package-versions, genui-overview, bloc-packages-versions, di-setup-versions, ds-widgetbook-versions]
   - task: "Prendre, proposer ou remplacer une décision produit"
     docs: [p-conventions, p-rm-open-questions, pdr-0011-adopt-knowledge-adrs, pdr-0017-source-hierarchy-sheet-over-mockups]

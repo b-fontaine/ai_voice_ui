@@ -5,7 +5,7 @@ area: decisions
 status: validated
 updated: 2026-12-05
 sources: [specs/020-post-talk-knowledge-refresh/research.md, specs/progress.md, knowledge:genui-overview, knowledge:ma-package-versions, knowledge:genui-a2ui-v1-rc]
-links: [pdr-0097-voice-model-gpt-live-1-1-default, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
+links: [pdr-0099-voice-instructions-gpt-live-1-1-template, pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade, pdr-0101-026-validators-refuse-update-without-root, pdr-0097-voice-model-gpt-live-1-1-default, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
 tags: [pdr, decision, versions, migration, a2ui, flutter, slides, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -80,5 +80,6 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 | 2026-12-04 | Ordre d'exécution corrigé : **021 avant 020**, le reste inchangé (021 → 020 → 022 → 023 → 024 → 025). Fait constaté : seul Flutter 3.50.1 est installé sur la machine et le dépôt exige 3.47.9, donc la porte de qualité ne tourne pas avant la montée de 021. Correction contrainte par ce fait ; les quatre choix du porteur ne changent pas | Assistant (correction contrainte, signalée au porteur) |
 | 2026-12-04 | Hypothèse de résolution (beta.15, paquets plafonnés) établie par 021 ; versions figées par [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md) et [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md), décision inchangée | Assistant (constat de 021) |
 | 2026-12-05 | 023 : modèle voix par défaut `gpt-live-1.1` consigné par [pdr-0097](pdr-0097-voice-model-gpt-live-1-1-default.md) (décision contrainte) ; `openai-go` v4.2.0 à l'historique de [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md). L'hypothèse sur le comportement de `gpt-live-1.1` reste ouverte : l'essai réel (décision 4) attend Q-97. Décision inchangée | Assistant (constat de 023) |
+| 2026-12-05 | Décisions du porteur sur les questions ouvertes par 020 à 024 (« ok pour toutes tes recommandations, enregistre et relance la boucle », conversation) : Q-97 → [pdr-0099](pdr-0099-voice-instructions-gpt-live-1-1-template.md) (instructions restructurées, puis l'essai réel de la décision 4, puis la publication de 025) ; Q-96 → [pdr-0100](pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade.md) ; fonctionnalité **026** ajoutée après 025, hors des six fonctionnalités de cette PDR ([pdr-0101](pdr-0101-026-validators-refuse-update-without-root.md)). Décision inchangée | Benoît FONTAINE (porteur), conversation ; mise en forme : Assistant |
 
 Pas d'archive brute.

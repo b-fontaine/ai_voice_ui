@@ -1,6 +1,6 @@
 # 023 — État
 
-- **Étape** : Vérification (reprise du 2026-12-05 : Q-97 tranchée option 2 par le porteur → T14, puis l'essai réel unique, puis T91 de 025 et `publish.sh`)
+- **Étape** : Vérification (reprise du 2026-12-05 : Q-97 tranchée option 2 → T14 faite ; **essai réel bloqué : clé OpenAI du `.env` expirée**, au porteur ; puis T91 de 025 et `publish.sh`)
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -31,6 +31,7 @@
 | 2026-12-05 | Vérification | `gate --full` **vert**, 67 contrôles, arbre propre. `app-smoke` act1-replay et act2-replay : captures **identiques octet pour octet** à celles de 022 (backend seul touché) ; capture de l'acte 1 relue : quatre surfaces, rail, catalogue 4/6, rejeu, conforme. **Essai réel non fait** : Q-97 ouverte (porteur) ; `openai-budget.sh` non sollicité, aucune dépense | `.omc/state/loop/gates/20261205-011308-full.log` ; `.omc/state/loop/snapshots/20261205-011617-act1-replay.png`, `20261205-011707-act2-replay.png` |
 | 2026-12-05 | Clôture | Terminée ⚠️. `main` reçoit `gpt-live-1.1` par défaut **sans validation réelle** (repli `VOICE_MODEL=gpt-live-1`, servi jusqu'au 2027-06-01 ; pdr-0097). Q-99 créée (réglages `VOICE_OVERLAP_*` / `VOICE_RECOVERY_WINDOW` sur `gpt-live-1.1`, non bloquante). Nouveautés de l'API Live non adoptées listées dans `progress.md`. Fusion dans `loop` et `publish.sh` | — |
 | 2026-12-05 | Vérification (reprise) | **T14** (Q-97 tranchée option 2 par le porteur le 2026-12-05) : `config/voice-instructions.fr.md` restructuré selon le gabarit du guide Live prompting relu le jour même (pas de titre markdown ; bloc d'identité sans libellé, `Backchannel policy:`, `Interruption policy:`, `Delegation policy:` / `Backend tools:` / `Delegate to the backend when:` / `Do not delegate when:`, lignes de clôture ; libellés en anglais comme le guide, contenu en français, « in the language you want the assistant to speak »). Règles inchangées, texte repris mot pour mot ; seule formulation nouvelle : « pas d'acquiescement pendant que l'utilisateur parle », qui découle de la règle « phrase complète » et de la consigne de silence. La règle « vue indisponible » reste avant la consigne de silence (contrainte de la garde G-01). Test d'abord `TestVoiceInstructionsFollowGptLive11Template` rouge sur l'ancien fichier (6 libellés absents), puis vert ; 2376 caractères (≤ 4000) ; `go test -tags acceptance ./internal/bootstrap/` ok (G-01, G-02) | `.omc/state/loop/gates/20261205-124825-unit-go.log` |
+| 2026-12-05 | Vérification (reprise) | Préparation de l'essai réel : `spikes/003-live-check` aligné sur le fil A2UI 1.0 (`9b67712` ; tests rouges sur `"version": "1.0"` puis verts). Génération de la question audio (`gpt-4o-mini-tts`, comme en 006 et 009) : **`401 invalid_request_error / expired_secret_key`** — la clé OpenAI du `.env` est expirée ; l'orchestrateur utilise la même clé, l'essai est donc impossible. Aucune dépense. **Bloqué sur le porteur : renouveler la clé** (Tentatives non comptées : cause externe) | — |
 
 ## Revue d'architecte
 <!-- Verdict et R1…Rn ; cocher celles appliquées. -->
