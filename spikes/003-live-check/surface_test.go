@@ -29,10 +29,10 @@ func surfaceMsgs() []received {
 		msg("transcript", 2000, map[string]any{"role": "user", "text": "Où en est la release ?"}),
 		msg("delegation", 3000, map[string]any{"id": "d1", "offset_ms": 1800}),
 		activity(3100, "working"),
-		a2ui(3600, map[string]any{"version": "v0.9", "createSurface": map[string]any{"surfaceId": "quality", "catalogId": "c"}}),
-		a2ui(3700, map[string]any{"version": "v0.9", "updateComponents": map[string]any{"surfaceId": "quality",
+		a2ui(3600, map[string]any{"version": "1.0", "createSurface": map[string]any{"surfaceId": "quality", "catalogId": "c"}}),
+		a2ui(3700, map[string]any{"version": "1.0", "updateComponents": map[string]any{"surfaceId": "quality",
 			"components": []any{map[string]any{"id": "root", "component": "Text", "text": "Sessions sans crash"}}}}),
-		a2ui(3800, map[string]any{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": "quality",
+		a2ui(3800, map[string]any{"version": "1.0", "updateDataModel": map[string]any{"surfaceId": "quality",
 			"path": "/crashFree", "value": "99,57 %"}}),
 		activity(5000, "completed"),
 		msg("transcript", 5500, map[string]any{"role": "ai", "text": "La release est à 99,57 % de sessions sans crash."}),
@@ -142,7 +142,7 @@ func TestSurfaceCompletedOtherTaskFails(t *testing.T) {
 
 func TestSurfaceDeleteSurfaceFails(t *testing.T) {
 	ms := surfaceMsgs()
-	ms = append(ms[:11], append([]received{a2ui(6500, map[string]any{"version": "v0.9",
+	ms = append(ms[:11], append([]received{a2ui(6500, map[string]any{"version": "1.0",
 		"deleteSurface": map[string]any{"surfaceId": "quality"}})}, ms[11:]...)...)
 	if s := summarizeSurface(surfaceObs(ms)); !failedContains(s, "(e)") {
 		t.Errorf("(e) attendu: %v", s.Failed)
@@ -156,13 +156,13 @@ func TestSurfaceWrongOrderOrContentFails(t *testing.T) {
 		t.Errorf("(e) attendu (ordre): %v", s.Failed)
 	}
 	ms = surfaceMsgs()
-	ms[7] = a2ui(3800, map[string]any{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": "quality",
+	ms[7] = a2ui(3800, map[string]any{"version": "1.0", "updateDataModel": map[string]any{"surfaceId": "quality",
 		"path": "/crashFree", "value": "12 %"}})
 	if s := summarizeSurface(surfaceObs(ms)); !failedContains(s, "(e)") {
 		t.Errorf("(e) attendu (valeur): %v", s.Failed)
 	}
 	ms = surfaceMsgs()
-	ms[5] = amsg("a2ui", 3600, "", "", map[string]any{"version": "v0.9", "createSurface": map[string]any{"surfaceId": "quality"}})
+	ms[5] = amsg("a2ui", 3600, "", "", map[string]any{"version": "1.0", "createSurface": map[string]any{"surfaceId": "quality"}})
 	if s := summarizeSurface(surfaceObs(ms)); !failedContains(s, "(e)") {
 		t.Errorf("(e) attendu (agent/task absents): %v", s.Failed)
 	}

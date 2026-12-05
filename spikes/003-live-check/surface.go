@@ -58,7 +58,10 @@ func normSpaces(s string) string {
 	return strings.NewReplacer(" ", " ", " ", " ").Replace(s)
 }
 
-// a2uiOp renvoie l'opération d'un message A2UI v0.9, sa version et l'identifiant de surface.
+// a2uiWireVersion est la version A2UI du fil depuis 024 (pdr-0098).
+const a2uiWireVersion = "1.0"
+
+// a2uiOp renvoie l'opération d'un message A2UI (fil v1.0), sa version et l'identifiant de surface.
 func a2uiOp(data json.RawMessage) (op, version, surface string, texts string) {
 	var m map[string]any
 	if json.Unmarshal(data, &m) != nil {
@@ -168,8 +171,8 @@ func summarizeSurface(o observations) surfaceSummary {
 			if r.Env.Agent == "" || r.Env.Task == "" {
 				a2uiProblems = append(a2uiProblems, "enveloppe a2ui sans agent ou task")
 			}
-			if version != "v0.9" {
-				a2uiProblems = append(a2uiProblems, fmt.Sprintf("version %q au lieu de v0.9", version))
+			if version != a2uiWireVersion {
+				a2uiProblems = append(a2uiProblems, fmt.Sprintf("version %q au lieu de %s", version, a2uiWireVersion))
 			}
 			if op != "deleteSurface" && surf != surfaceID {
 				a2uiProblems = append(a2uiProblems, fmt.Sprintf("surface %q au lieu de %q", surf, surfaceID))

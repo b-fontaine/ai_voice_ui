@@ -16,12 +16,12 @@ func act(agent, task string, unixMs int64, state string) received {
 
 func surf(agentName string, at int64, id, comp string) []received {
 	return []received{
-		amsg("a2ui", at, agentName, "t-"+agentName, map[string]any{"version": "v0.9",
+		amsg("a2ui", at, agentName, "t-"+agentName, map[string]any{"version": "1.0",
 			"createSurface": map[string]any{"surfaceId": id, "catalogId": "c"}}),
-		amsg("a2ui", at+10, agentName, "t-"+agentName, map[string]any{"version": "v0.9",
+		amsg("a2ui", at+10, agentName, "t-"+agentName, map[string]any{"version": "1.0",
 			"updateComponents": map[string]any{"surfaceId": id,
 				"components": []any{map[string]any{"id": "root", "component": comp}}}}),
-		amsg("a2ui", at+20, agentName, "t-"+agentName, map[string]any{"version": "v0.9",
+		amsg("a2ui", at+20, agentName, "t-"+agentName, map[string]any{"version": "1.0",
 			"updateDataModel": map[string]any{"surfaceId": id, "path": "/x", "value": 1}}),
 	}
 }

@@ -101,8 +101,8 @@ func summarizeAct1(o observations) act1Summary {
 			}
 		case "a2ui":
 			op, version, surf, texts := a2uiOp(r.Env.Data)
-			if version != "v0.9" {
-				problems = append(problems, fmt.Sprintf("version %q au lieu de v0.9", version))
+			if version != a2uiWireVersion {
+				problems = append(problems, fmt.Sprintf("version %q au lieu de %s", version, a2uiWireVersion))
 			}
 			if r.Env.Agent == "" || r.Env.Task == "" {
 				problems = append(problems, "enveloppe a2ui sans agent ou task")
