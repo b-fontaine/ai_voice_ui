@@ -1,6 +1,6 @@
 # 024 — État
 
-- **Étape** : Clôture
+- **Étape** : Terminée
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Clôture → Terminée | pdr-0098 (décision contrainte ; D7 au titre de pdr-0062) remplace pdr-0096 D1 et D6 ; historiques de pdr-0053, pdr-0055 et pdr-0096 complétés ; `knowledge/` : deux pièges v1.0 (`@path` résolu seulement si le schéma de l'item le déclare ; clés du corps fermées devant le moteur) ; gabarit de plan en v1.0 ; `product/` propagé par `product-steward` (26 fichiers, piste v1.0 close dans `beyond`, cinq capacités non adoptées « non décidé (porteur) », note de suivi sur Q-96 sans la trancher). `docs/index.html` et `docs/flux/index.html` citent encore v0.9 / `genesis/v1` : laissés à 025. Fusion sur `loop` puis `publish.sh` | `d467797`, `031665e`, `207ae5b` ; `product_lint` 0 erreur |
 | 2026-12-05 | Vérification | `gate.sh --full` vert sur arbre propre (code de `c27c6f1`, inchangé depuis) ; `app-smoke.sh` : `act1-replay` (v1.0) **identique octet pour octet** à la capture de 023 (`20261205-011617`), `act2-replay` identique à `20261205-011707`, et `act1-replay-v09` identique à `act1-replay` (rejeu v0.9 à l'identique) ; capture act1 relue : quatre cellules de l'acte 1, catalogue 4/6, flux A2UI 12 messages sans refus. Essai réel non requis (aucun changement voix) ; aucun appel payant | `.omc/state/loop/gates/20261205-025019-full.log` ; `.omc/state/loop/snapshots/20261205-025630-act1-replay.png`, `…025735-act1-replay-v09.png`, `…025744-act2-replay.png` |
 | 2026-12-05 | Refactorisation → terminée | 4 lots (G, F1, F2, F3), R1 à R8 appliquées ; `gate.sh --full` **vert, 70 contrôles**, arbre propre (`c27c6f1`) | `.omc/state/loop/gates/20261205-025019-full.log` |
 | 2026-12-05 | Refactorisation (lot F3 : R3) | `workspace_dependency_rules_test.dart` : « shared/* ne dépend ni de entities/* ni de feature_*, même à travers testing/* » — **rouge d'abord** : `shared_backend_channel → testing_a2ui_messages → entity_catalog` ; `testing_a2ui_messages` retiré de `shared/backend_channel` (`data` opaque) et d'`entities/session` (constante locale `'1.0'`) ; le fichier n'a pas de règle entre entités, aucune ajoutée | `.omc/state/loop/gates/20261205-024838-unit-flutter.log` |
