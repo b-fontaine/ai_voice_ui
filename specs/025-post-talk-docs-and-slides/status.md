@@ -1,9 +1,9 @@
 # 025 — État
 
-- **Étape** : Rédiger (prochaine tâche : T05)
+- **Étape** : Rédiger (T10 ∥ T20)
 - **Tentatives** : 0/3
-- **Tâche en cours** : —
-- **Fichiers touchés** (tâche en cours) : —
+- **Tâche en cours** : T20 (sous-agent 2)
+- **Fichiers touchés** (tâche en cours) : T20 → `docs/index.html`, `docs/flux/index.html`
 - **Branche** : feat/025-post-talk-docs-and-slides
 - **Backlog** : après le talk (pdr-0092)
 - **Dépend de** : 020 à 024
@@ -16,6 +16,7 @@
 | 2026-12-05 | Définir | Branche `feat/025-post-talk-docs-and-slides` ; `plan.md` et `tasks.md` (T05 à T90). Cycle documentaire avec revue du plan, comme 020. Faits relevés : `68345fc` est le dernier commit du 2026-11-12, `slides/` et `docs/` y sont identiques à `d040b23` (diff vide) : cible du tag ; extension A2A `…/a2ui/v1.0`, `a2a-go` 2.9.0, `openai-go` 4.2.0 dans le backend. La recherche de la spec attrape `gpt-live-1.1` et les ids `genui-*` (stables) : recherche corrigée dans `plan.md`. Règle « historique ou état actuel » (spike SP-03, frise, répétitions restent datés). Publication conditionnée à l'essai réel de 023 (Q-97). | — |
 | 2026-12-05 | Revue du plan | `architect-reviewer` (Opus, mode PLAN) : **À AMENDER**, aucun bloquant, P1 à P7 importants, P8 mineur ; tous intégrés dans `plan.md` et `tasks.md` (quatre classes H/P/E/D et inventaire par slide en T05 ; recherche en trois motifs ; sha cité `ee11c95` et algorithme de T81 ; exemple « Profil » converti en v1.0 ; T45 recompte après T40/T41 ; T82 par CDP, T83 sur les chemins du dépôt ; publication gelée depuis `loop` et T91 après l'essai réel de 023). | verdict ci-dessous |
 | 2026-12-05 | Rédiger, T05 | Tag local annoté `talk-2026-11-12` → `68345fc` (diff `slides`/`docs` avec `d040b23` vide ; à pousser par le porteur). Balayage de départ (trois motifs) et inventaire par slide (64 feuilles : H 5, D 3, P 24, E 28, 4 inchangées ; 90 lignes trouvées dans les slides, toutes rattachées) collés ci-dessous. Écarts hors recherche, vérifiés dans `knowledge/` : AG-UI en 1.0 depuis le 2026-09-17 ([proto-agui-overview]) alors que les slides 17 et 24 disent « pré-1.0 » ; `gemini-4-live` ([gemini-live-models]) au lieu de `gemini-3.8-live` (slide 21) ; `theme` de `createSurface` absent en v1.0 (slide 34) ; « GenUI » pour le rendu en 3, 29 et 31. Deux extraits du projet sans `source:` (22.13, 25). | `status.md` § Balayage de départ, § Inventaire |
+| 2026-12-05 | Rédiger, T10 | `02-genui.html` : 14 slides (6 à 18, 14.1), aucune ajoutée ni retirée. Avertissement de chapitre redaté au 2026-12-05 (slides 7 à 18 relues contre leurs `.refs`). Frise : jalons 11/2026 (`a2ui_flutter` 0.1.0) et 12/2026 (`a2ui_flutter` 0.6.0 + `a2ui_core` 0.10.0, `genui` arrêté), nouvel `is-now` (A2UI v1.0 courante). Moteur redessiné (`MessageProcessor`, `SurfaceModel`, `A2uiSurface`, `CatalogImplementation`) ; Transport, Conversation, `addChunk`, `ActionDelegate`, `genui_a2a` dits sans équivalent. Exemple « Profil » en v1.0 (illustration). Slide 14 : vrai composant du projet, `bound_item.dart:41-77 @ ee11c95` ; slide 18 : message réel `act1-kpi.jsonl:2 @ ee11c95, reformaté`, pdr-0096 et pdr-0098. AG-UI 1.0 en 17. Mesures du 29/10 et du 31/10 nommant leur pile. Restes de la recherche : 22 lignes, 17 historiques (frise, mesures datées, `genesis/v1` pour le rejeu), 5 justifiées (lignes « sans équivalent », différences v0.9 → v1.0, branche v0.9 du code cité). À noter : date exacte de l'arrêt de `genui` inconnue (placé en 12/2026, date du relevé) ; date de `a2ui_flutter` 0.1.0 (04/11) lue sur l'API pub.dev, pas dans `knowledge/` (T41). | `npm --prefix slides run build` OK ; captures CDP des slides 8 à 18 et 14.1 sans débordement (sous-agent) |
 
 ## Revue d'architecte
 

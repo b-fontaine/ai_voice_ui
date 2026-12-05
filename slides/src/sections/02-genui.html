@@ -9,8 +9,8 @@
   <p class="subtitle">L'interface générative côté Flutter</p>
   <aside class="notes">
     Ce chapitre montre comment un agent décrit un écran que Flutter rend avec ses propres widgets.
-    On suit l'ordre : d'où vient GenUI, le moteur genui, puis le protocole A2UI message par message.
-    ⚠ genui est en alpha et A2UI en pré-1.0 : tout ce qui suit est daté d'octobre 2026.
+    On suit l'ordre : d'où vient GenUI, le moteur a2ui_core et a2ui_flutter, puis le protocole A2UI message par message.
+    ⚠ A2UI est en v1.0, ses paquets Dart en 0.x : tout ce qui suit est daté du 5 décembre 2026.
     → On commence par définir ce que l'agent génère réellement.
   </aside>
 </section>
@@ -84,34 +84,45 @@
       <span class="tl-title">genui 0.10.4</span>
       <span class="tl-text">parle A2UI v0.9</span>
     </div>
-    <div class="tl-item is-now fragment rise-in">
-      <span class="tl-date">Statut au 26/10/2026</span>
+    <div class="tl-item fragment rise-in">
+      <span class="tl-date">10/2026</span>
       <span class="tl-title">A2UI v0.9.1</span>
       <span class="tl-text">en production ; v1.0 en release candidate</span>
     </div>
-    <div class="tl-item is-future fragment rise-in">
-      <span class="tl-date">À venir</span>
+    <div class="tl-item fragment rise-in">
+      <span class="tl-date">11/2026</span>
       <span class="tl-title">a2ui_flutter</span>
-      <span class="tl-text">genui redécoupé en paquets modulaires</span>
+      <span class="tl-text">0.1.0 : genui redécoupé en paquets</span>
+    </div>
+    <div class="tl-item fragment rise-in">
+      <span class="tl-date">12/2026</span>
+      <span class="tl-title">a2ui_flutter 0.6.0</span>
+      <span class="tl-text">avec a2ui_core 0.10.0 ; genui arrêté</span>
+    </div>
+    <div class="tl-item is-now fragment rise-in">
+      <span class="tl-date">Statut au 05/12/2026</span>
+      <span class="tl-title">A2UI v1.0</span>
+      <span class="tl-text">version courante ; v0.9 précédente</span>
     </div>
   </div>
-  <p class="mt-2 fragment glow-in"><span class="badge badge--neutral">alpha</span> <span class="badge badge--neutral">pré-1.0</span> <span class="muted">chaque version mineure de genui casse l'API</span></p>
-  <p class="refs">[genui-overview] · [genui-a2ui-overview] · [genui-migration-from-0-7] · [genui-migration-0-10] · [genui-a2ui-v1-rc] · avant 2026 : blogs officiels (Vercel, Flutter, Google Developers) et pub.dev</p>
+  <p class="mt-2 fragment glow-in"><span class="badge badge--neutral">0.x</span> <span class="muted">a2ui_core : neuf versions mineures d'août à décembre, plusieurs cassantes</span></p>
+  <p class="refs">[genui-overview] · [genui-a2ui-overview] · [genui-a2ui-v1-rc] · [genui-migration-to-a2ui-packages] · [genui-migration-from-0-7] · [genui-migration-0-10] · avant 2026 : blogs officiels (Vercel, Flutter, Google Developers) et pub.dev</p>
   <aside class="notes">
     Le terme a plus de deux ans et demi, et l'écosystème Flutter l'a rejoint en un peu plus d'un an.
     Chez Vercel, le LLM renvoyait des React Server Components, donc du code exécuté côté serveur.
     L'équipe Flutter a annoncé le SDK le 18/11/2025, inspiré de la mise en page de l'app Gemini.
     Entre-temps, le format passe de v0.8 à v0.9 : beginRendering devient createSurface.
-    ⚠ 26/10/2026 est la date à laquelle ce statut a été relevé dans le README d'A2UI.
-    → Vu ce rythme, le projet épingle les versions exactes. Voyons comment le paquet genui est construit.
+    Statut d'octobre lu dans le README d'A2UI le 26/10 ; a2ui_flutter 0.1.0 publié le 04/11, 0.6.0 le 01/12.
+    ⚠ Statut de décembre : versions.json d'A2UI et pub.dev (genui marqué arrêté), relus les 04 et 05/12.
+    → Vu ce rythme, le projet épingle les versions exactes. Voyons comment le nouveau moteur est construit.
   </aside>
 </section>
 
 <!-- ------------------------------------------------------------------ -->
 <section data-hud="low">
-  <p class="eyebrow">Le moteur genui 0.10.x</p>
-  <h2>Architecture du package genui</h2>
-  <svg class="diagram" viewBox="0 0 1440 560" width="1440" height="560" role="img" aria-label="Architecture du package genui : LLM, Transport, Conversation, SurfaceController, Surface">
+  <p class="eyebrow">Le moteur · a2ui_core 0.10 et a2ui_flutter 0.6</p>
+  <h2>Architecture du moteur A2UI en Dart</h2>
+  <svg class="diagram" viewBox="0 0 1440 520" width="1440" height="520" role="img" aria-label="Architecture d'a2ui_core et a2ui_flutter : votre app, MessageProcessor, SurfaceModel, catalogue, A2uiSurface">
     <defs>
       <marker id="s02-arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path class="d-arrowhead" d="M0,0 L10,5 L0,10 z" />
@@ -121,105 +132,100 @@
       </marker>
     </defs>
 
-    <rect class="d-zone" x="300" y="30" width="780" height="420" rx="6" />
-    <text class="d-zone-label" x="320" y="60">PACKAGE:GENUI</text>
+    <rect class="d-zone" x="300" y="20" width="560" height="380" rx="6" />
+    <text class="d-zone-label" x="320" y="50">A2UI_CORE · SANS FLUTTER</text>
+    <rect class="d-zone" x="900" y="20" width="520" height="380" rx="6" />
+    <text class="d-zone-label" x="920" y="50">A2UI_FLUTTER</text>
 
-    <!-- Votre LLM -->
-    <rect class="d-node d-node--amber" x="20" y="100" width="230" height="110" rx="4" />
-    <text class="d-label" x="135" y="140">Votre LLM</text>
-    <text class="d-sub" x="135" y="180">ou agent distant</text>
+    <!-- Votre app -->
+    <rect class="d-node d-node--amber" x="20" y="100" width="240" height="110" rx="4" />
+    <text class="d-label" x="140" y="140">Votre app</text>
+    <text class="d-sub" x="140" y="180">transport · JSON décodé</text>
 
-    <!-- Transport -->
-    <rect class="d-node" x="340" y="100" width="320" height="110" rx="4" />
-    <text class="d-label" x="500" y="140">Transport</text>
-    <text class="d-sub" x="500" y="180">A2uiTransportAdapter</text>
+    <!-- MessageProcessor -->
+    <rect class="d-node" x="330" y="100" width="500" height="110" rx="4" />
+    <text class="d-label" x="580" y="140">MessageProcessor</text>
+    <text class="d-sub" x="580" y="180">valide, puis applique le message</text>
 
-    <!-- SurfaceController -->
-    <rect class="d-node" x="740" y="100" width="310" height="110" rx="4" />
-    <text class="d-label" x="895" y="140">SurfaceController</text>
-    <text class="d-sub" x="895" y="180">moteur · handleMessage</text>
+    <!-- SurfaceModel -->
+    <path class="d-link d-link--static" d="M580,210 L580,290" />
+    <rect class="d-node d-node--ghost" x="330" y="290" width="500" height="90" rx="4" />
+    <text class="d-label" x="580" y="322">SurfaceModel × N</text>
+    <text class="d-sub" x="580" y="358">dataModel · componentsModel</text>
 
-    <!-- Catalogues + DataModel -->
-    <path class="d-link d-link--static" d="M895,210 L895,290" />
-    <rect class="d-node d-node--ghost" x="740" y="290" width="148" height="90" rx="4" />
-    <text class="d-label" x="814" y="335">Catalogues</text>
-    <rect class="d-node d-node--ghost" x="902" y="290" width="148" height="90" rx="4" />
-    <text class="d-label" x="976" y="335">DataModel</text>
+    <!-- A2uiSurface -->
+    <rect class="d-node" x="930" y="100" width="460" height="110" rx="4" />
+    <text class="d-label" x="1160" y="140">A2uiSurface × N</text>
+    <text class="d-sub" x="1160" y="180">widgets Flutter</text>
 
-    <!-- Conversation -->
-    <rect class="d-node" x="340" y="290" width="320" height="110" rx="4" />
-    <text class="d-label" x="500" y="330">Conversation</text>
-    <text class="d-sub" x="500" y="370">façade · sendRequest</text>
+    <!-- Catalogue -->
+    <path class="d-link d-link--static" d="M1160,210 L1160,290" />
+    <text class="d-link-label" x="1210" y="255">builder</text>
+    <rect class="d-node d-node--ghost" x="930" y="290" width="460" height="90" rx="4" />
+    <text class="d-label" x="1160" y="322">CatalogImplementation</text>
+    <text class="d-sub" x="1160" y="358">ComponentImplementation × N</text>
 
-    <!-- Surface -->
-    <rect class="d-node" x="1150" y="100" width="270" height="110" rx="4" />
-    <text class="d-label" x="1285" y="140">Surface × N</text>
-    <text class="d-sub" x="1285" y="180">widgets Flutter</text>
-
-    <!-- Aller : LLM -> Transport -> Controller -> Surface -->
-    <path class="d-link" d="M250,155 L340,155" marker-end="url(#s02-arch-arrow)" />
-    <text class="d-link-label" x="295" y="90">addChunk</text>
-    <path class="d-link" d="M660,155 L740,155" marker-end="url(#s02-arch-arrow)" />
-    <text class="d-link-label" x="700" y="90">A2uiMessage</text>
-    <text class="d-link-label" x="700" y="250">câblé par Conversation</text>
-    <path class="d-link" d="M1050,155 L1150,155" marker-end="url(#s02-arch-arrow)" />
-    <text class="d-link-label" x="1100" y="90">rebuild</text>
+    <!-- Aller : app -> MessageProcessor -> A2uiSurface -->
+    <path class="d-link" d="M260,155 L330,155" marker-end="url(#s02-arch-arrow)" />
+    <text class="d-link-label" x="295" y="88">processMessages</text>
+    <path class="d-link" d="M830,155 L930,155" marker-end="url(#s02-arch-arrow)" />
+    <text class="d-link-label" x="880" y="88">onSurfaceCreated</text>
     <circle class="d-packet" r="6">
-      <animateMotion dur="2.4s" repeatCount="indefinite" path="M250,155 L1150,155" />
+      <animateMotion dur="2.4s" repeatCount="indefinite" path="M260,155 L930,155" />
     </circle>
 
-    <!-- Retour : action utilisateur -->
+    <!-- Retour : action utilisateur et erreurs -->
     <g class="fragment">
-      <path class="d-link d-link--amber" d="M1285,210 L1285,500 L500,500 L500,400" marker-end="url(#s02-arch-arrow-amber)" />
-      <text class="d-link-label" x="900" y="535">clic → onSubmit → action</text>
-      <path class="d-link d-link--amber" d="M420,290 L420,210" marker-end="url(#s02-arch-arrow-amber)" />
-      <text class="d-link-label" x="420" y="250">sendRequest</text>
-      <path class="d-link d-link--amber" d="M340,185 L250,185" marker-end="url(#s02-arch-arrow-amber)" />
-      <text class="d-link-label" x="295" y="230">onSend</text>
+      <path class="d-link d-link--amber" d="M930,335 L830,335" marker-end="url(#s02-arch-arrow-amber)" />
+      <text class="d-link-label" x="880" y="318">clic</text>
+      <path class="d-link d-link--amber" d="M580,380 L580,460 L140,460 L140,210" marker-end="url(#s02-arch-arrow-amber)" />
+      <text class="d-link-label" x="360" y="495">model.onAction · model.onError</text>
       <circle class="d-packet" r="6">
-        <animateMotion dur="2.6s" repeatCount="indefinite" path="M1285,210 L1285,500 L500,500 L500,400" />
+        <animateMotion dur="2.6s" repeatCount="indefinite" path="M580,380 L580,460 L140,460 L140,210" />
       </circle>
     </g>
   </svg>
-  <p class="refs">[genui-architecture] · [genui-user-actions] · [genui-multiple-surfaces] · [genui-migration-0-10]</p>
+  <p class="small muted mt-0">Transport, Conversation, addChunk : sans équivalent dans le moteur ; interroger un modèle depuis Dart passe par <span class="mono">a2ui_agent</span></p>
+  <p class="refs">[genui-architecture] · [genui-migration-to-a2ui-packages] · [genui-user-actions] · [genui-error-reporting] · [genui-multiple-surfaces]</p>
   <aside class="notes">
-    genui n'appelle aucun LLM : c'est votre callback onSend qui le fait, genui ne fait qu'appliquer les messages.
-    Le texte du modèle arrive par morceaux via addChunk ; un message déjà parsé, issu d'un tool call, passe par addMessage.
-    Au clic suivant apparaît la boucle retour, de l'action utilisateur jusqu'au LLM.
-    Dans Genesis Canvas, l'app n'utilise ni Conversation ni Transport : elle valide puis appelle handleMessage.
-    ⚠ La méthode s'appelle sendRequest, même si la doc écrit parfois sendMessage ; depuis 0.10, types a2ui_core.
+    Le moteur n'appelle aucun LLM et ne transporte rien : l'app lui passe le JSON déjà décodé.
+    Chaque message est validé contre le catalogue avant d'être appliqué ; un message invalide est rejeté entier.
+    Au clic suivant apparaît la boucle retour : actions et erreurs sortent par processor.model, l'app choisit où les envoyer.
+    Dans Genesis Canvas, l'app valide d'abord le message, puis appelle processMessagesWithErrors, en ValidationConfig.strict.
+    ⚠ Sans reportErrorsOnly, processMessages lève l'erreur, et le reste du lot n'est pas appliqué.
     → Voyons maintenant ce que contiennent ces messages A2UI.
   </aside>
 </section>
 
 <!-- ------------------------------------------------------------------ -->
 <section data-hud="low">
-  <p class="eyebrow">Protocole A2UI v0.9 · agent → client</p>
+  <p class="eyebrow">Protocole A2UI v1.0 · agent → client</p>
   <h2>Les messages de l'agent au client</h2>
-  <pre data-title="flux A2UI v0.9 (un message par ligne sur le fil)"><code class="language-json" data-trim data-line-numbers>
-{"version":"v0.9","createSurface":{"surfaceId":"main",
-  "catalogId":"https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
+  <!-- illustration : d'après [genui-a2ui-v09-to-v10] -->
+  <pre data-title="flux A2UI v1.0 (un message par ligne sur le fil)"><code class="language-json" data-trim data-line-numbers>
+{"version":"1.0","createSurface":{"surfaceId":"main",
+  "catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
   "sendDataModel":true}}
-{"version":"v0.9","updateComponents":{"surfaceId":"main","components":[
+{"version":"1.0","updateComponents":{"surfaceId":"main","components":[
   {"id":"root","component":"Column","children":["title","name"]},
-  {"id":"title","component":"Text","text":"# Profil","variant":"h2"},
-  {"id":"name","component":"TextField","label":"Nom","value":{"path":"/user/name"}}]}}
-{"version":"v0.9","updateDataModel":{"surfaceId":"main","path":"/user/name","value":"Alice"}}
-{"version":"v0.9","deleteSurface":{"surfaceId":"main"}}
+  {"id":"title","component":"Text","text":"## Profil"},
+  {"id":"name","component":"TextField","label":"Nom","value":{"@path":"/user/name"}}]}}
+{"version":"1.0","updateDataModel":{"surfaceId":"main","path":"/user/name","value":"Alice"}}
+{"version":"1.0","deleteSurface":{"surfaceId":"main"}}
   </code></pre>
   <div class="grid-4 mt-1">
-    <p class="mono small"><span class="accent">createSurface</span><br><span class="muted">ouvre, fige le catalogue</span></p>
+    <p class="mono small"><span class="accent">createSurface</span><br><span class="muted">ouvre, choisit le catalogue</span></p>
     <p class="mono small"><span class="accent">updateComponents</span><br><span class="muted">la structure</span></p>
     <p class="mono small"><span class="accent">updateDataModel</span><br><span class="muted">les valeurs</span></p>
     <p class="mono small"><span class="accent">deleteSurface</span><br><span class="muted">ferme la zone</span></p>
   </div>
-  <p class="refs">[genui-a2ui-messages] · [genui-a2ui-overview] · [genui-multiple-surfaces]</p>
+  <p class="refs">[genui-a2ui-v09-to-v10] · [genui-a2ui-v1-rc] · [genui-a2ui-messages] · [genui-a2ui-overview] · [genui-multiple-surfaces]</p>
   <aside class="notes">
-    Tout le protocole descendant tient en quatre messages, et chacun porte une seule de ces clés.
+    Quatre messages suffisent à décrire un écran, et chacun porte une seule de ces clés ; v1.0 ajoute des appels de fonction, que la démo n'utilise pas.
     Lignes 1 à 3 : la surface s'ouvre. Lignes 4 à 7 : la structure. Ligne 8 : les valeurs. Ligne 9 : la fermeture.
     Sur le fil c'est du JSONL : un message par ligne, ici replié pour la lisibilité.
     Recréer une surface encore active est une erreur : il faut d'abord la supprimer.
-    ⚠ genui exige « v0.9 » exactement, alors que la spec publiée s'appelle v0.9.1.
+    ⚠ Depuis v0.9 : version « 1.0 » sans v, titre en Markdown au lieu de variant, liaison {"@path"}, plus de theme.
     → Ligne 5 : root ne cite ses enfants que par leur id. Voyons pourquoi les composants sont à plat.
   </aside>
 </section>
@@ -280,14 +286,14 @@
     <div class="node node--amber">Agent<small>updateDataModel</small></div>
     <div class="arrow"><span class="arrow-label">/user/name</span></div>
     <div class="node">DataModel<small>un par surface</small></div>
-    <div class="arrow arrow--both"><span class="arrow-label">{"path": …}</span></div>
+    <div class="arrow arrow--both"><span class="arrow-label">{"@path": …}</span></div>
     <div class="node">TextField<small>saisie utilisateur</small></div>
   </div>
   <div class="grid-2 stretch-items mt-2">
     <div class="hud-panel fragment rise-in">
       <p class="panel-title">Structure et valeurs séparées</p>
       <ul class="compact">
-        <li>propriété = littéral ou <span class="mono" style="white-space: nowrap">{"path": "/a/b"}</span></li>
+        <li>propriété = littéral ou <span class="mono" style="white-space: nowrap">{"@path": "/a/b"}</span></li>
         <li>seuls les widgets liés se reconstruisent</li>
         <li>mises à jour granulaires (<span class="mono">/user/name</span>) plutôt que tout le modèle</li>
       </ul>
@@ -301,13 +307,13 @@
       </ul>
     </div>
   </div>
-  <p class="refs">[genui-data-model] · [genui-a2ui-client-messages] · [ux-genui-streaming-loading] · [genui-a2ui-security] · [genui-a2ui-v1-rc]</p>
+  <p class="refs">[genui-data-model] · [genui-a2ui-client-messages] · [ux-genui-streaming-loading] · [genui-a2ui-security] · [genui-a2ui-v1-rc] · [genui-a2ui-v09-to-v10]</p>
   <aside class="notes">
     Séparer structure et valeurs permet de changer un chiffre sans renvoyer l'écran.
-    Les liaisons sont des JSON Pointer ; un updateDataModel sans value supprime la clé.
+    Les liaisons sont des JSON Pointer ; en v1.0, value est obligatoire, et value: null supprime la clé.
     Un update remplace l'objet à ce chemin : un champ absent de la nouvelle valeur disparaît du rendu.
-    Dans Genesis Canvas, les agents écrivent donc le chemin entier, /kpi, et sendDataModel vaut false.
-    ⚠ La v1.0 RC passe à {"@path": …}, que genui 0.10.x ne comprend pas.
+    Dans Genesis Canvas, les agents écrivent donc l'objet entier, /kpi, sauf le statut de décision de l'acte 3 ; sendDataModel vaut false.
+    ⚠ Ne pas remplacer "path" par "@path" partout : le path d'updateDataModel et les templates de liste gardent leur forme.
     → Le context d'une action est l'un des chemins de retour : suivons le parcours complet d'un clic.
   </aside>
 </section>
@@ -318,27 +324,27 @@
   <h2>Le parcours d'une action utilisateur</h2>
   <div class="seq" style="--n: 5">
     <div class="seq-actor">Utilisateur</div>
-    <div class="seq-actor">Surface</div>
-    <div class="seq-actor">Controller</div>
-    <div class="seq-actor">Conversation</div>
+    <div class="seq-actor">A2uiSurface</div>
+    <div class="seq-actor">processor.model</div>
+    <div class="seq-actor">Votre app</div>
     <div class="seq-actor seq-actor--amber">Agent</div>
     <div class="seq-body">
       <div class="seq-msg fragment" style="--from: 1; --to: 2"><span class="seq-label">clic</span></div>
-      <div class="seq-note fragment">ActionDelegate : interception locale possible</div>
-      <div class="seq-msg fragment" style="--from: 2; --to: 3"><span class="seq-label">UserActionEvent</span></div>
-      <div class="seq-msg fragment" style="--from: 3; --to: 4"><span class="seq-label">onSubmit</span></div>
+      <div class="seq-msg fragment" style="--from: 2; --to: 3"><span class="seq-label">A2uiRendererAction</span></div>
+      <div class="seq-msg fragment" style="--from: 3; --to: 4"><span class="seq-label">onAction</span></div>
+      <div class="seq-note fragment">l'écouteur choisit, par action.name : traitement local ou envoi</div>
       <div class="seq-msg fragment" style="--from: 4; --to: 5"><span class="seq-label">action</span></div>
       <div class="seq-msg is-back is-reply fragment" style="--from: 5; --to: 2"><span class="seq-label">updateComponents · updateDataModel</span></div>
     </div>
   </div>
   <p class="mono small mt-1"><span class="accent">action</span> = { name, surfaceId, sourceComponentId, timestamp, context }</p>
-  <p class="refs">[genui-user-actions] · [genui-a2ui-client-messages] · [genui-a2ui-security]</p>
+  <p class="refs">[genui-user-actions] · [genui-a2ui-client-messages] · [genui-a2ui-security] · [genui-migration-to-a2ui-packages]</p>
   <aside class="notes">
-    Un clic devient un message structuré vers l'agent, sauf s'il est traité localement.
+    Un clic devient un message structuré vers l'agent, sauf s'il est traité localement ; l'ActionDelegate de genui n'a pas d'équivalent.
     Exemple : un bouton porte l'action « confirm_rdv » ; son context ne contient que ce que l'agent a déclaré.
-    Dans Genesis Canvas : POST /canvas/actions, puis l'agent Livraison répond par un updateDataModel.
-    À la répétition du 31/10, la voix a confirmé « La release 3.4 est bloquée » 0,65 s après le clic.
-    ⚠ Sans Conversation, il faut écouter onSubmit soi-même, sinon les clics sont perdus.
+    Dans Genesis Canvas, la Barre d'actions passe le clic à son propre callback, puis POST /canvas/actions ; l'agent Livraison répond par un updateDataModel.
+    À la répétition du 31/10 (gpt-live-1, genui 0.10.4), la voix a confirmé « La release 3.4 est bloquée » 0,65 s après le clic.
+    ⚠ Sans écouteur sur processor.model.onAction, les clics sont perdus en silence.
     → Ces échanges reposent sur le catalogue : voyons comment on y déclare un composant.
   </aside>
 </section>
@@ -351,36 +357,40 @@
   <p class="eyebrow">Catalogue</p>
   <h2>Définir un composant du catalogue</h2>
   <div class="grid-2-1">
-    <pre data-title="catalog_item.dart"><code class="language-dart" data-trim data-line-numbers>
-final riddleCard = CatalogItem(
-  name: 'RiddleCard',
-  dataSchema: S.object(properties: {
-    'question': S.string(description: 'La question.'),
-    'answer': S.string(description: 'La réponse.'),
-  }, required: ['question', 'answer']),
-  widgetBuilder: (ctx) {
-    final json = ctx.data as Map&lt;String, Object?&gt;;
-    return RiddleCard(question: json['question'] as String,
-                      answer: json['answer'] as String);
-  },
-);
-final catalog = BasicCatalogItems.asCatalog()
-    .copyWith(newItems: [riddleCard]);
+    <!-- source: packages/features/canvas/lib/src/catalog/bound_item.dart:41-77 @ ee11c95 -->
+    <pre data-title="bound_item.dart"><code class="language-dart" data-trim data-line-numbers>
+  return ComponentImplementation(
+    name: name,
+    schema: S.object(
+      description: description,
+      properties: &lt;String, Schema&gt;{
+        'data': version.isAtLeast(A2uiProtocolVersion.v1_0)
+            ? CommonSchemasV1.dataBinding
+            : CommonSchemas.dataBinding,
+      },
+      required: &lt;String&gt;['data'],
+    ),
+    builder: (BuildContext context, _, ComponentProps props, _) {
+      // …
+      final Object? object = props.value('data');
+      // …
+    },
+  );
     </code></pre>
     <ul class="compact">
       <li class="fragment rise-in"><span class="mono accent">name</span> = valeur de <span class="mono">component</span></li>
-      <li class="fragment rise-in">schéma injecté dans le prompt</li>
+      <li class="fragment rise-in">schéma = contrat, validé par le moteur</li>
       <li class="fragment rise-in">builder = votre widget du DS</li>
-      <li class="fragment rise-in"><span class="mono accent">catalogId</span> : une URI, figée par surface</li>
+      <li class="fragment rise-in">catalogue : un <span class="mono accent">id</span> et une version du protocole</li>
     </ul>
   </div>
-  <p class="refs">[genui-custom-catalog-item] · [genui-catalog-ids] · [ux-genui-catalog-as-ds]</p>
+  <p class="refs">[genui-custom-catalog-item] · [genui-catalog-ids] · [genui-a2ui-v09-to-v10] · [ux-genui-catalog-as-ds]</p>
   <aside class="notes">
-    Un composant du catalogue est un contrat : un nom, un schéma lu par le LLM et votre widget.
-    Ligne 2 : le nom. Lignes 3 à 6 : le schéma, dont les descriptions sont écrites pour le LLM.
-    Lignes 7 à 11 : le builder. Lignes 13 et 14 : l'item s'ajoute au catalogue de base.
-    Dans Genesis Canvas, chaque surface est un seul composant métier, lié à un objet entier comme /kpi.
-    ⚠ Ligne 14 : copyWith sans catalogId garde l'id du catalogue basique ; un agent distant ignore vos items.
+    Un composant du catalogue est un contrat : un nom, un schéma et votre widget. Ici, le code de Genesis Canvas.
+    Ligne 2 : le nom. Lignes 3 à 11 : le schéma ; data est une liaison, {"@path"} en v1.0, {"path"} en v0.9.
+    Lignes 12 à 16 : le builder reçoit les props résolues ; props.value('data') rend l'objet du data model.
+    Dans Genesis Canvas, chaque surface est un seul composant métier lié à un objet entier comme /kpi ; un catalogue par version.
+    ⚠ Lignes 6 à 8 : le moteur ne résout @path que si le schéma le déclare ; un item écrit pour v0.9 est refusé en strict.
     → ↓ en option : comment acheminer ces messages. Sinon → la sécurité.
   </aside>
 </section>
@@ -402,11 +412,11 @@ final catalog = BasicCatalogItems.asCatalog()
     <div class="grid-2">
       <div class="card fragment rise-in">
         <h3>A2A</h3>
-        <p class="small">genui_a2a : <span class="mono">message/stream</span> sur SSE, une Part par message</p>
+        <p class="small">extension A2UI : messages dans une <span class="mono">DataPart</span> ; client Dart à écrire</p>
       </div>
       <div class="card fragment rise-in">
         <h3>AG-UI</h3>
-        <p class="small">flux d'événements agent → app, dont l'A2UI</p>
+        <p class="small">binding standard en v1.0 : flux d'événements agent → app</p>
       </div>
       <div class="card fragment rise-in">
         <h3>MCP</h3>
@@ -414,7 +424,7 @@ final catalog = BasicCatalogItems.asCatalog()
       </div>
       <div class="card card--amber fragment rise-in">
         <h3>Texte LLM</h3>
-        <p class="small">JSONL dans le texte, parsé par <span class="mono">addChunk</span></p>
+        <p class="small">JSONL dans le texte, analysé par <span class="mono">a2ui_agent</span></p>
       </div>
     </div>
   </div>
@@ -422,9 +432,9 @@ final catalog = BasicCatalogItems.asCatalog()
   <aside class="notes">
     A2UI ne fixe pas le transport, seulement les garanties qu'il doit offrir.
     Délimiter, concrètement : une ligne JSONL, une frame WebSocket ou un événement SSE.
-    Avec A2A, chaque message A2UI est une Part ; vérifié le 29/10 : JSON-RPC message/stream, A2A v0.3.
+    Vérifié le 29/10 (genui_a2a, A2A v0.3) : une Part par message ; l'extension v1.0 prévoit un tableau dans DataPart.data.
     Pour la voix, notre recommandation : l'A2UI passe par un canal séparé du canal de données temps réel.
-    ⚠ La doc Flutter parle de WebSocket, mais le code de genui_a2a utilise bien SSE.
+    ⚠ genui_a2a est arrêté sans remplaçant : aucun paquet a2ui_* ne fournit le binding A2A, l'exemple officiel écrit son connecteur.
     → Chaque canal est aussi un point d'entrée possible : passons à la sécurité.
   </aside>
 </section>
@@ -456,11 +466,11 @@ final catalog = BasicCatalogItems.asCatalog()
   <blockquote class="mt-1 fragment scan-in">
     <p>Ces protections ont été prévues dès l'architecture, dans une démarche <strong class="accent">Secure by Design</strong>.</p>
   </blockquote>
-  <p class="refs">[ma-prompt-injection-tools] · [genui-a2ui-security] · [p-ar-security] · [rt-ephemeral-keys] · pdr-0053 · pdr-0074</p>
+  <p class="refs">[ma-prompt-injection-tools] · [genui-a2ui-security] · [p-ar-security] · [rt-ephemeral-keys] · pdr-0053 · pdr-0074 · pdr-0098</p>
   <aside class="notes">
     Je présente un exemple de sécurisation, sans prétendre à une garantie.
     Injection indirecte, dans nos données : une consigne glissée dans un extrait d'avis client.
-    Validé veut dire composants, propriétés, liaisons et chemins ; un message refusé n'affiche aucune surface.
+    Validé veut dire composants, propriétés, liaisons, chemins et, en v1.0, clés de chaque opération ; un message refusé n'affiche aucune surface.
     La voix ne reçoit qu'un résumé de l'orchestrateur ; un clic n'est qu'un nom d'action et une surface.
     SDP : la description de session WebRTC. Le backend la relaie, donc la clé OpenAI reste sur le serveur.
     → Une sortie invalide n'est pas toujours une attaque : voyons comment gérer les erreurs de génération.
@@ -509,9 +519,9 @@ final catalog = BasicCatalogItems.asCatalog()
   <aside class="notes">
     Une erreur de validation est destinée au modèle, qui se corrige au tour suivant ; l'utilisateur ne la voit pas.
     Elle pointe le champ fautif par un JSON Pointer ; ai_voice_widget autorisait jusqu'à 20 tours de correction.
-    Mesuré le 29/10 : hors catalogue et double création sont signalés, un update orphelin passe en silence.
+    Mesuré le 29/10 (genui 0.10.4) : hors catalogue et double création signalés, update orphelin silencieux ; a2ui_core 0.10.0 le refuse (INTEGRITY_ERROR).
     Dans Genesis Canvas, pas de boucle : un plan invalide bascule sur la composition déterministe.
-    ⚠ handleMessage ne lève jamais d'exception : ses erreurs sortent par onSubmit, qu'il faut écouter.
+    ⚠ La validation précède l'application : un message invalide est rejeté entier, et l'erreur sort sur processor.model.onError, qu'il faut écouter.
     → A2UI n'est pas seul sur ce terrain : situons-le parmi les autres approches.
   </aside>
 </section>
@@ -528,8 +538,8 @@ final catalog = BasicCatalogItems.asCatalog()
       <tr><th>Rôle</th><td class="hl">ce que l'agent affiche</td><td>UI d'un outil MCP</td><td>comment l'agent parle à l'app</td></tr>
       <tr><th>Ce qui circule</th><td class="hl">JSON déclaratif</td><td>HTML/JS en iframe sandboxée</td><td>flux d'événements typés</td></tr>
       <tr><th>Code distant exécuté</th><td class="hl yes">non</td><td class="no">oui, isolé</td><td class="partial">sans objet</td></tr>
-      <tr><th>Flutter natif <span class="badge badge--opinion">opinion</span></th><td class="hl yes">genui</td><td class="partial">via WebView</td><td class="partial">SDK Dart communautaire (<span class="mono">ag_ui</span>)</td></tr>
-      <tr><th>Maturité</th><td class="hl">v0.9.1 · v1.0 RC</td><td>extension opt-in</td><td>pré-1.0</td></tr>
+      <tr><th>Flutter natif <span class="badge badge--opinion">opinion</span></th><td class="hl yes">a2ui_flutter</td><td class="partial">via WebView</td><td class="partial">SDK Dart communautaire (<span class="mono">ag_ui</span>)</td></tr>
+      <tr><th>Maturité</th><td class="hl">v1.0 (courante)</td><td>extension opt-in, stable</td><td>1.0 (09/2026)</td></tr>
     </tbody>
   </table>
   <p class="mt-1 fragment glow-in">Elles peuvent se combiner : <span class="accent">AG-UI peut transporter de l'A2UI</span></p>
@@ -549,19 +559,24 @@ final catalog = BasicCatalogItems.asCatalog()
   <p class="eyebrow">Et dans Genesis Canvas ?</p>
   <h2>Les choix retenus pour la démo</h2>
   <ul class="check-list compact">
-    <li class="fragment rise-in">A2UI <span class="mono">"v0.9"</span>, genui 0.10.4 figé <span class="badge badge--accepted">pdr-0018</span></li>
-    <li class="fragment rise-in">catalogue fermé <span class="mono">genesis/v1</span> : 6 composants, dont <span class="mono">ActionBar</span> et <span class="mono">CrashList</span> ; apparence par le thème, hors IA <span class="badge badge--accepted">pdr-0007</span> <span class="badge badge--accepted">pdr-0014</span></li>
+    <li class="fragment rise-in">A2UI <span class="mono">"1.0"</span> sur le fil <span class="badge badge--accepted">pdr-0098</span> ; a2ui_core 0.10.0 et a2ui_flutter 0.6.0 figés <span class="badge badge--accepted">pdr-0096</span></li>
+    <li class="fragment rise-in">catalogue fermé <span class="mono">genesis/v2</span> : 6 composants, dont <span class="mono">ActionBar</span> et <span class="mono">CrashList</span> ; apparence par le thème, hors IA <span class="badge badge--accepted">pdr-0007</span> <span class="badge badge--accepted">pdr-0014</span></li>
     <li class="fragment rise-in">chaque message A2UI validé deux fois : orchestrateur, puis app <span class="badge badge--accepted">pdr-0053</span></li>
     <li class="fragment rise-in">chaque agent A2A produit son A2UI <span class="badge badge--accepted">pdr-0036</span></li>
     <li class="fragment rise-in">agent Qualité : un petit modèle texte choisit composants et paramètres, guidé par des exemples ; valeurs tirées du jeu de données, repli déterministe <span class="badge badge--accepted">pdr-0060</span> <span class="badge badge--accepted">pdr-0074</span></li>
   </ul>
-  <p class="fragment rise-in mt-1">Canal app ↔ backend : WebSocket <span class="mono">app-channel</span> maison, genui_a2a hors de l'app <span class="badge badge--accepted">pdr-0045</span></p>
-  <p class="refs">product/decisions : pdr-0007 · pdr-0014 · pdr-0018 · pdr-0023 · pdr-0036 · pdr-0045 · pdr-0053 · pdr-0060 · pdr-0074 · [p-fn-catalog] · [p-ar-llm-composer]</p>
+  <!-- source: contracts/a2ui/genesis/v2/examples/act1-kpi.jsonl:2-2 @ ee11c95, reformaté -->
+  <pre class="fragment rise-in" data-title="act1-kpi.jsonl · un composant, lié à /kpi"><code class="language-json" data-trim>
+{"version":"1.0","updateComponents":{"surfaceId":"kpi","components":[
+  {"id":"root","component":"KeyIndicator","data":{"@path":"/kpi"}}]}}
+  </code></pre>
+  <p class="fragment rise-in mt-1">Canal app ↔ backend : WebSocket <span class="mono">app-channel</span> maison ; A2A côté backend seulement <span class="badge badge--accepted">pdr-0045</span></p>
+  <p class="refs">product/decisions : pdr-0007 · pdr-0014 · pdr-0023 · pdr-0036 · pdr-0045 · pdr-0053 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0098 · [p-fn-catalog] · [p-ar-llm-composer]</p>
   <aside class="notes">
     Le catalogue fermé, avec un style qui ne dépend pas de l'IA, est pour moi le point central du talk.
-    « v0.9 » et genui 0.10.4 découlent directement des faits vérifiés : c'est une décision contrainte.
+    Le fil v1.0 est une décision contrainte (pdr-0098) ; genesis/v1, en v0.9, ne sert plus qu'à rejouer les journaux enregistrés.
     La Barre d'actions apparaît à la fin de l'acte 2 ; la Liste des crashs seulement quand on la demande.
-    Répétitions du 31/10 au 11/11 : squelette environ 0,1 s après l'accusé vocal, chiffres 2 à 4 s plus tard.
+    Répétitions du 31/10 au 11/11 (gpt-live-1, genui 0.10.4) : squelette environ 0,1 s après l'accusé vocal, chiffres 2 à 4 s plus tard.
     ⚠ Le repli déterministe de l'agent Qualité est à annoncer au public.
     → Tout cet écran se pilote à la voix : chapitre suivant, l'agent vocal voice-to-voice en WebRTC.
   </aside>
