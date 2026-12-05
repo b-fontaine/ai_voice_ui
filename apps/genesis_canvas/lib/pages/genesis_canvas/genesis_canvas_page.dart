@@ -140,8 +140,10 @@ class GenesisCanvasPage extends StatefulWidget {
   /// couche `app`).
   final GetIt getIt;
 
-  /// Catalogue du moteur : un seul, sans catalogue de base (pdr-0007,
-  /// pdr-0014).
+  /// Catalogue du moteur, sans catalogue de base (pdr-0007, pdr-0014). Le
+  /// moteur en accepte plusieurs (un par version A2UI, spec 024 P4) ; la page
+  /// n'en reçoit encore qu'un, celui du fil v0.9 de son gate (transitoire
+  /// jusqu'à la tâche T24 de la spec 024).
   final CatalogImplementation catalog;
 
   /// Identifiant du catalogue que le validateur A2UI exige dans
@@ -238,7 +240,9 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   late final OrbLevelController _orb;
 
   // Canevas : la page construit le moteur et l'injecte (pdr-0057).
-  late final GenesisEngine _engine = GenesisEngine(catalog: widget.catalog);
+  late final GenesisEngine _engine = GenesisEngine(
+    catalogs: <CatalogImplementation>[widget.catalog],
+  );
   late final CanvasBloc _bloc = CanvasBloc(_engine);
   // UNE instance du validateur A2UI pour la session, en direct comme en rejeu.
   late final A2uiGate _gate = A2uiGate(

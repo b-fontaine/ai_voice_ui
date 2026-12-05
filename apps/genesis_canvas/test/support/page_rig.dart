@@ -190,7 +190,7 @@ class PageRig {
     resetClient.startupArmed = replay == null;
     final page = GenesisCanvasPage(
       getIt: getIt,
-      catalog: genesisCatalog(catalogId: rigCatalog),
+      catalog: genesisCatalogV09(catalogId: rigCatalog),
       replay: replay,
       snapshotFactory: (exitHandler) => SnapshotService(
         path: snapshotPath,

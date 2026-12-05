@@ -43,18 +43,27 @@ import 'canvas_event.dart';
 /// direct, version verrouillée pour un journal enregistré) arrive avec la
 /// tâche T23 de la spec 024.
 class A2uiGate {
-  A2uiGate({required String catalogId, this.onRejected})
-    : _validator = GenesisMessageValidator(
-        wire: GenesisWire(
+  A2uiGate({required String catalogId, void Function(String code)? onRejected})
+    : this._(
+        GenesisWire(
           version: GenesisWire.legacyV09.version,
           catalogId: catalogId,
           bindingKey: GenesisWire.legacyV09.bindingKey,
         ),
+        onRejected,
+      );
+
+  A2uiGate._(this._wire, this.onRejected)
+    : _validator = GenesisMessageValidator(
+        wire: _wire,
         writableSubPaths: GenesisContract.writableSubPaths,
       );
 
   /// Reçoit le code de refus (valeur de [ValidationCodes]).
   final void Function(String code)? onRejected;
+
+  /// Forme du fil : version décodée et validée, version des compensations.
+  final GenesisWire _wire;
 
   final GenesisMessageValidator _validator;
   final StreamController<CanvasCommand> _accepted =
@@ -144,7 +153,7 @@ class A2uiGate {
       _accepted.add(
         A2uiMessageReceived(
           a2ui.DeleteSurfaceMessage(
-            version: A2uiDecoder.version,
+            version: _wire.version,
             surfaceId: surfaceId,
           ),
         ),
@@ -157,9 +166,9 @@ class A2uiGate {
   /// donc le brut gelé du journal se décode et s'applique directement.
   /// `null` si le moteur refuse le message : le gate ne choisit lui-même
   /// aucun code, le validateur s'en charge.
-  static a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
+  a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
     try {
-      return A2uiDecoder.decode(raw);
+      return A2uiDecoder.decode(raw, admitted: <String>{_wire.version});
     } on A2uiDecodeException {
       return null;
     }

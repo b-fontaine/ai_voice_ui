@@ -1,7 +1,7 @@
 import 'package:a2ui_core/a2ui_core.dart'
     show A2uiValidationError, AgentToRendererMessage;
 
-/// Message A2UI v0.9 refusé par [A2uiDecoder].
+/// Message A2UI refusé par [A2uiDecoder].
 ///
 /// Le message d'erreur ne reproduit jamais le corps brut reçu.
 class A2uiDecodeException implements Exception {
@@ -13,28 +13,31 @@ class A2uiDecodeException implements Exception {
   String toString() => 'A2uiDecodeException : $message';
 }
 
-/// Convertit un JSON brut en [AgentToRendererMessage] (A2UI v0.9).
+/// Convertit un JSON brut en [AgentToRendererMessage].
 ///
 /// Partagé par le rejeu et le flux vivant.
 abstract final class A2uiDecoder {
-  /// Seule version A2UI acceptée par l'app (pdr-0096 D1), aussi celle des
-  /// messages produits localement.
-  static const String version = 'v0.9';
+  /// Version A2UI du fil (spec 024), égale au `protocolVersion` du contrat
+  /// `genesis` v2 ; seule version admise par défaut.
+  static const String version = '1.0';
 
   /// Décode [raw], qui doit être un objet JSON (`Map` à clés texte).
   ///
-  /// Lève [A2uiDecodeException] si l'entrée n'est pas un objet, si la version
-  /// n'est pas exactement `"v0.9"`, si le corps est mal formé ou porte un champ
-  /// inconnu.
-  static AgentToRendererMessage decode(Object? raw) {
+  /// Lève [A2uiDecodeException] si l'entrée n'est pas un objet, si sa version
+  /// n'est pas exactement l'une de [admitted] (par défaut [version] seule),
+  /// si le corps est mal formé ou porte un champ inconnu.
+  static AgentToRendererMessage decode(
+    Object? raw, {
+    Set<String> admitted = const <String>{version},
+  }) {
     if (raw is! Map<String, Object?>) {
       throw const A2uiDecodeException('objet JSON attendu');
     }
-    // `a2ui_core` lit aussi `"v0.9.1"` et `"1.0"` : l'app reste sur v0.9
-    // exactement tant que le fil ne change pas (pdr-0096 D1). La valeur reçue
-    // n'est pas recopiée dans l'erreur (elle vient d'un modèle de langage).
-    if (raw['version'] != version) {
-      throw const A2uiDecodeException('version "$version" attendue');
+    // `a2ui_core` lit aussi `"v0.9"` et `"v0.9.1"` : seules les versions
+    // admises passent. La valeur reçue n'est pas recopiée dans l'erreur
+    // (elle vient d'un modèle de langage).
+    if (!admitted.contains(raw['version'])) {
+      throw A2uiDecodeException('version ${_quoted(admitted)} attendue');
     }
     try {
       return AgentToRendererMessage.fromJson(raw);
@@ -44,4 +47,8 @@ abstract final class A2uiDecoder {
       throw A2uiDecodeException('corps de message A2UI mal formé : $e');
     }
   }
+
+  /// `"1.0"` ou `"1.0" ou "v0.9"`, dans l'ordre de [versions].
+  static String _quoted(Iterable<String> versions) =>
+      versions.map((String v) => '"$v"').join(' ou ');
 }

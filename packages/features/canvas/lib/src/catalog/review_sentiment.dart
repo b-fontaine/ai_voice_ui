@@ -1,3 +1,4 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
@@ -11,13 +12,15 @@ import 'text_metrics.dart';
 /// légende et barre de répartition positifs / négatifs, ligne de comparaison
 /// de l'acte 2 si `comparison` est complet, puis les extraits d'avis en
 /// cartes (`gc-quote`).
-final ComponentImplementation reviewSentimentItem = boundCatalogItem<_Reviews>(
-  name: 'ReviewSentiment',
-  description: 'Sentiment des avis lié à /reviews.',
-  parse: _Reviews.tryParse,
-  build: (BuildContext context, _Reviews r, String _) =>
-      _ReviewsView(reviews: r),
-);
+ComponentImplementation reviewSentimentItem(A2uiProtocolVersion version) =>
+    boundCatalogItem<_Reviews>(
+      version: version,
+      name: 'ReviewSentiment',
+      description: 'Sentiment des avis lié à /reviews.',
+      parse: _Reviews.tryParse,
+      build: (BuildContext context, _Reviews r, String _) =>
+          _ReviewsView(reviews: r),
+    );
 
 class _Excerpt {
   const _Excerpt(this.stars, this.platform, this.text);

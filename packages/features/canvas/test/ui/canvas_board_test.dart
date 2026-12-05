@@ -15,7 +15,7 @@ void main() {
   /// Construit le moteur et le Bloc dans la zone du test : un Bloc créé dans
   /// `setUp` vit hors de la zone `FakeAsync` et `pump` ne vide pas ses flux.
   void createEngine() {
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
     bloc = CanvasBloc(engine);
     addTearDown(() async {
       await bloc.close();
@@ -131,7 +131,7 @@ void main() {
     createEngine();
     // Le board lit un autre moteur que celui du Bloc : la surface `kpi`, en
     // phase `components` dans le Bloc, n'y existe pas.
-    final GenesisEngine other = GenesisEngine(catalog: v0_9.basicCatalog());
+    final GenesisEngine other = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
     addTearDown(other.dispose);
     await tester.pumpWidget(
       Directionality(

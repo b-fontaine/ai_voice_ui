@@ -14,9 +14,11 @@ import 'package:shared_core/shared_core.dart' show A2uiDecoder;
 
 /// Couture mince autour du moteur A2UI (`a2ui_core` + `a2ui_flutter`).
 ///
-/// Elle enveloppe un `MessageProcessor` privé, avec **un** catalogue et sans
-/// catalogue de base (pdr-0007, pdr-0014), en `ValidationConfig.strict`
-/// (pdr-0096 D6). Elle n'expose que ce dont le canevas a besoin : appliquer un
+/// Elle enveloppe un `MessageProcessor` privé, avec les catalogues reçus
+/// (dans l'app : `genesis` en A2UI 1.0 et en v0.9, un par version, spec 024
+/// P4) et sans catalogue de base (pdr-0007, pdr-0014), en
+/// `ValidationConfig.strict` (pdr-0096 D6). Une surface ne voit que les
+/// catalogues compatibles avec sa version. Elle n'expose que ce dont le canevas a besoin : appliquer un
 /// message décodé, lire une surface ou une valeur du data model, écouter les
 /// erreurs, vider, libérer. Elle n'enveloppe ni `ComponentImplementation`, ni
 /// `ComponentProps`, ni `A2uiSurface`.
@@ -24,9 +26,9 @@ import 'package:shared_core/shared_core.dart' show A2uiDecoder;
 /// Construite par la racine de composition (la page, ou l'hôte Widgetbook) et
 /// injectée par constructeur (pdr-0057).
 final class GenesisEngine {
-  GenesisEngine({required CatalogImplementation catalog})
+  GenesisEngine({required List<CatalogImplementation> catalogs})
     : _processor = MessageProcessor<ComponentImplementation>(
-        catalogs: <CatalogImplementation>[catalog],
+        catalogs: catalogs,
         validationConfig: ValidationConfig.strict,
       );
 
@@ -56,12 +58,18 @@ final class GenesisEngine {
   Subscription onError(void Function(A2uiRendererError error) listener) =>
       _processor.model.onError.subscribe(listener);
 
-  /// Supprime toutes les surfaces (remise à vide). Parcourt une **copie** des
+  /// Supprime toutes les surfaces (remise à vide), chacune par un
+  /// `deleteSurface` de sa propre version. Parcourt une **copie** des
   /// identifiants : supprimer en parcourant la collection du modèle lève une
   /// erreur.
   void clear() {
     for (final String id in surfaceIds) {
-      apply(DeleteSurfaceMessage(version: A2uiDecoder.version, surfaceId: id));
+      apply(
+        DeleteSurfaceMessage(
+          version: surfaceOf(id)?.protocolVersion ?? A2uiDecoder.version,
+          surfaceId: id,
+        ),
+      );
     }
   }
 

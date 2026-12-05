@@ -87,9 +87,7 @@ void main() {
         'reviews',
         'checklist',
       ];
-      engine = GenesisEngine(
-        catalog: genesisCatalog(catalogId: GenesisContract.legacyCatalogId),
-      );
+      engine = GenesisEngine(catalogs: [genesisCatalogV09()]);
       bloc = CanvasBloc(engine);
       input = StreamController<SessionEvent>.broadcast();
       rejected = <String>[];

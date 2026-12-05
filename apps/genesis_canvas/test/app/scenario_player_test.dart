@@ -46,8 +46,57 @@ const _jsonl = '''
 {"t_ms": 500, "message": {"version":"v0.9","updateDataModel":{"surfaceId":"s1"}}}
 ''';
 
+/// Versions admises par l'app pour un scénario embarqué : le fil 1.0 et les
+/// journaux v0.9 (spec 024, C3).
+const Set<String> _admitted = <String>{'1.0', 'v0.9'};
+
 void main() {
   group('ScenarioPlayer', () {
+    test('refuse un scénario dont la version n\'est pas admise', () async {
+      final player = ScenarioPlayer(
+        bundle: _FakeBundle(<String, String>{
+          'assets/replays/demo.jsonl': _jsonl,
+        }),
+        admittedVersions: const <String>{'1.0'},
+        delay: (_) async {},
+      );
+
+      expect(
+        player.entries('demo').toList(),
+        throwsA(
+          isA<A2uiReplayFormatException>().having(
+            (e) => e.lineNumber,
+            'lineNumber',
+            1,
+          ),
+        ),
+      );
+    });
+
+    test('refuse un scénario mixte (v0.9 puis 1.0)', () async {
+      const String mixed =
+          '$_jsonl'
+          '{"t_ms": 600, "message": {"version":"1.0","deleteSurface":{"surfaceId":"s1"}}}\n';
+      final player = ScenarioPlayer(
+        bundle: _FakeBundle(<String, String>{
+          'assets/replays/demo.jsonl': mixed,
+        }),
+        admittedVersions: _admitted,
+        delay: (_) async {},
+      );
+
+      expect(
+        player.entries('demo').toList(),
+        throwsA(
+          isA<A2uiReplayFormatException>().having(
+            (e) => e.lineNumber,
+            'lineNumber',
+            5,
+          ),
+        ),
+      );
+    });
+
     test(
       'envoie les messages dans l\'ordre depuis replays/<scénario>.jsonl',
       () async {
@@ -57,6 +106,7 @@ void main() {
         final delays = <Duration>[];
         final player = ScenarioPlayer(
           bundle: bundle,
+          admittedVersions: _admitted,
           delay: (d) async => delays.add(d),
         );
 
@@ -89,6 +139,7 @@ void main() {
 
       final messages = await ScenarioPlayer(
         bundle: bundle,
+        admittedVersions: _admitted,
         delay: (_) async {},
       ).entries('act1-replay').toList();
 
@@ -125,6 +176,7 @@ void main() {
           });
           final messages = await ScenarioPlayer(
             bundle: bundle,
+            admittedVersions: _admitted,
             delay: (_) async {},
           ).entries(name).toList();
           expect(messages, hasLength(count));
@@ -145,7 +197,10 @@ void main() {
     }
 
     test('scénario inconnu : l\'erreur remonte', () async {
-      final player = ScenarioPlayer(bundle: _FakeBundle(<String, String>{}));
+      final player = ScenarioPlayer(
+        bundle: _FakeBundle(<String, String>{}),
+        admittedVersions: _admitted,
+      );
 
       expect(player.entries('absent').toList(), throwsA(isA<FlutterError>()));
     });
@@ -155,6 +210,7 @@ void main() {
         bundle: _FakeBundle(<String, String>{
           'assets/replays/mauvais.jsonl': 'pas du json',
         }),
+        admittedVersions: _admitted,
       );
 
       expect(

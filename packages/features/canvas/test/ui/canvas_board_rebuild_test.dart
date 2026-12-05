@@ -42,7 +42,7 @@ void main() {
   });
 
   Future<void> pumpBoard(WidgetTester tester) async {
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
     bloc = CanvasBloc(engine);
     highlight = ValueNotifier<String?>(null);
     addTearDown(() async {

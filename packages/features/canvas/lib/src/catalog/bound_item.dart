@@ -1,3 +1,5 @@
+import 'package:a2ui_core/a2ui_core.dart'
+    show A2uiProtocolVersion, CommonSchemas, CommonSchemasV1;
 import 'package:a2ui_flutter/a2ui_flutter.dart'
     show A2uiSurface, ComponentImplementation, ComponentProps;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
@@ -6,10 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
 
 /// Fabrique un `ComponentImplementation` du catalogue `genesis` lié à l'objet
-/// du contrat (`GenesisContract.boundPathOf(name)`, source unique du chemin).
+/// du contrat (`GenesisContract.boundPathOf(name)`, source unique du chemin),
+/// pour la version A2UI [version] du catalogue qui le porte.
 ///
-/// Le schéma reste `{data: {path}}` (contrat `genesis/v1`, pdr-0055). Comme la
-/// branche `data` déclare `path`, le moteur la traite comme une liaison :
+/// La branche `data` est la liaison commune de cette version :
+/// `CommonSchemasV1.dataBinding` (`{"@path"}`, contrat `genesis/v2`) à partir
+/// de 1.0, `CommonSchemas.dataBinding` (`{"path"}`, contrat `genesis/v1`)
+/// avant. Le moteur ne résout `@path` que si le schéma le déclare
+/// (`generic_binder.dart`) : un item v0.9 sous un catalogue 1.0 serait refusé
+/// en `strict`, d'où une fabrique par version (spec 024, P4). Le moteur traite
+/// `data` comme une liaison :
 /// `props.value('data')` rend l'objet du data model, et sa mise à jour
 /// reconstruit le composant (jamais d'abonnement au data model dans le
 /// `builder`, A1b). Trois états distincts :
@@ -19,25 +27,25 @@ import 'package:shared_design_system/shared_design_system.dart';
 /// - objet valide ([parse] renvoie une valeur) : [build], qui reçoit aussi
 ///   l'identifiant de la surface du contexte de rendu.
 ComponentImplementation boundCatalogItem<T extends Object>({
+  required A2uiProtocolVersion version,
   required String name,
   required String description,
   required T? Function(Object raw) parse,
   required Widget Function(BuildContext context, T value, String surfaceId)
   build,
 }) {
-  final String path =
-      GenesisContract.boundPathOf(name) ??
+  // Le chemin n'entre pas dans le schéma (la liaison commune ne le fixe pas) :
+  // ce contrôle garde un composant sans liaison hors du catalogue.
+  GenesisContract.boundPathOf(name) ??
       (throw ArgumentError.value(name, 'name', 'composant sans liaison'));
   return ComponentImplementation(
     name: name,
     schema: S.object(
       description: description,
       properties: <String, Schema>{
-        'data': S.object(
-          description: 'Liaison au data model : {"path": "$path"}.',
-          properties: <String, Schema>{'path': S.string()},
-          required: <String>['path'],
-        ),
+        'data': version.isAtLeast(A2uiProtocolVersion.v1_0)
+            ? CommonSchemasV1.dataBinding
+            : CommonSchemas.dataBinding,
       },
       required: <String>['data'],
     ),

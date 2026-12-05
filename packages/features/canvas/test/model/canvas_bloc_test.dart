@@ -13,7 +13,7 @@ void main() {
   late CanvasBloc bloc;
 
   setUp(() {
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
     bloc = CanvasBloc(engine);
   });
   tearDown(() => engine.dispose());

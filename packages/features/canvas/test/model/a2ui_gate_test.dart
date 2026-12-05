@@ -423,7 +423,9 @@ void main() {
       }
 
       Future<GenesisEngine> replayInto() async {
-        final GenesisEngine engine = GenesisEngine(catalog: genesisCatalog());
+        final GenesisEngine engine = GenesisEngine(
+          catalogs: [genesisCatalogV09(catalogId: _catalog)],
+        );
         addTearDown(engine.dispose);
         final int from = accepted.length;
         gate.reset();
@@ -586,7 +588,9 @@ void main() {
       // le message était arrivé avant la remise à vide.
       source = StreamController<SessionEvent>.broadcast(sync: true);
       other = A2uiGate(catalogId: _catalog);
-      engine = GenesisEngine(catalog: genesisCatalog());
+      engine = GenesisEngine(
+        catalogs: [genesisCatalogV09(catalogId: _catalog)],
+      );
       bloc = CanvasBloc(engine);
       engineErrors = <String>[];
       final a2ui.Subscription errors = engine.onError(

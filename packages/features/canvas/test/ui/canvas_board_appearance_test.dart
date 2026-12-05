@@ -381,7 +381,7 @@ void main() {
     h.bloc.add(
       A2uiMessageReceived(
         a2ui.AgentToRendererMessage.fromJson(<String, dynamic>{
-          'version': 'v0.9',
+          'version': '1.0',
           'deleteSurface': <String, dynamic>{'surfaceId': 'kpi'},
         }),
       ),

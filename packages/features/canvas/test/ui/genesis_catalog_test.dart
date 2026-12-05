@@ -24,12 +24,12 @@ const Map<String, Object> _kpi = <String, Object>{
 /// Lit les lignes de la fixture du contrat et substitue le catalogId.
 List<Map<String, dynamic>> _fixture(String catalogId) {
   var dir = Directory.current.absolute;
-  while (!Directory('${dir.path}/contracts/a2ui/genesis/v1').existsSync()) {
+  while (!Directory('${dir.path}/contracts/a2ui/genesis/v2').existsSync()) {
     final parent = dir.parent;
     if (parent.path == dir.path) throw StateError('contracts/ introuvable');
     dir = parent;
   }
-  return File('${dir.path}/contracts/a2ui/genesis/v1/examples/act1-kpi.jsonl')
+  return File('${dir.path}/contracts/a2ui/genesis/v2/examples/act1-kpi.jsonl')
       .readAsLinesSync()
       .where((String l) => l.trim().isNotEmpty)
       .map(
@@ -45,7 +45,7 @@ a2ui.AgentToRendererMessage _message(Map<String, dynamic> json) =>
 
 a2ui.AgentToRendererMessage _dataMessage(Object? value) =>
     _message(<String, dynamic>{
-      'version': 'v0.9',
+      'version': '1.0',
       'updateDataModel': <String, dynamic>{
         'surfaceId': 'kpi',
         'path': '/kpi',
@@ -60,7 +60,7 @@ void main() {
   late List<Map<String, dynamic>> fixture;
 
   void createEngine() {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     bloc = CanvasBloc(engine);
     engineErrors = <String>[];
     final sub = engine.onError((a2ui.A2uiRendererError e) {

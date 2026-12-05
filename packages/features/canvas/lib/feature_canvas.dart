@@ -1,4 +1,5 @@
-export 'src/catalog/genesis_catalog.dart' show genesisCatalog;
+export 'src/catalog/genesis_catalog.dart'
+    show genesisCatalog, genesisCatalogV09;
 export 'src/engine/genesis_engine.dart' show GenesisEngine;
 export 'src/model/a2ui_gate.dart' show A2uiGate;
 export 'src/model/canvas_action_bloc.dart' show CanvasActionBloc;

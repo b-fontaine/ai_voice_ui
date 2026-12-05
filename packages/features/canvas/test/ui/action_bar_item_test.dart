@@ -17,7 +17,7 @@ void main() {
     WidgetTester tester, {
     Object? Function(Map<String, dynamic> value)? alter,
   }) async {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     addTearDown(engine.dispose);
     final fixture = contractFixture(
       'actions',

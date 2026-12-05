@@ -10,7 +10,8 @@ typedef ReplayDelay = Future<void> Function(Duration duration);
 typedef ReplayedMessage = ({Map<String, Object?> raw});
 
 /// Ligne de rejeu invalide : JSON illisible, `t_ms` absent ou décroissant,
-/// message absent ou refusé par le décodeur A2UI v0.9 (version, corps).
+/// message absent, refusé par le décodeur A2UI (version non admise, corps),
+/// ou de version différente de celle de la première ligne (journal mixte).
 class A2uiReplayFormatException implements Exception {
   const A2uiReplayFormatException(this.lineNumber, this.message);
 
@@ -23,17 +24,28 @@ class A2uiReplayFormatException implements Exception {
       'A2uiReplayFormatException(ligne $lineNumber) : $message';
 }
 
-/// Rejoue un JSONL de messages A2UI v0.9.
+/// Rejoue un JSONL de messages A2UI.
 ///
 /// Chaque ligne est `{"t_ms": <délai depuis le début>, "message": {…}}`.
 /// Les messages sont émis dans l'ordre, après avoir attendu l'écart entre
 /// leur `t_ms` et celui du message précédent.
+///
+/// Un journal est d'une seule version, prise parmi [admittedVersions] : la
+/// première ligne la fixe, toute ligne d'une autre version est refusée
+/// (spec 024, P3).
 class A2uiReplaySource {
-  A2uiReplaySource({required this.lines, ReplayDelay? delay})
-    : delay = delay ?? _realDelay;
+  A2uiReplaySource({
+    required this.lines,
+    ReplayDelay? delay,
+    this.admittedVersions = const <String>{A2uiDecoder.version},
+  }) : delay = delay ?? _realDelay;
 
   /// Lignes JSONL à rejouer.
   final Stream<String> lines;
+
+  /// Versions A2UI qu'un journal peut porter (par défaut
+  /// [A2uiDecoder.version] seule).
+  final Set<String> admittedVersions;
 
   /// Attente entre deux messages.
   final ReplayDelay delay;
@@ -47,10 +59,13 @@ class A2uiReplaySource {
   Stream<ReplayedMessage> entries() async* {
     var lineNumber = 0;
     var previousMs = 0;
+    Set<String>? journalVersion;
     await for (final raw in lines) {
       lineNumber++;
       if (raw.trim().isEmpty) continue;
-      final entry = _parse(raw, lineNumber);
+      final entry = _parse(raw, lineNumber, journalVersion ?? admittedVersions);
+      // Admise par le décodeur, donc un `String` de [admittedVersions].
+      journalVersion ??= <String>{entry.raw['version']! as String};
       if (entry.tMs < previousMs) {
         throw A2uiReplayFormatException(
           lineNumber,
@@ -64,9 +79,12 @@ class A2uiReplaySource {
     }
   }
 
+  /// Lit la ligne [raw] ; son message doit porter l'une des versions
+  /// [admitted] (celle du journal dès la deuxième ligne).
   static ({int tMs, Map<String, Object?> raw}) _parse(
     String raw,
     int lineNumber,
+    Set<String> admitted,
   ) {
     final Object? decoded;
     try {
@@ -92,7 +110,7 @@ class A2uiReplaySource {
       throw A2uiReplayFormatException(lineNumber, 'message manquant');
     }
     try {
-      A2uiDecoder.decode(message);
+      A2uiDecoder.decode(message, admitted: admitted);
     } on A2uiDecodeException catch (e) {
       throw A2uiReplayFormatException(lineNumber, e.message);
     }

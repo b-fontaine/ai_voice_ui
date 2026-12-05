@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
-import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
+import 'package:a2ui_flutter/a2ui_flutter.dart'
+    show A2uiSurface, CatalogImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:feature_canvas/feature_canvas.dart'
-    show GenesisEngine, genesisCatalog;
+    show GenesisEngine, genesisCatalog, genesisCatalogV09;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 
@@ -73,7 +74,8 @@ List<Map<String, dynamic>> messagesFor(
 
 /// Hôte d'une surface du catalogue genesis, pour les stories.
 ///
-/// Crée un `GenesisEngine(catalog: genesisCatalog())`, libéré dans
+/// Crée un `GenesisEngine` sur les catalogues `genesis` A2UI 1.0 et v0.9
+/// (comme l'app), libéré dans
 /// [State.dispose], lui injecte les messages A2UI de l'exemple [example] du
 /// contrat (adaptés à [state]) et affiche la surface. C'est le motif
 /// `CachedSurface` de la doc Widgetbook GenUI (ds-widgetbook-4-genui) : le
@@ -102,7 +104,9 @@ class GenesisSurfaceHost extends StatefulWidget {
 }
 
 class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
-  late final GenesisEngine _engine = GenesisEngine(catalog: genesisCatalog());
+  late final GenesisEngine _engine = GenesisEngine(
+    catalogs: <CatalogImplementation>[genesisCatalog(), genesisCatalogV09()],
+  );
   String? _surfaceId;
   String? _error;
 
@@ -135,7 +139,9 @@ class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
         return;
       }
       final messages = messagesFor(
-        parseExample(text, GenesisContract.defaultCatalogId),
+        // Exemples encore en A2UI v0.9 (contrat `genesis` v1) : ils visent le
+        // catalogue v0.9 jusqu'à leur passage au contrat v2 (spec 024, T25).
+        parseExample(text, GenesisContract.legacyCatalogId),
         state,
       );
       // Un second `createSurface` sur le même moteur serait refusé et le

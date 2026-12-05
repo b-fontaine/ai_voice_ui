@@ -1,3 +1,4 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
@@ -10,12 +11,14 @@ import 'bound_item.dart';
 /// Trois états comme les autres composants liés : squelette (cellule du
 /// board), sans données (objet absent, aucune ligne) et état neutre (RG-10)
 /// si `items` n'est pas une liste ou si une ligne est incomplète.
-final ComponentImplementation crashListItem = boundCatalogItem<_Crashes>(
-  name: 'CrashList',
-  description: 'Liste des principaux crashs liée à /crashes.',
-  parse: _Crashes.tryParse,
-  build: (BuildContext context, _Crashes c, String _) => _CrashListView(c),
-);
+ComponentImplementation crashListItem(A2uiProtocolVersion version) =>
+    boundCatalogItem<_Crashes>(
+      version: version,
+      name: 'CrashList',
+      description: 'Liste des principaux crashs liée à /crashes.',
+      parse: _Crashes.tryParse,
+      build: (BuildContext context, _Crashes c, String _) => _CrashListView(c),
+    );
 
 class _CrashRow {
   const _CrashRow({

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io' as io;
 
 import 'package:entity_catalog/entity_catalog.dart' show GenesisWire;
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
+import 'package:feature_canvas/feature_canvas.dart' show genesisCatalogV09;
 import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
 import 'package:material_ui/material_ui.dart';
@@ -82,6 +82,12 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         ? null
         : ScenarioPlayer(
             bundle: widget.assetBundle ?? rootBundle,
+            // Un scénario embarqué est en A2UI 1.0 ou, journal enregistré
+            // avant la spec 024, en v0.9 (C3).
+            admittedVersions: <String>{
+              GenesisWire.v10.version,
+              GenesisWire.legacyV09.version,
+            },
             delay: widget.replayDelay,
           ).entries(scenario);
   }
@@ -108,12 +114,13 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         type: MaterialType.transparency,
         child: GenesisCanvasPage(
           getIt: _getIt,
-          // Le canevas ne parle encore que A2UI v0.9 (décodeur, catalogue,
-          // scénarios embarqués, faux backend) : le catalogue v0.9 porte
-          // l'identifiant hérité `genesis` v1 (spec 024, C3). L'identifiant
-          // configuré (`config.catalogId`, `genesis` v2 par défaut) désigne
-          // le catalogue A2UI 1.0, que la composition reçoit avec la tâche T24.
-          catalog: genesisCatalog(catalogId: GenesisWire.legacyV09.catalogId),
+          // Le gate du canevas ne lit encore que A2UI v0.9 (scénarios
+          // embarqués, faux backend) : le catalogue v0.9 porte l'identifiant
+          // hérité `genesis` v1 (spec 024, C3). L'identifiant configuré
+          // (`config.catalogId`, `genesis` v2 par défaut) désigne le
+          // catalogue A2UI 1.0 (`genesisCatalog`), que la composition reçoit
+          // avec la tâche T24.
+          catalog: genesisCatalogV09(),
           replay: _replay,
           onClosing: (closing) => _pageClosing = closing,
           snapshotFactory: (exitHandler) => SnapshotService(

@@ -24,7 +24,7 @@ void main() {
     Set<String> done = const <String>{},
     String? title,
   }) async {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     addTearDown(engine.dispose);
     for (final Map<String, dynamic> json in contractFixture(
       'actions',

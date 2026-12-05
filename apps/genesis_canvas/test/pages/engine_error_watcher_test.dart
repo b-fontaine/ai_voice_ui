@@ -20,7 +20,7 @@ void main() {
   late StringBuffer sink;
 
   setUp(() {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     sink = StringBuffer();
     addTearDown(engine.dispose);
   });

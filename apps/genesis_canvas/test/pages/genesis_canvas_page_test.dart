@@ -18,7 +18,7 @@ import 'package:genesis_canvas/app/di/injection.dart';
 import 'package:genesis_canvas/app/scenario/scenario_player.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
+import 'package:feature_canvas/feature_canvas.dart' show genesisCatalogV09;
 import 'package:shared_core/shared_core.dart' show ReplayedMessage;
 import 'package:get_it/get_it.dart';
 import 'package:testing_real_fonts/testing_real_fonts.dart';
@@ -117,12 +117,13 @@ void main() {
         child: withOverlay(
           GenesisCanvasPage(
             getIt: newGetIt(),
-            catalog: catalog ?? genesisCatalog(catalogId: _catalog),
+            catalog: catalog ?? genesisCatalogV09(catalogId: _catalog),
             replay: withReplay
                 ? ScenarioPlayer(
                     bundle: _FakeBundle(<String, String>{
                       'assets/replays/demo.jsonl': ?jsonl,
                     }),
+                    admittedVersions: const <String>{'1.0', 'v0.9'},
                   ).entries(scenario)
                 : null,
             snapshotFactory: (exitHandler) => SnapshotService(
@@ -168,9 +169,9 @@ void main() {
       settings: pageSettingsOf(),
     );
 
-    expect(page(genesisCatalog(catalogId: _catalog)).catalogId, _catalog);
+    expect(page(genesisCatalogV09(catalogId: _catalog)).catalogId, _catalog);
     expect(
-      page(genesisCatalog(catalogId: '$_catalog-bis')).catalogId,
+      page(genesisCatalogV09(catalogId: '$_catalog-bis')).catalogId,
       '$_catalog-bis',
     );
   });
@@ -308,7 +309,7 @@ void main() {
         child: withOverlay(
           GenesisCanvasPage(
             getIt: newGetIt(),
-            catalog: genesisCatalog(catalogId: _catalog),
+            catalog: genesisCatalogV09(catalogId: _catalog),
             replay: messages.stream,
             snapshotFactory: (exitHandler) => SnapshotService(
               path: '${dir.path}/out.png',

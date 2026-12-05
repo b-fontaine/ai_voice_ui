@@ -1,3 +1,5 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
+
 import 'dart:math' as math;
 
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
@@ -19,13 +21,15 @@ import 'trend_legend.dart';
 /// seuil, point de tête avec sa valeur et annotation « ▲ seuil franchi dès Jn ».
 /// Toutes ces valeurs sont dérivées de la donnée (`trend_geometry.dart`) ; le
 /// tracé se dévoile de gauche à droite (`gc-wipe`).
-final ComponentImplementation trendChartItem = boundCatalogItem<_Trend>(
-  name: 'TrendChart',
-  description: 'Courbe de tendance liée à /trend.',
-  parse: _Trend.tryParse,
-  build: (BuildContext context, _Trend trend, String _) =>
-      _TrendView(trend: trend),
-);
+ComponentImplementation trendChartItem(A2uiProtocolVersion version) =>
+    boundCatalogItem<_Trend>(
+      version: version,
+      name: 'TrendChart',
+      description: 'Courbe de tendance liée à /trend.',
+      parse: _Trend.tryParse,
+      build: (BuildContext context, _Trend trend, String _) =>
+          _TrendView(trend: trend),
+    );
 
 class _RawSeries {
   const _RawSeries(this.name, this.points);

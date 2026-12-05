@@ -29,7 +29,7 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const Size(1872, 676);
     addTearDown(tester.view.reset);
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [v0_9.basicCatalog()]);
     bloc = CanvasBloc(engine);
     generation = ValueNotifier<GenerationTarget?>(null);
     highlight = ValueNotifier<String?>(null);

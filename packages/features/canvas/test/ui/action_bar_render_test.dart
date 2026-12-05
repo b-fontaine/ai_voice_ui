@@ -56,7 +56,7 @@ void main() {
     bool enabled = true,
     double height = CanvasBoard.actionsBandHeight,
   }) async {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     addTearDown(engine.dispose);
     feed(alter, withData: withData);
     Widget surface = Align(
@@ -235,7 +235,7 @@ void main() {
     testWidgets('squelette peint par CanvasBoard dès createSurface', (
       tester,
     ) async {
-      engine = GenesisEngine(catalog: genesisCatalog());
+      engine = GenesisEngine(catalogs: [genesisCatalog()]);
       final CanvasBloc bloc = CanvasBloc(engine);
       addTearDown(() async {
         await bloc.close();

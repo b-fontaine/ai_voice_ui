@@ -1,3 +1,4 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
@@ -15,8 +16,9 @@ import 'text_metrics.dart';
 /// Le code `level` pilote la couleur des puces, le liseré des lignes
 /// bloquantes et le compteur ; les libellés sont affichés tels quels (jamais
 /// interprétés).
-final ComponentImplementation releaseChecklistItem =
+ComponentImplementation releaseChecklistItem(A2uiProtocolVersion version) =>
     boundCatalogItem<ChecklistData>(
+      version: version,
       name: 'ReleaseChecklist',
       description: 'Checklist go/no-go liée à /checklist.',
       parse: ChecklistData.tryParse,
