@@ -24,7 +24,7 @@ import (
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/kit"
 )
 
-const catalogID = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+const catalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v2"
 
 // serve démarre l'agent sur un port local ; l'URL publique de la carte est celle du serveur.
 func serve(t *testing.T, p kit.Profile, composer kit.Composer) string {
@@ -114,6 +114,22 @@ func TestAgentCard(t *testing.T) {
 	if caps["streaming"] != true {
 		t.Errorf("capabilities.streaming = %v", caps["streaming"])
 	}
+	// Extension A2UI v1.0 annoncée (plan 024, P8) ; le format des parts reste le nôtre.
+	exts, _ := caps["extensions"].([]any)
+	if len(exts) != 1 {
+		t.Fatalf("capabilities.extensions = %v", caps["extensions"])
+	}
+	ext, _ := exts[0].(map[string]any)
+	if ext["uri"] != "https://a2ui.org/a2a-extension/a2ui/v1.0" {
+		t.Errorf("extension uri = %v, attendu …/a2ui/v1.0", ext["uri"])
+	}
+	if d, _ := ext["description"].(string); !strings.Contains(d, "A2UI v1.0") {
+		t.Errorf("description de l'extension = %q, attendu une mention d'A2UI v1.0", d)
+	}
+	params, _ := ext["params"].(map[string]any)
+	if ids, _ := params["supportedCatalogIds"].([]any); len(ids) != 1 || ids[0] != catalogID {
+		t.Errorf("supportedCatalogIds = %v, attendu [%s]", params["supportedCatalogIds"], catalogID)
+	}
 	ifaces, _ := raw["supportedInterfaces"].([]any)
 	if len(ifaces) != 1 {
 		t.Fatalf("supportedInterfaces = %v", ifaces)
@@ -134,8 +150,8 @@ func TestAgentCard(t *testing.T) {
 
 func TestExecutorEmitsSubmittedWorkingCompleted(t *testing.T) {
 	msgs := []map[string]any{
-		{"version": "v0.9", "createSurface": map[string]any{"surfaceId": "s", "catalogId": catalogID}},
-		{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": "s", "path": "/a", "value": "x"}},
+		{"version": kit.A2UIVersion, "createSurface": map[string]any{"surfaceId": "s", "catalogId": catalogID}},
+		{"version": kit.A2UIVersion, "updateDataModel": map[string]any{"surfaceId": "s", "path": "/a", "value": "x"}},
 	}
 	base := serve(t, testProfile(t), fakeComposer{fn: func(_ context.Context, req kit.Request) (kit.Composition, error) {
 		if req.Text != "bonjour" || req.ContextID != "ctx-1" {

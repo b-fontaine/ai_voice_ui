@@ -30,7 +30,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Copies des exemples A2UI du contrat (contracts/a2ui/genesis/v1/examples/).
+  # Copies des exemples A2UI du contrat (contracts/a2ui/genesis/v2/examples/,
+  # A2UI 1.0).
   # Flutter ne sait pas empaqueter un asset hors du paquet (les chemins en
   # `../..` sont écrits hors de build/) ; un test compare ces copies aux
   # originaux (test/examples_assets_test.dart).

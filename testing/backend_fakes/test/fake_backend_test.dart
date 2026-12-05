@@ -299,6 +299,15 @@ void main() {
     expect(types.indexOf('plan'), lessThan(types.indexOf('agent.activity')));
   });
 
+  test('la version A2UI émise est le protocolVersion du contrat v2', () async {
+    final catalog = jsonDecode(
+      File.fromUri(
+        (await ContractFixtures.genesisDirectory()).uri.resolve('catalog.json'),
+      ).readAsStringSync(),
+    ) as Map<String, Object?>;
+    expect(ContractFixtures.a2uiVersion, catalog['protocolVersion']);
+  });
+
   group('acte 1 genesis (fixtures du contrat)', () {
     Future<WebSocket> connect(List<Map<String, Object?>> into) async {
       final socket = await WebSocket.connect(
@@ -314,7 +323,7 @@ void main() {
     test('le catalogId par défaut est celui de la configuration', () {
       expect(
         backend.catalogId,
-        'https://genesis-canvas.example/a2ui/catalogs/genesis/v1',
+        'https://genesis-canvas.example/a2ui/catalogs/genesis/v2',
       );
     });
 
@@ -542,7 +551,7 @@ void main() {
           <Object?>['checklist', 'kpi', 'reviews', 'trend'],
         );
         expect(
-          deletes.every((e) => (e['data']! as Map)['version'] == 'v0.9'),
+          deletes.every((e) => (e['data']! as Map)['version'] == '1.0'),
           isTrue,
         );
 

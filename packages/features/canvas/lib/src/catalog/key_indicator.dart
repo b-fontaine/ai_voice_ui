@@ -1,3 +1,4 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_design_system/shared_design_system.dart';
@@ -14,12 +15,14 @@ import 'gauge_scale.dart';
 /// et repère de comparaison, deltas « Tendance » et « vs `comparaison` ». Les
 /// données sont des chaînes : une valeur, un seuil ou une comparaison
 /// illisibles ne donnent ni jauge, ni marque, ni repère (jamais inventés).
-final ComponentImplementation keyIndicatorItem = boundCatalogItem<_Kpi>(
-  name: 'KeyIndicator',
-  description: 'Indicateur clé lié à /kpi.',
-  parse: _Kpi.tryParse,
-  build: (BuildContext context, _Kpi kpi, String _) => _Complete(kpi: kpi),
-);
+ComponentImplementation keyIndicatorItem(A2uiProtocolVersion version) =>
+    boundCatalogItem<_Kpi>(
+      version: version,
+      name: 'KeyIndicator',
+      description: 'Indicateur clé lié à /kpi.',
+      parse: _Kpi.tryParse,
+      build: (BuildContext context, _Kpi kpi, String _) => _Complete(kpi: kpi),
+    );
 
 /// Objet `/kpi` validé.
 class _Kpi {

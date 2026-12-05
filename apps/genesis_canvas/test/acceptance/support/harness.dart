@@ -38,6 +38,7 @@ class Harness {
     String? scenario,
     String? snapshotPath,
     Map<String, String>? environment,
+    StringSink? errorSink,
   }) async {
     reset();
     tester.view.physicalSize = const Size(1920, 1080);
@@ -52,6 +53,9 @@ class Harness {
       GenesisCanvasApp(
         config: config,
         exitHandler: exitCodes.add,
+        // `null` : sortie d'erreur du processus (`stderr`), comme au lancement
+        // réel ; un scénario qui lit les refus du validateur passe un tampon.
+        errorSink: errorSink,
         // Frontière « temps » : le rejeu enchaîne ses douze messages sans
         // attente réelle (le rythme de l'asset est celui d'une démonstration ;
         // `pumpAndSettle` s'arrêterait entre deux messages espacés de 500 ms).

@@ -1,0 +1,417 @@
+{
+  "catalogId": "${CATALOG_ID}",
+  "version": "v2",
+  "protocolVersion": "1.0",
+  "sendDataModel": false,
+  "components": [
+    "KeyIndicator",
+    "TrendChart",
+    "ReviewSentiment",
+    "ReleaseChecklist",
+    "ActionBar",
+    "CrashList"
+  ],
+  "catalogComponents": [
+    "KeyIndicator",
+    "TrendChart",
+    "ReviewSentiment",
+    "ReleaseChecklist",
+    "ActionBar",
+    "CrashList"
+  ],
+  "definitions": {
+    "KeyIndicator": {
+      "surface": "kpi",
+      "description": "Indicateur clé",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/kpi"
+        }
+      },
+      "dataModel": {
+        "path": "/kpi",
+        "fields": {
+          "label": {
+            "type": "string",
+            "required": true
+          },
+          "value": {
+            "type": "string",
+            "required": true,
+            "format": "français, ex. « 99,57 % »"
+          },
+          "trend": {
+            "type": "string",
+            "required": true,
+            "format": "ex. « −0,36 pt »"
+          },
+          "threshold": {
+            "type": "string",
+            "required": true,
+            "format": "ex. « ≥ 99,50 % »"
+          },
+          "status": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "ok",
+              "risk",
+              "blocking"
+            ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "required": true
+          },
+          "comparison": {
+            "type": "object",
+            "required": false,
+            "reserved": "acte 2 (FR-07), toléré par le client",
+            "fields": {
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "value": {
+                "type": "string",
+                "required": true
+              },
+              "delta": {
+                "type": "string",
+                "required": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "TrendChart": {
+      "surface": "trend",
+      "description": "Courbe de tendance",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/trend"
+        }
+      },
+      "dataModel": {
+        "path": "/trend",
+        "fields": {
+          "title": {
+            "type": "string",
+            "required": true
+          },
+          "thresholdPct": {
+            "type": "number",
+            "required": true,
+            "unit": "% (0.5 = 0,50 %)"
+          },
+          "yMaxPct": {
+            "type": "number",
+            "required": true,
+            "unit": "%"
+          },
+          "days": {
+            "type": "array",
+            "required": true,
+            "items": "string",
+            "example": [
+              "J1",
+              "J7"
+            ]
+          },
+          "series": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "name": {
+                "type": "string",
+                "required": true
+              },
+              "points": {
+                "type": "array",
+                "required": true,
+                "items": "number",
+                "unit": "% du jour, un point par jour, même longueur que days"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ReviewSentiment": {
+      "surface": "reviews",
+      "description": "Sentiment des avis",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/reviews"
+        }
+      },
+      "dataModel": {
+        "path": "/reviews",
+        "fields": {
+          "title": {
+            "type": "string",
+            "required": true
+          },
+          "count": {
+            "type": "integer",
+            "required": true
+          },
+          "positivePct": {
+            "type": "integer",
+            "required": true,
+            "unit": "%"
+          },
+          "negativePct": {
+            "type": "integer",
+            "required": true,
+            "unit": "%"
+          },
+          "average": {
+            "type": "number",
+            "required": true
+          },
+          "excerpts": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "stars": {
+                "type": "integer",
+                "required": true,
+                "min": 1,
+                "max": 5
+              },
+              "platform": {
+                "type": "string",
+                "required": true
+              },
+              "text": {
+                "type": "string",
+                "required": true
+              }
+            },
+            "length": 3
+          },
+          "comparison": {
+            "type": "object",
+            "required": false,
+            "reserved": "acte 2 (FR-07), toléré par le client",
+            "fields": {
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "value": {
+                "type": "string",
+                "required": true
+              },
+              "delta": {
+                "type": "string",
+                "required": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "ReleaseChecklist": {
+      "surface": "checklist",
+      "description": "Checklist go/no-go",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/checklist"
+        }
+      },
+      "dataModel": {
+        "path": "/checklist",
+        "writableSubPaths": {
+          "/checklist/decisionStatus": "string"
+        },
+        "fields": {
+          "title": {
+            "type": "string",
+            "required": true
+          },
+          "items": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "threshold": {
+                "type": "string",
+                "required": true
+              },
+              "value": {
+                "type": "string",
+                "required": true
+              },
+              "level": {
+                "type": "string",
+                "required": true,
+                "enum": [
+                  "ok",
+                  "risk",
+                  "blocking"
+                ]
+              },
+              "levelLabel": {
+                "type": "string",
+                "required": true
+              }
+            }
+          },
+          "recommendation": {
+            "type": "object",
+            "required": true,
+            "fields": {
+              "level": {
+                "type": "string",
+                "required": true,
+                "enum": [
+                  "ok",
+                  "risk",
+                  "blocking"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "required": true
+              }
+            }
+          },
+          "decisionStatus": {
+            "type": "string",
+            "required": true,
+            "format": "libellé de Q-35, ex. « En attente de décision »"
+          }
+        }
+      }
+    },
+    "ActionBar": {
+      "surface": "actions",
+      "description": "Barre d'actions (décision humaine, acte 3)",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/actions"
+        }
+      },
+      "dataModel": {
+        "path": "/actions",
+        "fields": {
+          "title": {
+            "type": "string",
+            "required": true
+          },
+          "actions": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "id": {
+                "type": "string",
+                "required": true,
+                "enum": [
+                  "block_release",
+                  "validate_release"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "tone": {
+                "type": "string",
+                "required": true,
+                "enum": [
+                  "neutral",
+                  "danger"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "CrashList": {
+      "surface": "crashes",
+      "description": "Liste des crashs (top 5 de la version, hors scénario principal)",
+      "properties": [
+        "id",
+        "component",
+        "data"
+      ],
+      "binding": {
+        "data": {
+          "@path": "/crashes"
+        }
+      },
+      "dataModel": {
+        "path": "/crashes",
+        "fields": {
+          "title": {
+            "type": "string",
+            "required": true
+          },
+          "items": {
+            "type": "array",
+            "required": true,
+            "items": {
+              "rank": {
+                "type": "integer",
+                "required": true,
+                "min": 1,
+                "max": 5
+              },
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "platform": {
+                "type": "string",
+                "required": true
+              },
+              "volume": {
+                "type": "integer",
+                "required": true,
+                "min": 0
+              },
+              "sessions": {
+                "type": "integer",
+                "required": true,
+                "min": 0
+              }
+            },
+            "maxLength": 5
+          }
+        }
+      }
+    }
+  }
+}

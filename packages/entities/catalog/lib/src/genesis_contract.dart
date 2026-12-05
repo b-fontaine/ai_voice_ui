@@ -1,10 +1,18 @@
-/// Contrat du catalogue `genesis` v1, côté client (Dart pur).
+/// Contrat du catalogue `genesis` v2 (A2UI 1.0), côté client (Dart pur).
 ///
-/// Source de vérité : `contracts/a2ui/genesis/v1/catalog.json` ; un test
-/// vérifie l'égalité. T12 complète ce contrat et ajoute le validateur.
+/// Source de vérité : `contracts/a2ui/genesis/v2/catalog.json` ; un test
+/// vérifie l'égalité. Le contrat v1 (`contracts/a2ui/genesis/v1/`, A2UI v0.9)
+/// ne diffère que par la version et la clé de liaison ; il reste lu pour les
+/// journaux enregistrés (spec 024, C1).
 abstract final class GenesisContract {
-  /// Identifiant de catalogue par défaut (pdr-0055, provisoire : Q-44).
+  /// Identifiant de catalogue par défaut : `genesis` v2, celui du fil A2UI 1.0
+  /// (pdr-0055 : une évolution incompatible crée `…/v2` ; provisoire : Q-44).
   static const String defaultCatalogId =
+      'https://genesis-canvas.example/a2ui/catalogs/genesis/v2';
+
+  /// Identifiant du catalogue `genesis` v1, celui des journaux A2UI v0.9.
+  /// Constante, non configurable (spec 024, C3).
+  static const String legacyCatalogId =
       'https://genesis-canvas.example/a2ui/catalogs/genesis/v1';
 
   /// Les 6 composants que le client accepte dans `updateComponents` (dans
@@ -135,7 +143,8 @@ abstract final class GenesisContract {
   /// Surface propre à [component], ou `null` s'il n'est pas dans [components].
   static String? surfaceOf(String component) => _surfaceByComponent[component];
 
-  /// Chemin du data model lié par `data: {path}`, ou `null` si inconnu.
+  /// Chemin du data model lié par la liaison `data` (`{"@path": …}` en 1.0),
+  /// ou `null` si inconnu.
   static String? boundPathOf(String component) {
     final String? surface = surfaceOf(component);
     return surface == null ? null : '/$surface';

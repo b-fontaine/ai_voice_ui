@@ -23,7 +23,8 @@ final class CanvasResetRequested extends CanvasCommand {
   const CanvasResetRequested();
 }
 
-/// Un message A2UI v0.9 décodé à appliquer au moteur.
+/// Un message A2UI décodé (1.0, ou v0.9 d'un journal enregistré) à appliquer
+/// au moteur.
 ///
 /// Le Bloc déduit les changements de surface et de phase du type du message.
 final class A2uiMessageReceived extends CanvasCommand {

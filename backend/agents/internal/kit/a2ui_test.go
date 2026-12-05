@@ -11,16 +11,16 @@ func TestSurfaceMessages(t *testing.T) {
 	value := map[string]any{"label": "x"}
 	update := func(id string) []map[string]any {
 		return []map[string]any{
-			{"version": "v0.9", "updateComponents": map[string]any{
+			{"version": kit.A2UIVersion, "updateComponents": map[string]any{
 				"surfaceId": id,
 				"components": []any{
-					map[string]any{"id": "root", "component": "KeyIndicator", "data": map[string]any{"path": "/kpi"}},
+					map[string]any{"id": "root", "component": "KeyIndicator", "data": map[string]any{"@path": "/kpi"}},
 				},
 			}},
-			{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": id, "path": "/kpi", "value": value}},
+			{"version": kit.A2UIVersion, "updateDataModel": map[string]any{"surfaceId": id, "path": "/kpi", "value": value}},
 		}
 	}
-	create := map[string]any{"version": "v0.9", "createSurface": map[string]any{
+	create := map[string]any{"version": kit.A2UIVersion, "createSurface": map[string]any{
 		"surfaceId": "kpi", "catalogId": "cat", "sendDataModel": false,
 	}}
 

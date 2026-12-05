@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart' as a2ui;
-import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
+import 'package:a2ui_flutter/a2ui_flutter.dart'
+    show A2uiSurface, CatalogImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:feature_canvas/feature_canvas.dart'
     show GenesisEngine, genesisCatalog;
@@ -22,7 +23,7 @@ enum GenesisSurfaceState {
 }
 
 /// Dossier des assets : copies des exemples de
-/// `contracts/a2ui/genesis/v1/examples/` (déclarées dans le `pubspec.yaml`,
+/// `contracts/a2ui/genesis/v2/examples/` (A2UI 1.0, déclarées dans le `pubspec.yaml`,
 /// comparées aux originaux par `examples_assets_test.dart`).
 const String _assetPrefix = 'assets/examples';
 
@@ -73,7 +74,7 @@ List<Map<String, dynamic>> messagesFor(
 
 /// Hôte d'une surface du catalogue genesis, pour les stories.
 ///
-/// Crée un `GenesisEngine(catalog: genesisCatalog())`, libéré dans
+/// Crée un `GenesisEngine` sur le catalogue `genesis` A2UI 1.0, libéré dans
 /// [State.dispose], lui injecte les messages A2UI de l'exemple [example] du
 /// contrat (adaptés à [state]) et affiche la surface. C'est le motif
 /// `CachedSurface` de la doc Widgetbook GenUI (ds-widgetbook-4-genui) : le
@@ -102,7 +103,9 @@ class GenesisSurfaceHost extends StatefulWidget {
 }
 
 class _GenesisSurfaceHostState extends State<GenesisSurfaceHost> {
-  late final GenesisEngine _engine = GenesisEngine(catalog: genesisCatalog());
+  late final GenesisEngine _engine = GenesisEngine(
+    catalogs: <CatalogImplementation>[genesisCatalog()],
+  );
   String? _surfaceId;
   String? _error;
 

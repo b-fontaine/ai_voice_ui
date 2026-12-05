@@ -194,7 +194,7 @@ void main() {
     }
 
     Future<void> pumpBoard(WidgetTester tester) async {
-      engine = GenesisEngine(catalog: genesisCatalog());
+      engine = GenesisEngine(catalogs: [genesisCatalog()]);
       canvas = CanvasBloc(engine);
       client = _RecordingClient();
       actions = CanvasActionBloc(

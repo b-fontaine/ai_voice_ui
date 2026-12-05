@@ -1,3 +1,4 @@
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
 import 'package:a2ui_flutter/a2ui_flutter.dart' show ComponentImplementation;
 import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:material_ui/material_ui.dart';
@@ -15,13 +16,15 @@ import 'bound_item.dart';
 /// Les boutons ne sont actifs que si un [ActionAvailability] au-dessus les y
 /// autorise ; le clic appelle son `onAction(id, surface)` (la barre ne connaît
 /// ni Bloc ni backend). Sans fournisseur, ils restent inactifs.
-final ComponentImplementation actionBarItem = boundCatalogItem<_ActionBar>(
-  name: 'ActionBar',
-  description: 'Barre d\'actions liée à /actions.',
-  parse: _ActionBar.tryParse,
-  build: (BuildContext context, _ActionBar bar, String surfaceId) =>
-      _ActionBarView(bar: bar, surfaceId: surfaceId),
-);
+ComponentImplementation actionBarItem(A2uiProtocolVersion version) =>
+    boundCatalogItem<_ActionBar>(
+      version: version,
+      name: 'ActionBar',
+      description: 'Barre d\'actions liée à /actions.',
+      parse: _ActionBar.tryParse,
+      build: (BuildContext context, _ActionBar bar, String surfaceId) =>
+          _ActionBarView(bar: bar, surfaceId: surfaceId),
+    );
 
 class _Action {
   const _Action(this.id, this.label, this.tone);

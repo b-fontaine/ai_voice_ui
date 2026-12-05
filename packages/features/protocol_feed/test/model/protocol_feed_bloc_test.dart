@@ -7,6 +7,10 @@ import 'package:feature_protocol_feed/feature_protocol_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_core/shared_core.dart';
 import 'package:testing_bloc_harness/testing_bloc_harness.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 class FakeClock implements AppClock {
   int now = 1000;
@@ -17,11 +21,11 @@ class FakeClock implements AppClock {
 
 Directory _examplesDir() {
   Directory d = Directory.current;
-  while (!Directory('${d.path}/contracts/a2ui/genesis/v1/examples')
+  while (!Directory('${d.path}/contracts/a2ui/genesis/v2/examples')
       .existsSync()) {
     d = d.parent;
   }
-  return Directory('${d.path}/contracts/a2ui/genesis/v1/examples');
+  return Directory('${d.path}/contracts/a2ui/genesis/v2/examples');
 }
 
 /// Messages réels de la fixture [name] (`kpi`, `trend`…), catalogue substitué.
@@ -127,7 +131,7 @@ void main() {
     expect(e.json, isNot(contains('"version"')));
     expect(e.json, contains('"path":"/kpi"'));
     expect(raw['updateDataModel'], isNotNull);
-    expect(raw['version'], 'v0.9');
+    expect(raw['version'], _wire.version);
   });
 
   test('updateComponents : surfaceId et composants, sans version', () async {
@@ -177,7 +181,7 @@ void main() {
 
   test('opération inconnue : JSON compact du message entier', () async {
     final Map<String, Object?> raw = <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'bogus': <String, Object?>{'a': 1},
     };
     final states = await run([
@@ -193,7 +197,7 @@ void main() {
     final states = await run([
       ValidatedEnvelope(
         raw: <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'updateComponents': <String, Object?>{'surfaceId': 'kpi'},
         },
         verdict: const ValidationRejected(ValidationCodes.componentNotAllowed),
@@ -214,7 +218,7 @@ void main() {
     () async {
       final states = await run([
         ValidatedEnvelope(
-          raw: <String, Object?>{'version': 'v0.9', 'bogus': 1},
+          raw: <String, Object?>{'version': _wire.version, 'bogus': 1},
           verdict: const ValidationRejected(ValidationCodes.badOperation),
         ),
       ]);
@@ -230,7 +234,7 @@ void main() {
     final states = await run([
       ValidatedEnvelope(
         raw: <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'deleteSurface': <String, Object?>{'surfaceId': 'ghost'},
         },
         verdict: const ValidationIgnored(),
@@ -242,7 +246,7 @@ void main() {
   test('deleteSurface accepté est ajouté', () async {
     final states = await run([
       accepted(<String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'deleteSurface': <String, Object?>{'surfaceId': 'kpi'},
       }),
     ]);

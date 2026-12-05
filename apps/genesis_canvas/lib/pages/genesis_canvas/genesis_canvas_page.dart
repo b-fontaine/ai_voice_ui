@@ -10,6 +10,7 @@ import 'package:feature_agent_activity/feature_agent_activity.dart'
 import 'package:feature_canvas/feature_canvas.dart'
     show
         A2uiGate,
+        A2uiWirePolicy,
         ActionActivityChanged,
         ActionFailed,
         ActionSessionClosed,
@@ -127,7 +128,8 @@ class GenesisCanvasPage extends StatefulWidget {
   const GenesisCanvasPage({
     super.key,
     required this.getIt,
-    required this.catalog,
+    required this.catalogs,
+    required this.wirePolicy,
     required this.snapshotFactory,
     required this.exitHandler,
     required this.errorSink,
@@ -140,13 +142,14 @@ class GenesisCanvasPage extends StatefulWidget {
   /// couche `app`).
   final GetIt getIt;
 
-  /// Catalogue du moteur : un seul, sans catalogue de base (pdr-0007,
-  /// pdr-0014).
-  final CatalogImplementation catalog;
+  /// Catalogues du moteur, sans catalogue de base (pdr-0007, pdr-0014) : un
+  /// par version A2UI (`genesis` en 1.0 et en v0.9, spec 024 P4).
+  final List<CatalogImplementation> catalogs;
 
-  /// Identifiant du catalogue que le validateur A2UI exige dans
-  /// `createSurface` : dérivé de [catalog], jamais fourni à part.
-  String get catalogId => catalog.id;
+  /// Politique de version du fil A2UI du gate (spec 024, C3) : la forme du
+  /// fil, donc le `catalogId` que le validateur exige dans `createSurface`,
+  /// vient de ses `GenesisWire`, jamais d'un catalogue.
+  final A2uiWirePolicy wirePolicy;
   final SnapshotFactory snapshotFactory;
   final ExitHandler exitHandler;
 
@@ -238,11 +241,11 @@ class _GenesisCanvasPageState extends State<GenesisCanvasPage>
   late final OrbLevelController _orb;
 
   // Canevas : la page construit le moteur et l'injecte (pdr-0057).
-  late final GenesisEngine _engine = GenesisEngine(catalog: widget.catalog);
+  late final GenesisEngine _engine = GenesisEngine(catalogs: widget.catalogs);
   late final CanvasBloc _bloc = CanvasBloc(_engine);
   // UNE instance du validateur A2UI pour la session, en direct comme en rejeu.
   late final A2uiGate _gate = A2uiGate(
-    catalogId: widget.catalogId,
+    policy: widget.wirePolicy,
     onRejected: _onMessageRejected,
   );
   // Journal des messages A2UI de la session (rejeu de l'acte 4) : en mémoire

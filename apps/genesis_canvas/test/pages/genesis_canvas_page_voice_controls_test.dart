@@ -10,6 +10,11 @@ import 'package:testing_voice_fakes/testing_voice_fakes.dart';
 
 import '../support/page_rig.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// Raccourcis `M` (micro) et `Échap` (faire taire) et boutons de la régie
 /// (014, T14) : la page porte les commandes, la session voix est la vraie sur
 /// les faux de frontière (transport WebRTC, relais, canal).
@@ -151,7 +156,7 @@ void main() {
     );
 
     rig.receive(<String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       'deleteSurface': <String, Object?>{'surfaceId': 'actions'},
     });
     for (var i = 0; i < 4; i++) {

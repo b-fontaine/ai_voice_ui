@@ -1,4 +1,4 @@
-import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
+import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -42,7 +42,7 @@ void main() {
   });
 
   Future<void> pumpBoard(WidgetTester tester) async {
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [basicCatalog()]);
     bloc = CanvasBloc(engine);
     highlight = ValueNotifier<String?>(null);
     addTearDown(() async {

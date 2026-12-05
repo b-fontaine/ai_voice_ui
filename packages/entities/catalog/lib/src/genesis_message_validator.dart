@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'genesis_contract.dart';
+import 'genesis_wire.dart';
 import 'validated_envelope.dart';
 
 /// Validateur A2UI côté client (pdr-0053, défense en profondeur).
@@ -20,9 +21,16 @@ import 'validated_envelope.dart';
 ///
 /// Ajouts propres au client, absents du Go : la compensation locale et le
 /// verdict `ignored` (A2d du plan 007).
+///
+/// La forme du fil vient de [wire] : `version` exacte, `catalogId` de
+/// `createSurface` et clé unique de la liaison `data`. Les clés du corps de
+/// chaque opération sont fermées (spec 024, P1), quelle que soit la version :
+/// les capacités de A2UI 1.0 que le catalogue n'adopte pas (`components`,
+/// `dataModel` ou `metadata` dans `createSurface`, `callRendererFunction`,
+/// clés `@…` d'un composant) sont refusées.
 class GenesisMessageValidator {
   GenesisMessageValidator({
-    this._catalogId = GenesisContract.defaultCatalogId,
+    required this.wire,
     this.maxSurfaces = 6,
     this.maxMessageBytes = 64 * 1024,
     this.maxDepth = 16,
@@ -31,7 +39,8 @@ class GenesisMessageValidator {
     this.writableSubPaths,
   });
 
-  final String _catalogId;
+  /// Forme du fil attendue : version, catalogue et clé de liaison.
+  final GenesisWire wire;
   final int maxSurfaces;
   final int maxMessageBytes;
   final int maxDepth;
@@ -48,12 +57,13 @@ class GenesisMessageValidator {
   static const int maxBindingPathRunes = 128;
 
   static final RegExp _surfaceIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
-  static const List<String> _operations = <String>[
-    'createSurface',
-    'updateComponents',
-    'updateDataModel',
-    'deleteSurface',
-  ];
+  // Opérations admises et clés fermées de leur corps (spec 024, P1).
+  static const Map<String, Set<String>> _bodyKeys = <String, Set<String>>{
+    'createSurface': <String>{'surfaceId', 'catalogId', 'sendDataModel'},
+    'updateComponents': <String>{'surfaceId', 'components'},
+    'updateDataModel': <String>{'surfaceId', 'path', 'value'},
+    'deleteSurface': <String>{'surfaceId'},
+  };
   // Identifiants de composants connus par surface active (plafond 200).
   final Map<String, Set<String>> _active = <String, Set<String>>{};
   final Set<String> _blocked = <String>{};
@@ -132,13 +142,13 @@ class GenesisMessageValidator {
     if (size > maxMessageBytes) {
       return (ValidationCodes.tooLarge, null, guessed);
     }
-    if (msg['version'] != 'v0.9') {
+    if (msg['version'] != wire.version) {
       return (ValidationCodes.badVersion, null, guessed);
     }
     String? kind;
     for (final k in msg.keys) {
       if (k == 'version') continue;
-      if (!_operations.contains(k) || kind != null) {
+      if (!_bodyKeys.containsKey(k) || kind != null) {
         return (ValidationCodes.badOperation, null, guessed);
       }
       kind = k;
@@ -146,6 +156,10 @@ class GenesisMessageValidator {
     if (kind == null) return (ValidationCodes.badOperation, null, guessed);
     final body = msg[kind];
     if (body is! Map) return (ValidationCodes.badOperation, null, guessed);
+    // Clés fermées du corps avant le `surfaceId`, dans l'ordre du Go.
+    if (!body.keys.every(_bodyKeys[kind]!.contains)) {
+      return (ValidationCodes.badOperation, null, guessed);
+    }
     final sid = body['surfaceId'];
     if (sid is! String || !_surfaceIdPattern.hasMatch(sid)) {
       return (ValidationCodes.badSurfaceId, null, guessed);
@@ -154,7 +168,8 @@ class GenesisMessageValidator {
     List<String> ids = const <String>[];
     switch (kind) {
       case 'createSurface':
-        if (body['catalogId'] != _catalogId) {
+        // `catalogId` absent (facultatif en 1.0) : obligatoire ici.
+        if (body['catalogId'] != wire.catalogId) {
           return (ValidationCodes.badCatalog, null, sid);
         }
         if (body.containsKey('sendDataModel') &&
@@ -166,6 +181,9 @@ class GenesisMessageValidator {
         if (r.$1 != null) return (r.$1, null, sid);
         ids = r.$2;
       case 'updateDataModel':
+        if (!body.containsKey('value')) {
+          return (ValidationCodes.badOperation, null, sid);
+        }
         if (body.containsKey('path')) {
           final p = body['path'];
           if (p is! String || !_validPointer(p)) {
@@ -228,7 +246,7 @@ class GenesisMessageValidator {
 
   /// surfaceId visé, même si le message est mal formé (pour la compensation).
   String? _guessSurfaceId(Map<String, Object?> msg) {
-    for (final k in _operations) {
+    for (final k in _bodyKeys.keys) {
       final b = msg[k];
       if (b is Map && b['surfaceId'] is String) {
         return b['surfaceId'] as String;
@@ -292,11 +310,12 @@ class GenesisMessageValidator {
     return false;
   }
 
-  /// Exactement `{"path": "<JSON Pointer>"}` : une seule clé, pointeur non
-  /// vide commençant par « / », borné, sans caractère de contrôle.
+  /// Exactement `{<clé de liaison>: "<JSON Pointer>"}` (`@path` en 1.0, `path`
+  /// en v0.9) : une seule clé, pointeur non vide commençant par « / », borné,
+  /// sans caractère de contrôle. L'autre forme est un littéral, donc refusée.
   bool _validBinding(Object? val) {
     if (val is! Map || val.length != 1) return false;
-    final path = val['path'];
+    final path = val[wire.bindingKey];
     if (path is! String ||
         !path.startsWith('/') ||
         path.runes.length > maxBindingPathRunes ||

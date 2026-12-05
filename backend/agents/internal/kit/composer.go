@@ -35,7 +35,7 @@ type ActionCall struct {
 // IsZero indique l'absence d'action.
 func (a ActionCall) IsZero() bool { return a == ActionCall{} }
 
-// Composition est le résultat : un message A2UI v0.9 par élément de Messages
+// Composition est le résultat : un message A2UI v1.0 par élément de Messages
 // (uniquement map[string]any et []any) et un résumé factuel.
 type Composition struct {
 	Messages []map[string]any

@@ -1,0 +1,2 @@
+{"version":"1.0","createSurface":{"surfaceId":"kpi","catalogId":"${CATALOG_ID}","sendDataModel":false}}
+{"version":"1.0","updateComponents":{"surfaceId":"kpi","components":[{"id":"root","component":"KeyIndicator","data":{"value":"99,57 %"}}]}}

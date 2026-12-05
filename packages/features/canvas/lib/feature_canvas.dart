@@ -1,6 +1,9 @@
-export 'src/catalog/genesis_catalog.dart' show genesisCatalog;
+export 'src/catalog/genesis_catalog.dart'
+    show genesisCatalog, genesisCatalogV09;
 export 'src/engine/genesis_engine.dart' show GenesisEngine;
 export 'src/model/a2ui_gate.dart' show A2uiGate;
+export 'src/model/a2ui_wire_policy.dart'
+    show A2uiWirePolicy, LiveWirePolicy, RecordedWirePolicy;
 export 'src/model/canvas_action_bloc.dart' show CanvasActionBloc;
 export 'src/model/canvas_action_event.dart'
     show

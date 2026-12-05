@@ -3,9 +3,9 @@ id: pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6
 title: "PDR-0096 — A2UI v0.9 conservé, rendu par a2ui_core 0.10.0 et a2ui_flutter 0.6.0 figés à la place de genui"
 area: decisions
 status: validated
-updated: 2026-12-04
+updated: 2026-12-05
 sources: [knowledge:genui-migration-to-a2ui-packages, knowledge:ma-best-practices-review-2026-12, knowledge:genui-overview, specs/022-genui-to-a2ui-packages/spec.md, specs/022-genui-to-a2ui-packages/plan.md, specs/022-genui-to-a2ui-packages/status.md]
-links: [pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-frontend-screen, p-ar-replay, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-ar-quality, p-ar-stage-runtime, p-ar-design-system, p-fn-nfr, p-fn-catalog, p-fn-glossary, p-readme, p-rm-backlog, p-rm-roadmap, p-rm-beyond, p-rm-backend-production-plan, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
+links: [pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-frontend-screen, p-ar-replay, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-ar-quality, p-ar-stage-runtime, p-ar-design-system, p-fn-nfr, p-fn-catalog, p-fn-glossary, p-readme, p-rm-backlog, p-rm-roadmap, p-rm-beyond, p-rm-backend-production-plan, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
 tags: [pdr, decision, a2ui, a2ui_core, a2ui_flutter, genui, versions, migration, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -16,6 +16,8 @@ superseded_by: null
 ---
 # PDR-0096 — A2UI v0.9 conservé, rendu par `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0
 
+> **Depuis le 2026-12-05 : D1 et D6 sont remplacés par [pdr-0098](pdr-0098-a2ui-v1-0-wire-genesis-v2.md) (fil v1.0, deux catalogues en `strict`) ; D2 à D5 restent en vigueur.**
+>
 > **En bref.** Remplace pdr-0018 pour la partie paquets. Le fil reste A2UI v0.9 (`"version": "v0.9"` exactement). `genui`, arrêté sur pub.dev, est remplacé par `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0, figés. Le choix des paquets et de l'ordre vient du porteur (pdr-0092, décision 1). Les détails du client (ordre de passage, codes, configuration) sont tranchés par l'assistant (pdr-0062). Mise en œuvre par la fonctionnalité 022.
 
 Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pdr-0092, et tranché D3 à D6, des détails techniques et d'affichage au panneau sur lesquels la fiche est muette. Le porteur peut contester ces quatre points.
@@ -80,5 +82,7 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 | 2026-12-04 | Décision 1 de pdr-0092 : « A2UI en deux temps », d'abord `genui` → `a2ui_core` + `a2ui_flutter` avec le fil v0.9 | Benoît FONTAINE (porteur) |
 | 2026-12-04 | PDR écrite à la revue du plan de 022 (T03), avant la montée des paquets ; D3 à D6 tranchés par l'assistant (pdr-0062) | Assistant |
 | 2026-12-04 | Clôture de 022 (T92) : D1 à D6 inchangés ; D6 confirmé en `strict` (T11), cas D5 réel constaté (T14), remise à vide dans le flux du gate (R1), copie profonde retirée (T15) ; documentation produit mise à jour | Assistant |
+
+| 2026-12-05 | Réexamen prévu (« 024 commence ») : **D1 et D6 remplacés par pdr-0098** (fil A2UI v1.0, catalogue `genesis` v2, `strict` reconfirmé avec deux catalogues) ; D2 à D5 reconfirmés (paquets figés, ordre décodage → validateur → moteur, refus du décodeur = `bad_operation` après les règles sans état, refus du moteur seul sans compensation) | Assistant (décision contrainte) |
 
 Pas d'archive brute.

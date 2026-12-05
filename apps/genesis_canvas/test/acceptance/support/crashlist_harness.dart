@@ -7,7 +7,7 @@ import 'session_harness.dart';
 /// leur émission par le faux backend.
 ///
 /// Le chemin nominal rejoue les trois messages de
-/// `contracts/a2ui/genesis/v1/examples/crashlist-global.jsonl` (via
+/// `contracts/a2ui/genesis/v2/examples/crashlist-global.jsonl` (via
 /// [ContractFixtures]) : une dérive du contrat fait échouer les scénarios.
 /// Seuls les cas neutres (hors contrat) fournissent leur propre `value`.
 class CrashListHarness {

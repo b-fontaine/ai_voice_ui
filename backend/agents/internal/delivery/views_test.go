@@ -7,21 +7,20 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
+	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/contracttest"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/delivery"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/kit"
 )
 
-// viewFixture lit la ligne d'un exemple du contrat genesis v1 (« act2 », « correction-ios »)
+// viewFixture lit la ligne d'un exemple du contrat genesis v2 (« act2 », « correction-ios »)
 // pour une surface, en valeur JSON décodée.
 func viewFixture(t *testing.T, prefix, surface string) []map[string]any {
 	t.Helper()
-	_, file, _, _ := runtime.Caller(0)
-	path := filepath.Join(filepath.Dir(file), "..", "..", "..", "..", "contracts", "a2ui", "genesis", "v1", "examples", prefix+"-"+surface+".jsonl")
+	path := filepath.Join(contracttest.ExamplesDir(), prefix+"-"+surface+".jsonl")
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("fixture %s-%s : %v", prefix, surface, err)

@@ -24,4 +24,25 @@ void main() {
     );
     await letagereAffiche(tester, '5 / 6 utilisés');
   });
+
+  // Une seule source de l'id du catalogue (revue 024, R2) : un catalogue de
+  // configuration différent ne concerne pas le journal enregistré, rendu
+  // sur les catalogues des formes qu'il admet.
+  testWidgets('crashlist-replay sous un autre GENESIS_CATALOG_ID : rendu sans '
+      'erreur du moteur ni message refusé', (tester) async {
+    final StringBuffer errors = StringBuffer();
+    await Harness.launch(
+      tester,
+      environment: const <String, String>{
+        'GENESIS_SCENARIO': 'crashlist-replay',
+        'GENESIS_CATALOG_ID': 'https://exemple.test/catalogs/genesis/v2',
+      },
+      errorSink: errors,
+    );
+    await leRejeuSeTermine(tester);
+
+    await laSurfaceAffiche(tester, 'crashes', 'Principaux crashs · 3.4');
+    expect(errors.toString(), isNot(contains('CATALOG_NOT_FOUND')));
+    expect(errors.toString(), isEmpty);
+  });
 }

@@ -239,7 +239,7 @@ class FakeBackend {
   }
 
   /// Publie la session de l'acte 1 construite depuis les exemples du contrat
-  /// (`contracts/a2ui/genesis/v1/examples/act1-*.jsonl`, [catalogId]
+  /// (`contracts/a2ui/genesis/v2/examples/act1-*.jsonl`, [catalogId]
   /// substitué) : `plan`, `agent.activity working` ×3, les messages `a2ui` des
   /// quatre surfaces (trois temps chacune), puis `agent.activity completed` ×3.
   /// Les enveloppes `a2ui` portent `agent` et `task`.
@@ -669,7 +669,7 @@ class FakeBackend {
         ..sort();
       for (final id in surfaces) {
         emit(session, 'a2ui', <String, Object?>{
-          'version': 'v0.9',
+          'version': ContractFixtures.a2uiVersion,
           'deleteSurface': <String, Object?>{'surfaceId': id},
         }, agent: 'orchestrateur');
       }

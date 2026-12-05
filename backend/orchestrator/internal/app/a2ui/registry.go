@@ -176,7 +176,7 @@ func (r *Registry) Compensation(taskID string) []map[string]any {
 		}
 		delete(r.surfaces, sid)
 		out = append(out, map[string]any{
-			"version":       "v0.9",
+			"version":       Version,
 			"deleteSurface": map[string]any{"surfaceId": sid},
 		})
 	}
@@ -205,7 +205,7 @@ func (r *Registry) CancelCompensation(taskID string) []map[string]any {
 		}
 		delete(r.surfaces, sid)
 		out = append(out, map[string]any{
-			"version":       "v0.9",
+			"version":       Version,
 			"deleteSurface": map[string]any{"surfaceId": sid},
 		})
 	}
@@ -228,7 +228,7 @@ func (r *Registry) Reset() []map[string]any {
 	out := make([]map[string]any, 0, len(ids))
 	for _, id := range ids {
 		out = append(out, map[string]any{
-			"version":       "v0.9",
+			"version":       Version,
 			"deleteSurface": map[string]any{"surfaceId": id},
 		})
 	}

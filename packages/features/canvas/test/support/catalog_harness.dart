@@ -11,20 +11,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_design_system/shared_design_system.dart';
 
 /// Lit les lignes de la fixture `<variant>-<name>.jsonl` du contrat
-/// (`act1` par défaut), en substituant `${CATALOG_ID}` textuellement.
+/// `genesis` v2 (A2UI 1.0, `act1` par défaut), en substituant
+/// `${CATALOG_ID}` textuellement.
 List<Map<String, dynamic>> contractFixture(
   String name,
   String catalogId, {
   String variant = 'act1',
 }) {
   var dir = Directory.current.absolute;
-  while (!Directory('${dir.path}/contracts/a2ui/genesis/v1').existsSync()) {
+  while (!Directory('${dir.path}/contracts/a2ui/genesis/v2').existsSync()) {
     final parent = dir.parent;
     if (parent.path == dir.path) throw StateError('contracts/ introuvable');
     dir = parent;
   }
   return File(
-        '${dir.path}/contracts/a2ui/genesis/v1/examples/$variant-$name.jsonl',
+        '${dir.path}/contracts/a2ui/genesis/v2/examples/$variant-$name.jsonl',
       )
       .readAsLinesSync()
       .where((String l) => l.trim().isNotEmpty)
@@ -47,7 +48,7 @@ class CatalogHarness {
     this.fontFamilyFallback,
     this.variant = 'act1',
   }) {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     bloc = CanvasBloc(engine);
     _sub = engine.onError(
       (a2ui.A2uiRendererError e) => engineErrors.add(jsonEncode(e.toJson())),
@@ -168,7 +169,7 @@ class CatalogHarness {
   /// Remplace l'objet du data model par [value].
   Future<void> sendData(WidgetTester tester, Object? value) =>
       send(tester, <String, dynamic>{
-        'version': 'v0.9',
+        'version': '1.0',
         'updateDataModel': <String, dynamic>{
           'surfaceId': surface,
           'path': '/$surface',

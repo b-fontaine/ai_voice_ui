@@ -51,4 +51,6 @@ Q-44 : la maquette affiche `genesis.release` ; la convention recommande une URI 
 |---|---|---|
 | 2026-10-30 | Acceptée. Parole du porteur : Question « Les recommandations pour Q-71, Q-30, Q-31, Q-22, Q-35, Q-44, Q-69, Q-72, Q-70, Q-21, Q-32, Q-49 et Q-52 (blocs A, B et C) te conviennent-elles ? » → option « Toutes validées (Recommandé) ». Tranche Q-44. | Benoît FONTAINE (porteur) |
 
+| 2026-12-05 | Appliquée par 024 : évolution incompatible (A2UI v1.0) → `https://genesis-canvas.example/a2ui/catalogs/genesis/v2` ([pdr-0098](pdr-0098-a2ui-v1-0-wire-genesis-v2.md) D2) ; `…/v1` reste l'identifiant des journaux v0.9 | Assistant |
+
 Pas d'archive brute.

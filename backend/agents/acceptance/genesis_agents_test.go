@@ -22,12 +22,14 @@ import (
 	"github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/a2aproject/a2a-go/v2/a2aclient"
 	"github.com/a2aproject/a2a-go/v2/a2aclient/agentcard"
+
+	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/contracttest"
 )
 
 // G4 — chacun des trois agents Genesis (binaires réels) publie sa carte, répond en flux
-// avec les surfaces du contrat genesis v1, et refuse ce qui n'est pas de son périmètre.
+// avec les surfaces du contrat genesis v2, et refuse ce qui n'est pas de son périmètre.
 
-const genesisCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v1"
+const genesisCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v2"
 
 // activeSurfacesKey est la clé de metadata A2A par laquelle l'orchestrateur transmet les
 // surfaces actives de l'agent (plan, amendement A2).
@@ -63,9 +65,9 @@ func moduleDir() string {
 	return filepath.Dir(filepath.Dir(file))
 }
 
-// fixtureDir renvoie contracts/a2ui/genesis/v1/examples à la racine du dépôt.
+// fixtureDir renvoie les exemples du contrat genesis v2 (A2UI v1.0).
 func fixtureDir() string {
-	return filepath.Join(moduleDir(), "..", "..", "contracts", "a2ui", "genesis", "v1", "examples")
+	return contracttest.ExamplesDir()
 }
 
 // buildAgent compile paresseusement cmd/<name> (une seule fois par agent).

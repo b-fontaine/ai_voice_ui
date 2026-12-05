@@ -1,0 +1,2 @@
+{"version":"1.0","createSurface":{"surfaceId":"kpi","catalogId":"${CATALOG_ID}","sendDataModel":false}}
+{"version":"1.0","callRendererFunction":{"surfaceId":"kpi","functionCallId":"f1","callFunction":{"@call":"openUrl","catalogId":"${CATALOG_ID}","args":{"url":"https://example.com"}}}}

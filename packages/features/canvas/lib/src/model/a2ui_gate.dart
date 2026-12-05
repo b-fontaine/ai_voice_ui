@@ -6,6 +6,7 @@ import 'package:entity_session/entity_session.dart';
 import 'package:shared_core/shared_core.dart'
     show A2uiDecodeException, A2uiDecoder, ReplayedMessage;
 
+import 'a2ui_wire_policy.dart';
 import 'canvas_event.dart';
 
 /// Point de passage unique des messages A2UI avant le moteur (A2 du plan 007).
@@ -36,23 +37,56 @@ import 'canvas_event.dart';
 /// avant son écoute.
 /// La fin et les erreurs de la source sont relayées à [accepted] (le Bloc en
 /// déduit « rejeu terminé » ou « rejeu impossible »).
+///
+/// Forme du fil : celle de la [policy] (spec 024, C3). En direct
+/// ([A2uiWirePolicy.live]), exactement la version et le catalogue de sa
+/// [GenesisWire]. Pour un journal enregistré ([A2uiWirePolicy.recorded]), la
+/// forme est verrouillée par le premier message dont la `version` est admise,
+/// quel que soit son verdict : le validateur est alors reconstruit depuis la
+/// [GenesisWire] verrouillée, et tout message d'une autre version est refusé
+/// `bad_version`. [reset] déverrouille, donc le rejeu du même journal
+/// reverrouille à l'identique (pdr-0066 : mêmes verdicts). Les compensations
+/// `deleteSurface` portent la version de la forme en vigueur.
 class A2uiGate {
-  A2uiGate({required String catalogId, this.onRejected})
-    : _validator = GenesisMessageValidator(
-        catalogId: catalogId,
-        writableSubPaths: GenesisContract.writableSubPaths,
-      );
+  A2uiGate({required this.policy, this.onRejected})
+    : _wire = _initialWire(policy) {
+    _validator = _validatorFor(_wire);
+  }
+
+  /// Politique de version, fixée pour la vie du gate.
+  final A2uiWirePolicy policy;
 
   /// Reçoit le code de refus (valeur de [ValidationCodes]).
   final void Function(String code)? onRejected;
 
-  final GenesisMessageValidator _validator;
+  /// Forme du fil en vigueur : version décodée et validée, version des
+  /// compensations. Pour un journal enregistré non encore verrouillé, la
+  /// première forme admise (elle ne juge alors que des versions non admises).
+  GenesisWire _wire;
+
+  /// Vrai quand la forme ne peut plus changer avant le prochain [reset] :
+  /// toujours en direct, après le premier message de version admise pour un
+  /// journal enregistré.
+  late bool _locked = policy is LiveWirePolicy;
+
+  late GenesisMessageValidator _validator;
   final StreamController<CanvasCommand> _accepted =
       StreamController<CanvasCommand>();
   final List<StreamController<ValidatedEnvelope>> _branches =
       <StreamController<ValidatedEnvelope>>[];
   StreamSubscription<SessionEvent>? _subscription;
   bool _disposed = false;
+
+  static GenesisWire _initialWire(A2uiWirePolicy policy) => switch (policy) {
+    LiveWirePolicy(:final GenesisWire wire) => wire,
+    RecordedWirePolicy(:final List<GenesisWire> admitted) => admitted.first,
+  };
+
+  static GenesisMessageValidator _validatorFor(GenesisWire wire) =>
+      GenesisMessageValidator(
+        wire: wire,
+        writableSubPaths: GenesisContract.writableSubPaths,
+      );
 
   /// Nouvelle branche des messages A2UI avec leur verdict, à abonné unique : les messages validés
   /// depuis cet appel sont mis en mémoire jusqu'à son écoute (aucun n'est
@@ -96,14 +130,23 @@ class A2uiGate {
     );
   }
 
-  /// Remet le validateur à zéro (remise à vide de la scène), puis pousse
+  /// Remet le validateur à zéro (remise à vide de la scène) et, pour un
+  /// journal enregistré, déverrouille la forme du fil ; puis pousse
   /// [CanvasResetRequested] dans [accepted], au même point du flux.
   ///
   /// Rend `true` si la remise à vide du canevas est ainsi transmise ; `false`
   /// si [accepted] est déjà fermé (source terminée) ou le gate libéré : c'est
   /// alors à l'appelant de vider le canevas lui-même.
   bool reset() {
-    _validator.reset();
+    switch (policy) {
+      case LiveWirePolicy():
+        _validator.reset();
+      case RecordedWirePolicy():
+        // Retour à l'état initial : le prochain journal reverrouille.
+        _wire = _initialWire(policy);
+        _validator = _validatorFor(_wire);
+        _locked = false;
+    }
     if (_disposed || _accepted.isClosed) return false;
     _accepted.add(const CanvasResetRequested());
     return true;
@@ -111,6 +154,7 @@ class A2uiGate {
 
   void _onEvent(SessionEvent event) {
     if (event is! A2uiEnvelopeReceived || _disposed) return;
+    _lockOn(event.raw['version']);
     final a2ui.AgentToRendererMessage? decoded = _decode(event.raw);
     final ValidatedEnvelope envelope = _validator.check(
       event.raw,
@@ -134,7 +178,7 @@ class A2uiGate {
       _accepted.add(
         A2uiMessageReceived(
           a2ui.DeleteSurfaceMessage(
-            version: A2uiDecoder.version,
+            version: _wire.version,
             surfaceId: surfaceId,
           ),
         ),
@@ -142,14 +186,27 @@ class A2uiGate {
     }
   }
 
+  /// Journal enregistré non verrouillé : verrouille la forme si [version] est
+  /// celle d'une forme admise, et reconstruit le validateur (vide à ce stade :
+  /// seul un message de version admise peut y inscrire une surface).
+  void _lockOn(Object? version) {
+    if (_locked) return;
+    final GenesisWire? wire = (policy as RecordedWirePolicy).wireFor(version);
+    if (wire == null) return;
+    _locked = true;
+    if (wire == _wire) return;
+    _wire = wire;
+    _validator = _validatorFor(wire);
+  }
+
   /// Décode [raw] tel quel, sans copie : `a2ui_core` ne modifie jamais un
   /// message décodé (le data model copie toute valeur reçue, `DataModel._own`),
   /// donc le brut gelé du journal se décode et s'applique directement.
   /// `null` si le moteur refuse le message : le gate ne choisit lui-même
   /// aucun code, le validateur s'en charge.
-  static a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
+  a2ui.AgentToRendererMessage? _decode(Map<String, Object?> raw) {
     try {
-      return A2uiDecoder.decode(raw);
+      return A2uiDecoder.decode(raw, admitted: <String>{_wire.version});
     } on A2uiDecodeException {
       return null;
     }

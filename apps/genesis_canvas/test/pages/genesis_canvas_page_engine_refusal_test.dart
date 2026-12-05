@@ -7,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/page_rig.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 /// Message accepté par le validateur du client puis refusé par le moteur
 /// A2UI (spec 022, points 4 et 5 ; pdr-0096 D5).
 ///
@@ -16,7 +21,7 @@ import '../support/page_rig.dart';
 /// strict` le refuse (`Missing root component`).
 void main() {
   Map<String, Object?> create(String id) => <String, Object?>{
-    'version': 'v0.9',
+    'version': _wire.version,
     'createSurface': <String, Object?>{
       'surfaceId': id,
       'catalogId': rigCatalog,
@@ -24,14 +29,14 @@ void main() {
   };
 
   Map<String, Object?> componentsWithoutRoot(String id) => <String, Object?>{
-    'version': 'v0.9',
+    'version': _wire.version,
     'updateComponents': <String, Object?>{
       'surfaceId': id,
       'components': <Object?>[
         <String, Object?>{
           'id': 'main',
           'component': 'KeyIndicator',
-          'data': <String, Object?>{'path': '/$id'},
+          'data': _wire.binding('/$id'),
         },
       ],
     },

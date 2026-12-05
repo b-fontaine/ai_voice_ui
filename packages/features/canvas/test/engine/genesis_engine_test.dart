@@ -10,7 +10,7 @@ const String _catalogId = GenesisContract.defaultCatalogId;
 
 AgentToRendererMessage _msg(Map<String, Object?> json) =>
     AgentToRendererMessage.fromJson(<String, dynamic>{
-      'version': 'v0.9',
+      'version': '1.0',
       ...json,
     });
 
@@ -26,7 +26,7 @@ AgentToRendererMessage _components(String id, String component) =>
           <String, Object?>{
             'id': 'root',
             'component': component,
-            'data': <String, Object?>{'path': '/$id'},
+            'data': <String, Object?>{'@path': '/$id'},
           },
         ],
       },
@@ -48,7 +48,7 @@ void main() {
   late GenesisEngine engine;
 
   setUp(() {
-    engine = GenesisEngine(catalog: genesisCatalog());
+    engine = GenesisEngine(catalogs: [genesisCatalog()]);
     addTearDown(engine.dispose);
   });
 

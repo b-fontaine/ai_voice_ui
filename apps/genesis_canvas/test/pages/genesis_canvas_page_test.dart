@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -15,12 +16,17 @@ import 'package:genesis_canvas/app/config/genesis_config.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart'
     show CatalogImplementation, ComponentImplementation;
 import 'package:genesis_canvas/app/di/injection.dart';
+import 'package:genesis_canvas/app/a2ui/a2ui_wire_policy_of.dart';
 import 'package:genesis_canvas/app/scenario/scenario_player.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
-import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
+import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
+import 'package:entity_catalog/entity_catalog.dart'
+    show GenesisContract, GenesisWire;
+import 'package:feature_canvas/feature_canvas.dart'
+    show genesisCatalog, genesisCatalogV09;
 import 'package:shared_core/shared_core.dart' show ReplayedMessage;
 import 'package:get_it/get_it.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 import 'package:testing_real_fonts/testing_real_fonts.dart';
 
 /// Faux paquet d'assets : frontière plateforme, contenu par chemin.
@@ -44,32 +50,66 @@ class _DoneResetClient implements CanvasResetClient {
 
 const _catalog = GenesisContract.defaultCatalogId;
 
+/// Fil A2UI des scénarios de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
+/// Scénario JSONL : une ligne `{t_ms, message}` par message.
+String _jsonl(List<Map<String, Object?>> messages) => <String>[
+  for (final Map<String, Object?> m in messages)
+    jsonEncode(<String, Object?>{'t_ms': 0, 'message': m}),
+  '',
+].join('\n');
+
 // Composant hors catalogue fermé : le gate A2UI le refuse (le moteur ne le voit
 // jamais) ; le code fermé est consigné, jamais le contenu.
-const _unknownComponent =
-    '''
-{"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"s","catalogId":"$_catalog"}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Inconnu"}]}}}
-''';
+final String _unknownComponent = _jsonl(<Map<String, Object?>>[
+  _wire.createSurface('s'),
+  _wire.updateComponents(
+    's',
+    components: <Map<String, Object?>>[
+      <String, Object?>{'id': 'root', 'component': 'Inconnu'},
+    ],
+  ),
+]);
 
 // Rejeu conforme au contrat. Avec un catalogue vide injecté, le gate l'accepte
 // mais le moteur A2UI le refuse et signale l'erreur par `onError`, sans lever
 // d'exception.
-const _valid =
-    '''
-{"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"kpi","catalogId":"$_catalog"}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateComponents":{"surfaceId":"kpi","components":[{"id":"root","component":"KeyIndicator","data":{"path":"/kpi"}}]}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateDataModel":{"surfaceId":"kpi","path":"/kpi","value":{"label":"ok","value":"1","trend":"0","threshold":"1","status":"ok","statusLabel":"OK"}}}}
-''';
+final String _valid = _jsonl(<Map<String, Object?>>[
+  _wire.createSurface('kpi'),
+  _wire.updateComponents('kpi'),
+  _wire.updateDataModel('kpi', <String, Object?>{
+    'label': 'ok',
+    'value': '1',
+    'trend': '0',
+    'threshold': '1',
+    'status': 'ok',
+    'statusLabel': 'OK',
+  }),
+]);
 
 // Accepté par le validateur du client, refusé par le moteur A2UI (pdr-0096
 // D5) : aucun composant `root`. Le validateur (portage du Go) ne contrôle pas
 // la racine du graphe ; `a2ui_core` en `strict` la refuse.
-const _withoutRoot =
-    '''
-{"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"kpi","catalogId":"$_catalog"}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateComponents":{"surfaceId":"kpi","components":[{"id":"main","component":"KeyIndicator","data":{"path":"/kpi"}}]}}}
-''';
+final String _withoutRoot = _jsonl(<Map<String, Object?>>[
+  _wire.createSurface('kpi'),
+  _wire.updateComponents(
+    'kpi',
+    components: <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 'main',
+        'component': 'KeyIndicator',
+        'data': _wire.binding('/kpi'),
+      },
+    ],
+  ),
+]);
+
+/// Catalogues de l'app (spec 024, P4) : `genesis` en 1.0 et en v0.9.
+List<CatalogImplementation> _catalogs() => <CatalogImplementation>[
+  genesisCatalog(catalogId: _catalog),
+  genesisCatalogV09(),
+];
 
 void main() {
   late List<int> exitCodes;
@@ -105,7 +145,7 @@ void main() {
     bool capture = true,
     String scenario = 'demo',
     bool withReplay = true,
-    CatalogImplementation? catalog,
+    List<CatalogImplementation>? catalogs,
     GenesisConfig config = const GenesisConfig(),
   }) async {
     tester.view.physicalSize = const Size(1920, 1080);
@@ -117,12 +157,20 @@ void main() {
         child: withOverlay(
           GenesisCanvasPage(
             getIt: newGetIt(),
-            catalog: catalog ?? genesisCatalog(catalogId: _catalog),
+            catalogs: catalogs ?? _catalogs(),
+            wirePolicy: a2uiWirePolicyOf(
+              const GenesisConfig(catalogId: _catalog),
+              recorded: withReplay,
+            ),
             replay: withReplay
                 ? ScenarioPlayer(
                     bundle: _FakeBundle(<String, String>{
                       'assets/replays/demo.jsonl': ?jsonl,
                     }),
+                    admittedVersions: <String>{
+                      GenesisWire.v10.version,
+                      GenesisWire.legacyV09.version,
+                    },
                   ).entries(scenario)
                 : null,
             snapshotFactory: (exitHandler) => SnapshotService(
@@ -152,39 +200,19 @@ void main() {
     await tester.pump();
   }
 
-  // Un seul catalogue par construction (paramètre `catalog`, pdr-0007) : son
-  // identifiant est la seule source de celui du validateur.
-  test('une seule source du catalogue : catalogId vient du catalogue', () {
-    GenesisCanvasPage page(CatalogImplementation catalog) => GenesisCanvasPage(
-      getIt: GetIt.asNewInstance(),
-      catalog: catalog,
-      snapshotFactory: (exitHandler) => SnapshotService(
-        path: null,
-        exitHandler: exitHandler,
-        errorSink: errors,
-      ),
-      exitHandler: exitCodes.add,
-      errorSink: errors,
-      settings: pageSettingsOf(),
-    );
-
-    expect(page(genesisCatalog(catalogId: _catalog)).catalogId, _catalog);
-    expect(
-      page(genesisCatalog(catalogId: '$_catalog-bis')).catalogId,
-      '$_catalog-bis',
-    );
-  });
-
   testWidgets('erreur du moteur pendant le rejeu : message et sortie 1', (
     tester,
   ) async {
     await launch(
       tester,
       _valid,
-      catalog: CatalogImplementation(
-        id: _catalog,
-        components: const <ComponentImplementation>[],
-      ),
+      catalogs: <CatalogImplementation>[
+        CatalogImplementation(
+          id: _catalog,
+          components: const <ComponentImplementation>[],
+          protocolVersion: A2uiProtocolVersion.v1_0,
+        ),
+      ],
     );
 
     expect(exitCodes, <int>[1]);
@@ -308,7 +336,11 @@ void main() {
         child: withOverlay(
           GenesisCanvasPage(
             getIt: newGetIt(),
-            catalog: genesisCatalog(catalogId: _catalog),
+            catalogs: _catalogs(),
+            wirePolicy: a2uiWirePolicyOf(
+              const GenesisConfig(catalogId: _catalog),
+              recorded: true,
+            ),
             replay: messages.stream,
             snapshotFactory: (exitHandler) => SnapshotService(
               path: '${dir.path}/out.png',

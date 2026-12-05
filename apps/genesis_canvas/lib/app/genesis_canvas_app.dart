@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' as io;
 
-import 'package:feature_canvas/feature_canvas.dart' show genesisCatalog;
+import 'package:feature_canvas/feature_canvas.dart' show A2uiWirePolicy;
 import 'package:feature_voice_session/feature_voice_session.dart'
     show VoiceTransport;
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +14,7 @@ import 'package:shared_core/shared_core.dart'
 
 import '../pages/genesis_canvas/genesis_canvas.dart';
 import '../pages/genesis_canvas/genesis_canvas_page_settings.dart';
+import 'a2ui/a2ui_wire_policy_of.dart';
 import 'bootstrap/snapshot_service.dart';
 import 'config/genesis_config.dart';
 import 'di/injection.dart';
@@ -63,6 +64,11 @@ class GenesisCanvasApp extends StatefulWidget {
 class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
   late final GetIt _getIt = GetIt.asNewInstance();
   late final Stream<ReplayedMessage>? _replay;
+  // Politique de version du fil A2UI : elle suit la source (spec 024, C3).
+  late final A2uiWirePolicy _wirePolicy = a2uiWirePolicyOf(
+    widget.config,
+    recorded: widget.config.scenario != null,
+  );
   late final StringSink _errorSink = widget.errorSink ?? io.stderr;
   Future<void>? _pageClosing;
 
@@ -81,6 +87,9 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         ? null
         : ScenarioPlayer(
             bundle: widget.assetBundle ?? rootBundle,
+            // Les versions admises du journal sont celles de sa politique
+            // (A2UI 1.0 ou v0.9, C3).
+            admittedVersions: _wirePolicy.versions,
             delay: widget.replayDelay,
           ).entries(scenario);
   }
@@ -107,7 +116,10 @@ class _GenesisCanvasAppState extends State<GenesisCanvasApp> {
         type: MaterialType.transparency,
         child: GenesisCanvasPage(
           getIt: _getIt,
-          catalog: genesisCatalog(catalogId: config.catalogId),
+          // Un catalogue par forme admise du fil (spec 024, P4), sous l'id
+          // que le validateur exige de cette forme.
+          catalogs: genesisCatalogsOf(_wirePolicy),
+          wirePolicy: _wirePolicy,
           replay: _replay,
           onClosing: (closing) => _pageClosing = closing,
           snapshotFactory: (exitHandler) => SnapshotService(

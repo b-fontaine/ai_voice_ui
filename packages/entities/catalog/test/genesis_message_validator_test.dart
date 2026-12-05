@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:test/test.dart';
 
-final String _cid = GenesisContract.defaultCatalogId;
+final String _cid = GenesisWire.v10.catalogId;
 
 Map<String, Object?> _create(
   String id, {
   Object? catalog,
   Object? sdm = false,
 }) => <String, Object?>{
-  'version': 'v0.9',
+  'version': '1.0',
   'createSurface': <String, Object?>{
     'surfaceId': id,
     'catalogId': catalog ?? _cid,
@@ -21,7 +21,7 @@ Map<String, Object?> _create(
 
 Map<String, Object?> _components(String id, List<Object?> components) =>
     <String, Object?>{
-      'version': 'v0.9',
+      'version': '1.0',
       'updateComponents': <String, Object?>{
         'surfaceId': id,
         'components': components,
@@ -32,12 +32,12 @@ Map<String, Object?> _kpi([String cid = 'root', String path = '/kpi']) =>
     <String, Object?>{
       'id': cid,
       'component': 'KeyIndicator',
-      'data': <String, Object?>{'path': path},
+      'data': <String, Object?>{'@path': path},
     };
 
 Map<String, Object?> _data(String id, {Object? path = '/kpi'}) =>
     <String, Object?>{
-      'version': 'v0.9',
+      'version': '1.0',
       'updateDataModel': <String, Object?>{
         'surfaceId': id,
         'path': ?path,
@@ -46,7 +46,7 @@ Map<String, Object?> _data(String id, {Object? path = '/kpi'}) =>
     };
 
 Map<String, Object?> _delete(String id) => <String, Object?>{
-  'version': 'v0.9',
+  'version': '1.0',
   'deleteSurface': <String, Object?>{'surfaceId': id},
 };
 
@@ -57,7 +57,7 @@ String? _code(ValidatedEnvelope e) => switch (e.verdict) {
 
 void main() {
   late GenesisMessageValidator v;
-  setUp(() => v = GenesisMessageValidator());
+  setUp(() => v = GenesisMessageValidator(wire: GenesisWire.v10));
 
   ValidatedEnvelope open(String id) {
     final e = v.check(_create(id));
@@ -72,11 +72,11 @@ void main() {
         'bad_version',
       ),
       'aucune opération': (
-        () => <String, Object?>{'version': 'v0.9'},
+        () => <String, Object?>{'version': '1.0'},
         'bad_operation',
       ),
       'opération inconnue': (
-        () => <String, Object?>{'version': 'v0.9', 'foo': <String, Object?>{}},
+        () => <String, Object?>{'version': '1.0', 'foo': <String, Object?>{}},
         'bad_operation',
       ),
       'deux opérations': (
@@ -87,7 +87,7 @@ void main() {
         'bad_operation',
       ),
       'corps non objet': (
-        () => <String, Object?>{'version': 'v0.9', 'createSurface': 3},
+        () => <String, Object?>{'version': '1.0', 'createSurface': 3},
         'bad_operation',
       ),
       'surfaceId invalide': (() => _create('a b'), 'bad_surface_id'),
@@ -135,7 +135,7 @@ void main() {
         () => _components('a', [
           {
             ..._kpi(),
-            'data': {'path': '/kpi', 'x': 1},
+            'data': {'@path': '/kpi', 'x': 1},
           },
         ]),
         'bad_property',
@@ -176,6 +176,124 @@ void main() {
       'pointeur sans barre': (() => _data('a', path: 'kpi'), 'bad_pointer'),
       'pointeur non chaîne': (() => _data('a', path: 3), 'bad_pointer'),
       'pointeur tilde final': (() => _data('a', path: '/a~'), 'bad_pointer'),
+      'version v0.9 sous le fil 1.0': (
+        () => {..._create('a'), 'version': 'v0.9'},
+        'bad_version',
+      ),
+      'liaison v0.9 {path} sous le fil 1.0 (littéral)': (
+        () => _components('a', [
+          {
+            ..._kpi(),
+            'data': {'path': '/kpi'},
+          },
+        ]),
+        'bad_property',
+      ),
+      'liaison avec @path et path': (
+        () => _components('a', [
+          {
+            ..._kpi(),
+            'data': {'@path': '/kpi', 'path': '/kpi'},
+          },
+        ]),
+        'bad_property',
+      ),
+      'createSurface avec components': (
+        () => _create('a')
+          ..update(
+            'createSurface',
+            (b) => {
+              ...b! as Map<String, Object?>,
+              'components': [_kpi()],
+            },
+          ),
+        'bad_operation',
+      ),
+      'createSurface avec dataModel': (
+        () => _create('a')
+          ..update(
+            'createSurface',
+            (b) => {
+              ...b! as Map<String, Object?>,
+              'dataModel': <String, Object?>{'kpi': <String, Object?>{}},
+            },
+          ),
+        'bad_operation',
+      ),
+      'createSurface avec metadata': (
+        () => _create('a')
+          ..update(
+            'createSurface',
+            (b) => {
+              ...b! as Map<String, Object?>,
+              'metadata': <String, Object?>{},
+            },
+          ),
+        'bad_operation',
+      ),
+      'createSurface sans catalogId': (
+        () => _create('a')
+          ..update(
+            'createSurface',
+            (b) => {...b! as Map<String, Object?>}..remove('catalogId'),
+          ),
+        'bad_catalog',
+      ),
+      'updateComponents avec une clé de plus': (
+        () => _components('a', [_kpi()])
+          ..update(
+            'updateComponents',
+            (b) => {...b! as Map<String, Object?>, 'extra': 1},
+          ),
+        'bad_operation',
+      ),
+      'updateDataModel sans value': (
+        () => _data('a')
+          ..update(
+            'updateDataModel',
+            (b) => {...b! as Map<String, Object?>}..remove('value'),
+          ),
+        'bad_operation',
+      ),
+      'updateDataModel avec une clé de plus': (
+        () => _data('a')
+          ..update(
+            'updateDataModel',
+            (b) => {...b! as Map<String, Object?>, 'extra': 1},
+          ),
+        'bad_operation',
+      ),
+      'deleteSurface avec une clé de plus': (
+        () => _delete('a')
+          ..update(
+            'deleteSurface',
+            (b) => {...b! as Map<String, Object?>, 'extra': 1},
+          ),
+        'bad_operation',
+      ),
+      'callRendererFunction': (
+        () => <String, Object?>{
+          'version': '1.0',
+          'callRendererFunction': <String, Object?>{
+            'surfaceId': 'a',
+            'functionCallId': 'f1',
+            'callFunction': <String, Object?>{'@call': 'openUrl'},
+          },
+        },
+        'bad_operation',
+      ),
+      for (final key in [
+        '@catalogId',
+        '@accessibility',
+        '@checks',
+        '@metadata',
+      ])
+        'composant avec $key': (
+          () => _components('a', [
+            {..._kpi(), key: <String, Object?>{}},
+          ]),
+          'bad_property',
+        ),
       'trop profond': (
         () {
           Object? n = 'x';
@@ -206,10 +324,10 @@ void main() {
       expect(_code(v.check(_data('a')..['pad'] = '€' * 40000)), 'too_large');
     });
 
-    test('theme de createSurface toléré', () {
+    test('theme de createSurface refusé : clés du corps fermées (P1)', () {
       final m = _create('a');
       (m['createSurface']! as Map<String, Object?>)['theme'] = {'x': 1};
-      expect(v.check(m).verdict, const ValidationAccepted());
+      expect(_code(v.check(m)), 'bad_operation');
     });
 
     test('sendDataModel absent toléré, path absent toléré', () {
@@ -227,7 +345,7 @@ void main() {
     group('chemins d écriture (R4)', () {
       Map<String, Object?> write(String surface, Object? path, Object? value) =>
           <String, Object?>{
-            'version': 'v0.9',
+            'version': '1.0',
             'updateDataModel': <String, Object?>{
               'surfaceId': surface,
               'path': ?path,
@@ -237,6 +355,7 @@ void main() {
 
       GenesisMessageValidator strict([Map<String, String>? sub]) {
         final s = GenesisMessageValidator(
+          wire: GenesisWire.v10,
           writableSubPaths: sub ?? GenesisContract.writableSubPaths,
         );
         expect(
@@ -305,13 +424,88 @@ void main() {
       });
     });
 
-    test('catalogId attendu paramétrable', () {
-      final other = GenesisMessageValidator(catalogId: 'urn:x');
-      expect(other.check(_create('a')).verdict, isA<ValidationRejected>());
+    test('catalogId attendu : celui de la GenesisWire', () {
+      final other = GenesisMessageValidator(
+        wire: const GenesisWire(
+          version: '1.0',
+          catalogId: 'urn:x',
+          bindingKey: '@path',
+        ),
+      );
+      expect(_code(other.check(_create('a'))), 'bad_catalog');
       expect(
         other.check(_create('a', catalog: 'urn:x')).verdict,
         const ValidationAccepted(),
       );
+    });
+  });
+
+  group('fil hérité v0.9 (journaux enregistrés)', () {
+    late GenesisMessageValidator legacy;
+    setUp(
+      () => legacy = GenesisMessageValidator(
+        wire: GenesisWire.legacyV09,
+        writableSubPaths: GenesisContract.writableSubPaths,
+      ),
+    );
+
+    Map<String, Object?> v09(Map<String, Object?> m) => {
+      ...m,
+      'version': 'v0.9',
+    };
+    Map<String, Object?> create09() =>
+        v09(_create('kpi', catalog: GenesisContract.legacyCatalogId));
+
+    test('les exemples v1 (v0.9, liaison path) sont acceptés', () {
+      for (final f in [
+        'act1-kpi.jsonl',
+        'act1-trend.jsonl',
+        'act1-reviews.jsonl',
+        'act1-checklist.jsonl',
+      ]) {
+        final text = File('${_contractsDir('v1').path}/examples/$f')
+            .readAsStringSync()
+            .replaceAll(r'${CATALOG_ID}', GenesisContract.legacyCatalogId);
+        for (final l in const LineSplitter().convert(text)) {
+          if (l.trim().isEmpty) continue;
+          final m = Map<String, Object?>.from(jsonDecode(l) as Map);
+          expect(
+            legacy.check(m).verdict,
+            const ValidationAccepted(),
+            reason: f,
+          );
+        }
+      }
+      expect(legacy.activeSurfaces, {'kpi', 'trend', 'reviews', 'checklist'});
+    });
+
+    test('version 1.0 refusée : bad_version', () {
+      expect(
+        _code(
+          legacy.check(
+            _create('kpi', catalog: GenesisContract.legacyCatalogId),
+          ),
+        ),
+        'bad_version',
+      );
+    });
+
+    test('catalogue v2 refusé : bad_catalog', () {
+      expect(_code(legacy.check(v09(_create('kpi')))), 'bad_catalog');
+    });
+
+    test('liaison @path refusée : bad_property', () {
+      expect(legacy.check(create09()).verdict, const ValidationAccepted());
+      expect(
+        _code(legacy.check(v09(_components('kpi', [_kpi()])))),
+        'bad_property',
+      );
+    });
+
+    test('clés du corps fermées aussi : theme refusé bad_operation', () {
+      final m = create09();
+      (m['createSurface']! as Map<String, Object?>)['theme'] = {'x': 1};
+      expect(_code(legacy.check(m)), 'bad_operation');
     });
   });
 
@@ -517,7 +711,7 @@ void main() {
 
   group('fixtures positives de l acte 1', () {
     test('séquence acceptée, trois temps dans l ordre', () {
-      final dir = _contractsDir();
+      final dir = _contractsDir('v2');
       for (final f in [
         'act1-kpi.jsonl',
         'act1-trend.jsonl',
@@ -543,8 +737,8 @@ void main() {
   group('fixtures positives de la liste des crashs (spec 012)', () {
     test('trois temps acceptés, surface crashes, sur un validateur neuf', () {
       for (final f in ['crashlist-global.jsonl', 'crashlist-android.jsonl']) {
-        final fresh = GenesisMessageValidator(catalogId: _cid);
-        final text = File('${_contractsDir().path}/examples/$f')
+        final fresh = GenesisMessageValidator(wire: GenesisWire.v10);
+        final text = File('${_contractsDir('v2').path}/examples/$f')
             .readAsStringSync()
             .replaceAll(r'${CATALOG_ID}', _cid);
         final kinds = <String>[];
@@ -580,7 +774,7 @@ void main() {
 
     List<Map<String, Object?>> load(String name) => const LineSplitter()
         .convert(
-          File('${_contractsDir().path}/examples/$name.jsonl')
+          File('${_contractsDir('v2').path}/examples/$name.jsonl')
               .readAsStringSync()
               .replaceAll(r'${CATALOG_ID}', _cid),
         )
@@ -621,7 +815,7 @@ void main() {
 
     List<Map<String, Object?>> load(String name) => const LineSplitter()
         .convert(
-          File('${_contractsDir().path}/examples/$name.jsonl')
+          File('${_contractsDir('v2').path}/examples/$name.jsonl')
               .readAsStringSync()
               .replaceAll(r'${CATALOG_ID}', _cid),
         )
@@ -676,10 +870,10 @@ void main() {
   });
 }
 
-Directory _contractsDir() {
+Directory _contractsDir(String contract) {
   var dir = Directory.current.absolute;
   while (true) {
-    final c = Directory('${dir.path}/contracts/a2ui/genesis/v1');
+    final c = Directory('${dir.path}/contracts/a2ui/genesis/$contract');
     if (c.existsSync()) return c;
     if (dir.parent.path == dir.path) throw StateError('contracts/ introuvable');
     dir = dir.parent;

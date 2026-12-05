@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart' show CatalogImplementation;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:feature_voice_session/feature_voice_session.dart';
 import 'package:shared_core/shared_core.dart' show ReplayedMessage;
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:genesis_canvas/app/bootstrap/snapshot_service.dart';
 import 'package:genesis_canvas/app/config/genesis_config.dart';
 import 'package:genesis_canvas/app/di/injection.dart';
+import 'package:genesis_canvas/app/a2ui/a2ui_wire_policy_of.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas.dart';
 import 'package:genesis_canvas/pages/genesis_canvas/genesis_canvas_page_settings.dart';
 import 'package:genesis_canvas/widgets/top_bar/top_bar.dart';
@@ -190,7 +192,14 @@ class PageRig {
     resetClient.startupArmed = replay == null;
     final page = GenesisCanvasPage(
       getIt: getIt,
-      catalog: genesisCatalog(catalogId: rigCatalog),
+      catalogs: <CatalogImplementation>[
+        genesisCatalog(catalogId: rigCatalog),
+        genesisCatalogV09(),
+      ],
+      wirePolicy: a2uiWirePolicyOf(
+        const GenesisConfig(catalogId: rigCatalog),
+        recorded: replay != null,
+      ),
       replay: replay,
       snapshotFactory: (exitHandler) => SnapshotService(
         path: snapshotPath,
@@ -248,7 +257,7 @@ Future<void> drain(WidgetTester tester) async {
 /// Les enveloppes de l'acte 1 du contrat, telles que le backend les émet :
 /// `plan`, activité au travail, douze messages `a2ui` (quatre surfaces en
 /// trois temps, avec agent et tâche), activité terminée. Lues dans
-/// `contracts/a2ui/genesis/v1/examples` (E/S réelle, hors zone FakeAsync).
+/// `contracts/a2ui/genesis/v2/examples` (E/S réelle, hors zone FakeAsync).
 Future<List<Map<String, Object?>>> act1Envelopes(WidgetTester tester) async {
   final surfaces = (await tester.runAsync(
     () => ContractFixtures.act1Surfaces(catalogId: rigCatalog),

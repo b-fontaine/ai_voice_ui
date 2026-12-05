@@ -3,9 +3,9 @@ id: p-rm-backend-production-plan
 title: Plan de construction du backend orchestrateur Go (profil production)
 area: roadmap
 status: draft
-updated: 2026-12-04
-sources: [git:d8c66bd:knowledge/multi-agent/backend/phase1-plan.md, https://github.com/openai/openai-go/tree/main/live, https://github.com/modelcontextprotocol/go-sdk/releases/tag/v1.7.0, https://a2ui.org/specification/v1.0-a2ui/, https://developers.openai.com/api/docs/guides/live-delegation]
-links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, p-ar-backend, p-rm-roadmap, p-rm-beyond, p-rm-open-questions, p-rm-spikes, p-ar-quality, pdr-0001-conference-demo-deliverable, pdr-0005-frozen-fictional-dataset, adr-0003-backend-go, ma-backend-stack-recommendation, ma-backend-sdk-go, proj-sk-backend, rt-gemini-ephemeral-tokens, rt-gpt-live-delegation, ma-real-tool-results, ma-filler-acknowledgements, genui-a2ui-security, ma-mcp-security, test-tdd-red-green-refactor, ma-backend-stack-options, pdr-0012-voice-provider-openai, p-ar-stack, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0029-local-docker-compose-hosting, pdr-0031-github-actions-ci-linux, pdr-0048-session-log-only-no-otel-signoz, pdr-0050-gpt-live-client-delegation-recommended]
+updated: 2026-12-05
+sources: [specs/024-a2ui-v1-0-wire/plan.md, git:d8c66bd:knowledge/multi-agent/backend/phase1-plan.md, https://github.com/openai/openai-go/tree/main/live, https://github.com/modelcontextprotocol/go-sdk/releases/tag/v1.7.0, https://a2ui.org/specification/v1.0-a2ui/, https://developers.openai.com/api/docs/guides/live-delegation]
+links: [pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, p-ar-backend, p-rm-roadmap, p-rm-beyond, p-rm-open-questions, p-rm-spikes, p-ar-quality, pdr-0001-conference-demo-deliverable, pdr-0005-frozen-fictional-dataset, adr-0003-backend-go, ma-backend-stack-recommendation, ma-backend-sdk-go, proj-sk-backend, rt-gemini-ephemeral-tokens, rt-gpt-live-delegation, ma-real-tool-results, ma-filler-acknowledgements, genui-a2ui-security, ma-mcp-security, test-tdd-red-green-refactor, ma-backend-stack-options, pdr-0012-voice-provider-openai, p-ar-stack, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0029-local-docker-compose-hosting, pdr-0031-github-actions-ci-linux, pdr-0048-session-log-only-no-otel-signoz, pdr-0050-gpt-live-client-delegation-recommended]
 tags: [backend, go, plan, bdd, tdd, orchestrateur, deploiement]
 ---
 # Plan de construction du backend orchestrateur Go (profil production)
@@ -20,7 +20,7 @@ tags: [backend, go, plan, bdd, tdd, orchestrateur, deploiement]
 
 0. **Spikes (≤ 3 j)** : jetons Gemini (v1alpha / v1beta, `bidiGenerateContentSetup` vs `liveConnectConstraints`, compatibilité `firebase_ai` ou App Check) ; mode `decisions` vs `client` ; enregistrement de fixtures d'événements sideband réels.
 1. **Socle** : module `backend/agent_orchestrator` séparé (Go ≥ 1.26.10, OTel ≥ v1.47, Temporal v1.50) pour ne pas imposer le saut à `customer_service`. Middleware JWKS Keycloak (iss, aud, exp), allowlist d'origines Kong, `go test -race` + Godog dans `azure-pipelines.yml`, Renovate.
-2. **Contrat UI** : catalogue A2UI métier en JSON Schema versionné par URI, partagé avec l'app (package `ui_contract`). **A2UI épinglé v0.9** jusqu'à 024 (passage à v1.0, [pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) ; avant 022, contrainte de genui 0.10.x sur `a2ui_core ^0.1`) ; tests `conformance/`.
+2. **Contrat UI** : catalogue A2UI métier en JSON Schema versionné par URI, partagé avec l'app (package `ui_contract`). **A2UI v1.0** depuis 024 (catalogue `…/genesis/v2`, [pdr-0098](../decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md)) ; v0.9 avant ([pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md) ; avant 022, contrainte de genui 0.10.x sur `a2ui_core ^0.1`) ; tests `conformance/`.
 3. **Gherkin d'abord** (Godog + testcontainers, faux serveur Live httptest + WS rejouant les fixtures) : relais SDP authentifié, délégation → commentary + A2UI valide, A2UI hors catalogue → rejet puis régénération, barge-in → annulation confirmée, quota dépassé. Les devs Flutter peuvent écrire ces scénarios.
 4. **voice-session** : `client.Live.New` (gpt-live-1, `delegation.type=client`, `acknowledgement_delay_ms`), table `live_sessions` (session, user, tenant, owner, statut), quotas.
 5. **sideband-supervisor** : `Sideband.Connect` par session, tampon des transcripts, lease Postgres, `Reconnect`, `close → closed`. Ne pas décoder l'audio du sideband.
@@ -49,7 +49,7 @@ Flutter app ──HTTPS POST /voice/sessions (offre SDP)──► Kong ─► ag
      │  ◄──────────── answer SDP / jeton Gemini ──────────────────┤ voice-session
      │══WebRTC média══► OpenAI GPT-Live ◄══WSS sideband /attach═══╡ sideband-supervisor
      │                                                            │   │ delegation.created
-     │◄══WSS app-channel (A2UI v0.9, actions, delegate Gemini)════╡ orchestrator (routeur)
+     │◄══WSS app-channel (A2UI v1.0, actions, delegate Gemini)════╡ orchestrator (routeur)
                                                                   │   ├─► out.AgentRuntime (GenUI, valide A2UI)
                                                                   │   ├─► mcp-gateway ──HTTP──► serveurs MCP (Go)
                                                                   │   └─► Temporal (tâches longues)
@@ -62,7 +62,7 @@ Flutter app ──HTTPS POST /voice/sessions (offre SDP)──► Kong ─► ag
 |---|---|---|
 | Fournisseur voix | Les étapes 0 et 10 (Gemini) n'ont d'objet que si Gemini est retenu ; [pdr-0012](../decisions/pdr-0012-voice-provider-openai.md) propose OpenAI seul | Q-11 |
 | Mode de délégation | L'étape 4 fixe `delegation.type=client` ; mode `client` retenu, `responses` mesuré en SP-02 et écarté ([pdr-0050](../decisions/pdr-0050-gpt-live-client-delegation-recommended.md)) | Tranchée : Q-47 |
-| Version A2UI | L'étape 2 épingle v0.9, conforme à la décision | Tranchée : [pdr-0018](../decisions/pdr-0018-a2ui-v09-genui-0-10-4.md) (Q-03) |
+| Version A2UI | L'étape 2 suit la version du produit : v1.0 depuis 024 | Tranchée : [pdr-0018](../decisions/pdr-0018-a2ui-v09-genui-0-10-4.md) (Q-03, v0.9), puis [pdr-0098](../decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md) (v1.0) |
 | MCP | L'étape 9 suppose des outils métier Septeo ; aucun outil MCP n'est prévu pour la démo ([stack.md](../architecture/stack.md)) | [beyond.md](beyond.md) |
 | Observabilité | L'étape 12 suppose SigNoz | Q-55 tranchée : journal de session seul ([pdr-0048](../decisions/pdr-0048-session-log-only-no-otel-signoz.md)) |
 | Authentification | Étapes 1 et 8 (JWKS Keycloak, JWT) ; la fiche exclut l'authentification utilisateur | Q-48 tranchée : 127.0.0.1 sans authentification ([pdr-0041](../decisions/pdr-0041-backend-in-this-repo-local-no-auth.md)) |

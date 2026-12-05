@@ -6,14 +6,18 @@ import 'package:entity_catalog/entity_catalog.dart';
 import 'package:feature_catalog_shelf/feature_catalog_shelf.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_bloc_harness/testing_bloc_harness.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 Directory _examplesDir() {
   Directory d = Directory.current;
-  while (!Directory('${d.path}/contracts/a2ui/genesis/v1/examples')
+  while (!Directory('${d.path}/contracts/a2ui/genesis/v2/examples')
       .existsSync()) {
     d = d.parent;
   }
-  return Directory('${d.path}/contracts/a2ui/genesis/v1/examples');
+  return Directory('${d.path}/contracts/a2ui/genesis/v2/examples');
 }
 
 List<Map<String, Object?>> fixture(
@@ -34,7 +38,7 @@ ValidatedEnvelope accepted(Map<String, Object?> raw) =>
 ValidatedEnvelope delete(String surface, {ValidationVerdict? verdict}) =>
     ValidatedEnvelope(
       raw: <String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'deleteSurface': <String, Object?>{'surfaceId': surface},
       },
       verdict: verdict ?? const ValidationAccepted(),
@@ -132,7 +136,7 @@ void main() {
   test('un type inconnu du contrat est ignoré', () async {
     final states = await run([
       accepted(<String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'updateComponents': <String, Object?>{
           'surfaceId': 'x',
           'components': [
@@ -157,7 +161,7 @@ void main() {
     'même type sur deux surfaces : utilisé tant qu une surface le porte',
     () async {
       Map<String, Object?> update(String surface) => <String, Object?>{
-        'version': 'v0.9',
+        'version': _wire.version,
         'updateComponents': <String, Object?>{
           'surfaceId': surface,
           'components': [
@@ -206,7 +210,7 @@ void main() {
         for (final m in fixture('kpi')) accepted(m),
         ValidatedEnvelope(
           raw: <String, Object?>{
-            'version': 'v0.9',
+            'version': _wire.version,
             'updateComponents': <String, Object?>{
               'surfaceId': 'kpi',
               'components': <Object?>[

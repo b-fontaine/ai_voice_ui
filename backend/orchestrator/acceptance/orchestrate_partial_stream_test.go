@@ -30,7 +30,7 @@ const orchestratorName = "orchestrateur"
 // un commentaire d'échec honnête sans « 99,57 » ni « % ».
 func TestB3bis_PartialStreamIsCompensated(t *testing.T) {
 	invalid := map[string]map[string]any{
-		"composant hors liste blanche": {"version": "v0.9", "updateComponents": map[string]any{
+		"composant hors liste blanche": {"version": wireVersion, "updateComponents": map[string]any{
 			"surfaceId": "quality",
 			"components": []any{
 				map[string]any{"id": "root", "component": "Button", "child": "label"},
@@ -90,8 +90,8 @@ func TestB3bis_PartialStreamIsCompensated(t *testing.T) {
 			if err := json.Unmarshal(env.Data, &del); err != nil {
 				t.Fatalf("data a2ui illisible %s : %v", env.Data, err)
 			}
-			if del["version"] != "v0.9" || a2uiOp(t, del) != "deleteSurface" {
-				t.Fatalf("troisième message a2ui = %v, attendu un deleteSurface v0.9", del)
+			if del["version"] != wireVersion || a2uiOp(t, del) != "deleteSurface" {
+				t.Fatalf("troisième message a2ui = %v, attendu un deleteSurface %q", del, wireVersion)
 			}
 			if body, _ := del["deleteSurface"].(map[string]any); body["surfaceId"] != "quality" {
 				t.Fatalf("deleteSurface = %v, attendu surfaceId « quality »", del["deleteSurface"])

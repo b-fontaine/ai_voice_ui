@@ -1,13 +1,16 @@
 import 'package:entity_session/entity_session.dart';
 import 'package:test/test.dart';
 
+/// Version A2UI des messages littéraux de test (A2UI 1.0, spec 024).
+const String _a2uiVersion = '1.0';
+
 Map<String, Object?> _delete(String id) => <String, Object?>{
-  'version': 'v0.9',
+  'version': _a2uiVersion,
   'deleteSurface': <String, Object?>{'surfaceId': id},
 };
 
 Map<String, Object?> _create(String id) => <String, Object?>{
-  'version': 'v0.9',
+  'version': _a2uiVersion,
   'createSurface': <String, Object?>{
     'surfaceId': id,
     'catalogId': 'https://a2ui.org/specification/v0_9/basic_catalog.json',

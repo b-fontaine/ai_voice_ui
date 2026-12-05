@@ -40,13 +40,49 @@ enum GenesisFollowUp {
   final int firstTask;
 }
 
-/// Lecture des fixtures du contrat `contracts/a2ui/genesis/v1`.
+/// Version du contrat `contracts/a2ui/genesis/<dir>` lue par
+/// [ContractFixtures] (spec 024, C1 et C4).
+enum GenesisContractDir {
+  /// A2UI v0.9, liaison `path` : journaux enregistrés avant la spec 024.
+  v1('v1', ContractFixtures.legacyCatalogId),
+
+  /// A2UI 1.0, liaison `@path` : le fil en vigueur.
+  v2('v2', ContractFixtures.defaultCatalogId);
+
+  const GenesisContractDir(this.dir, this.catalogId);
+
+  /// Nom du dossier sous `contracts/a2ui/genesis/`.
+  final String dir;
+
+  /// Identifiant de catalogue substitué à `${CATALOG_ID}` par défaut.
+  final String catalogId;
+
+  /// Version du contrat nommée [dir] ; `null` si elle n'existe pas.
+  static GenesisContractDir? byDir(String dir) {
+    for (final GenesisContractDir c in values) {
+      if (c.dir == dir) return c;
+    }
+    return null;
+  }
+}
+
+/// Lecture des fixtures du contrat `contracts/a2ui/genesis/v2` (A2UI 1.0) ou,
+/// pour les journaux v0.9, `v1` ([GenesisContractDir]).
 ///
 /// Le dossier `contracts/` est retrouvé en remontant les répertoires depuis
 /// l'emplacement de ce paquet : aucun chemin absolu, aucun répertoire courant.
 abstract final class ContractFixtures {
-  /// Défaut de `A2UI_CATALOG_ID` (docker-compose.yaml, pdr-0055).
+  /// Défaut de `A2UI_CATALOG_ID` (docker-compose.yaml, pdr-0055) : catalogue
+  /// `genesis` v2, A2UI 1.0.
   static const String defaultCatalogId =
+      'https://genesis-canvas.example/a2ui/catalogs/genesis/v2';
+
+  /// Version A2UI émise par le faux backend : le `protocolVersion` du contrat
+  /// v2 (relié par un test).
+  static const String a2uiVersion = '1.0';
+
+  /// Catalogue `genesis` v1 des journaux A2UI v0.9 (contrat `v1`).
+  static const String legacyCatalogId =
       'https://genesis-canvas.example/a2ui/catalogs/genesis/v1';
 
   static const String catalogPlaceholder = r'${CATALOG_ID}';
@@ -67,20 +103,24 @@ abstract final class ContractFixtures {
     'Livraison',
   ];
 
-  /// Dossier `contracts/a2ui/genesis/v1`.
-  static Future<Directory> genesisDirectory() async {
+  /// Dossier `contracts/a2ui/genesis/<contract>` (v2 par défaut).
+  static Future<Directory> genesisDirectory({
+    GenesisContractDir contract = GenesisContractDir.v2,
+  }) async {
     final start = await resolvePackageFile(
       'package:testing_backend_fakes/testing_backend_fakes.dart',
     );
     var dir = Directory.fromUri(start).parent.absolute;
     while (true) {
       final candidate = Directory.fromUri(
-        dir.uri.resolve('contracts/a2ui/genesis/v1/'),
+        dir.uri.resolve('contracts/a2ui/genesis/${contract.dir}/'),
       );
       if (candidate.existsSync()) return candidate;
       final parent = dir.parent;
       if (parent.path == dir.path) {
-        throw StateError('Dossier contracts/a2ui/genesis/v1 introuvable');
+        throw StateError(
+          'Dossier contracts/a2ui/genesis/${contract.dir} introuvable',
+        );
       }
       dir = parent;
     }
@@ -89,14 +129,15 @@ abstract final class ContractFixtures {
   /// Charge les quatre surfaces, `${CATALOG_ID}` remplacé textuellement et
   /// partout par [catalogId].
   static Future<List<Act1Surface>> act1Surfaces({
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final dir = await genesisDirectory();
+    final dir = await genesisDirectory(contract: contract);
     final surfaces = <Act1Surface>[];
     for (final (file, agent, task) in act1Files) {
       final text = File.fromUri(dir.uri.resolve('examples/$file'))
           .readAsStringSync()
-          .replaceAll(catalogPlaceholder, catalogId);
+          .replaceAll(catalogPlaceholder, catalogId ?? contract.catalogId);
       final messages = const LineSplitter()
           .convert(text)
           .where((l) => l.trim().isNotEmpty)
@@ -123,17 +164,22 @@ abstract final class ContractFixtures {
   /// tâche sont distincts de ceux de l'acte 1 et des autres tours.
   static Future<List<Act1Surface>> followUpSurfaces(
     GenesisFollowUp followUp, {
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final dir = await genesisDirectory();
+    final dir = await genesisDirectory(contract: contract);
     final surfaces = <Act1Surface>[];
     for (final (file, agent, task) in act1Files) {
       final offset = int.parse(task.substring('task_'.length)) - 1;
-      final text = File.fromUri(
-        dir.uri.resolve(
-          'examples/${followUp.filePrefix}-${file.substring('act1-'.length)}',
-        ),
-      ).readAsStringSync().replaceAll(catalogPlaceholder, catalogId);
+      final text =
+          File.fromUri(
+            dir.uri.resolve(
+              'examples/${followUp.filePrefix}-${file.substring('act1-'.length)}',
+            ),
+          ).readAsStringSync().replaceAll(
+            catalogPlaceholder,
+            catalogId ?? contract.catalogId,
+          );
       final messages = const LineSplitter()
           .convert(text)
           .where((l) => l.trim().isNotEmpty)
@@ -164,37 +210,41 @@ abstract final class ContractFixtures {
   /// (`examples/act2-actions.jsonl`) : `createSurface`, `updateComponents`,
   /// `updateDataModel`.
   static Future<List<Map<String, Object?>>> actionsMessages({
-    String catalogId = defaultCatalogId,
-  }) => _exampleMessages('act2-actions.jsonl', catalogId);
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
+  }) => _exampleMessages('act2-actions.jsonl', catalogId, contract);
 
   /// Message du résultat d'une action (`examples/act3-block.jsonl` ou
   /// `act3-validate.jsonl`) : un `updateDataModel` de sous-chemin (A7).
   /// Les trois messages de `examples/crashlist-global.jsonl` (surface
   /// `crashes`, spec 012), [catalogId] substitué.
   static Future<List<Map<String, Object?>>> crashlistMessages({
-    String catalogId = defaultCatalogId,
-  }) => _exampleMessages('crashlist-global.jsonl', catalogId);
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
+  }) => _exampleMessages('crashlist-global.jsonl', catalogId, contract);
 
   static Future<List<Map<String, Object?>>> actionResultMessages(
     String action, {
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) {
     final file = switch (action) {
       'block_release' => 'act3-block.jsonl',
       'validate_release' => 'act3-validate.jsonl',
       _ => throw ArgumentError('Action inconnue du contrat : $action'),
     };
-    return _exampleMessages(file, catalogId);
+    return _exampleMessages(file, catalogId, contract);
   }
 
   static Future<List<Map<String, Object?>>> _exampleMessages(
     String file,
-    String catalogId,
+    String? catalogId,
+    GenesisContractDir contract,
   ) async {
-    final dir = await genesisDirectory();
+    final dir = await genesisDirectory(contract: contract);
     final text = File.fromUri(dir.uri.resolve('examples/$file'))
         .readAsStringSync()
-        .replaceAll(catalogPlaceholder, catalogId);
+        .replaceAll(catalogPlaceholder, catalogId ?? contract.catalogId);
     return const LineSplitter()
         .convert(text)
         .where((l) => l.trim().isNotEmpty)
@@ -206,12 +256,13 @@ abstract final class ContractFixtures {
   /// remplacé par [catalogId].
   static Future<List<Map<String, Object?>>> invalidMessages(
     String name, {
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final dir = await genesisDirectory();
+    final dir = await genesisDirectory(contract: contract);
     final text = File.fromUri(dir.uri.resolve('invalid/$name.jsonl'))
         .readAsStringSync()
-        .replaceAll(catalogPlaceholder, catalogId);
+        .replaceAll(catalogPlaceholder, catalogId ?? contract.catalogId);
     return const LineSplitter()
         .convert(text)
         .where((l) => l.trim().isNotEmpty)
@@ -223,10 +274,14 @@ abstract final class ContractFixtures {
   /// une ligne `{t_ms, message}` par message, les surfaces espacées de 500 ms
   /// et les trois temps de 50 ms.
   static Future<String> act1ReplayJsonl({
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
     final buffer = StringBuffer();
-    final surfaces = await act1Surfaces(catalogId: catalogId);
+    final surfaces = await act1Surfaces(
+      catalogId: catalogId,
+      contract: contract,
+    );
     for (var s = 0; s < surfaces.length; s++) {
       for (var m = 0; m < surfaces[s].messages.length; m++) {
         buffer.writeln(
@@ -247,13 +302,17 @@ abstract final class ContractFixtures {
   /// création de la Barre d'actions ([actionsMessages], A2 : après la mutation
   /// de la checklist), 500 ms plus tard, les messages espacés de 50 ms.
   static Future<String> act2ReplayJsonl({
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final buffer = StringBuffer(await act1ReplayJsonl(catalogId: catalogId));
+    final buffer = StringBuffer(
+      await act1ReplayJsonl(catalogId: catalogId, contract: contract),
+    );
     final act1Count = act1Files.length;
     final updates = await followUpSurfaces(
       GenesisFollowUp.act2,
       catalogId: catalogId,
+      contract: contract,
     );
     for (var s = 0; s < updates.length; s++) {
       for (var m = 0; m < updates[s].messages.length; m++) {
@@ -265,7 +324,10 @@ abstract final class ContractFixtures {
         );
       }
     }
-    final actions = await actionsMessages(catalogId: catalogId);
+    final actions = await actionsMessages(
+      catalogId: catalogId,
+      contract: contract,
+    );
     for (var m = 0; m < actions.length; m++) {
       buffer.writeln(
         jsonEncode(<String, Object?>{
@@ -282,12 +344,16 @@ abstract final class ContractFixtures {
   /// résultat du clic sur « Bloquer la release » (`act3-block.jsonl`), 500 ms
   /// après la création de la barre.
   static Future<String> act3ReplayJsonl({
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final buffer = StringBuffer(await act2ReplayJsonl(catalogId: catalogId));
+    final buffer = StringBuffer(
+      await act2ReplayJsonl(catalogId: catalogId, contract: contract),
+    );
     final block = await actionResultMessages(
       'block_release',
       catalogId: catalogId,
+      contract: contract,
     );
     final start = (act1Files.length * 2) * 500 + 500;
     for (var m = 0; m < block.length; m++) {
@@ -306,10 +372,16 @@ abstract final class ContractFixtures {
   /// trois messages de `examples/crashlist-global.jsonl` (surface `crashes`),
   /// 500 ms après la dernière surface de l'acte 1, espacés de 50 ms.
   static Future<String> crashlistReplayJsonl({
-    String catalogId = defaultCatalogId,
+    String? catalogId,
+    GenesisContractDir contract = GenesisContractDir.v2,
   }) async {
-    final buffer = StringBuffer(await act1ReplayJsonl(catalogId: catalogId));
-    final crashes = await crashlistMessages(catalogId: catalogId);
+    final buffer = StringBuffer(
+      await act1ReplayJsonl(catalogId: catalogId, contract: contract),
+    );
+    final crashes = await crashlistMessages(
+      catalogId: catalogId,
+      contract: contract,
+    );
     final start = act1Files.length * 500;
     for (var m = 0; m < crashes.length; m++) {
       buffer.writeln(

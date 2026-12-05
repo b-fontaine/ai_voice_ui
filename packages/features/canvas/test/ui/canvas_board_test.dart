@@ -1,5 +1,5 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
-import 'package:a2ui_flutter/v0_9/basic_catalog.dart' as v0_9;
+import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:feature_canvas/feature_canvas.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +15,7 @@ void main() {
   /// Construit le moteur et le Bloc dans la zone du test : un Bloc créé dans
   /// `setUp` vit hors de la zone `FakeAsync` et `pump` ne vide pas ses flux.
   void createEngine() {
-    engine = GenesisEngine(catalog: v0_9.basicCatalog());
+    engine = GenesisEngine(catalogs: [basicCatalog()]);
     bloc = CanvasBloc(engine);
     addTearDown(() async {
       await bloc.close();
@@ -59,31 +59,32 @@ void main() {
     expect(find.byType(A2uiSurface), findsNothing);
   });
 
-  testWidgets('une surface créée par messages v0.9 affiche sa valeur liée', (
-    tester,
-  ) async {
-    createEngine();
-    await pumpBoard(tester);
+  testWidgets(
+    'une surface créée par messages A2UI 1.0 affiche sa valeur liée',
+    (tester) async {
+      createEngine();
+      await pumpBoard(tester);
 
-    bloc
-      ..add(A2uiMessageReceived(createSurface('kpi')))
-      ..add(A2uiMessageReceived(updateBoundComponents('kpi', '/label')))
-      ..add(
-        A2uiMessageReceived(
-          updateDataModel('kpi', '/label', 'Sessions sans crash'),
+      bloc
+        ..add(A2uiMessageReceived(createSurface('kpi')))
+        ..add(A2uiMessageReceived(updateBoundComponents('kpi', '/label')))
+        ..add(
+          A2uiMessageReceived(
+            updateDataModel('kpi', '/label', 'Sessions sans crash'),
+          ),
+        );
+      await settle(tester);
+
+      expect(find.byType(A2uiSurface), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(A2uiSurface),
+          matching: find.text('Sessions sans crash'),
         ),
+        findsOneWidget,
       );
-    await settle(tester);
-
-    expect(find.byType(A2uiSurface), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(A2uiSurface),
-        matching: find.text('Sessions sans crash'),
-      ),
-      findsOneWidget,
-    );
-  });
+    },
+  );
 
   testWidgets('la cellule existe dès createSurface et peint le squelette', (
     tester,
@@ -131,7 +132,7 @@ void main() {
     createEngine();
     // Le board lit un autre moteur que celui du Bloc : la surface `kpi`, en
     // phase `components` dans le Bloc, n'y existe pas.
-    final GenesisEngine other = GenesisEngine(catalog: v0_9.basicCatalog());
+    final GenesisEngine other = GenesisEngine(catalogs: [basicCatalog()]);
     addTearDown(other.dispose);
     await tester.pumpWidget(
       Directionality(

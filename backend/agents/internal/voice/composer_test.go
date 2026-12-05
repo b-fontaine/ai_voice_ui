@@ -8,12 +8,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"sort"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
+	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/contracttest"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/dataset"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/kit"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/voice"
@@ -30,11 +30,10 @@ func load(t *testing.T) dataset.Dataset {
 	return ds
 }
 
-// fixtureMessages lit un exemple du contrat genesis v1 et remplace ${CATALOG_ID}.
+// fixtureMessages lit un exemple du contrat genesis v2 et remplace ${CATALOG_ID}.
 func fixtureMessages(t *testing.T, surface string) []map[string]any {
 	t.Helper()
-	_, file, _, _ := runtime.Caller(0)
-	path := filepath.Join(filepath.Dir(file), "..", "..", "..", "..", "contracts", "a2ui", "genesis", "v1", "examples", "act1-"+surface+".jsonl")
+	path := filepath.Join(contracttest.ExamplesDir(), "act1-"+surface+".jsonl")
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("fixture %s : %v", surface, err)

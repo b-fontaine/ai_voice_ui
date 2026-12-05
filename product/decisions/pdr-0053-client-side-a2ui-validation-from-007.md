@@ -52,4 +52,6 @@ Q-71 : [p-ar-security](../architecture/security.md) prévoit une validation « d
 |---|---|---|
 | 2026-10-30 | Acceptée. Parole du porteur : Question « Les recommandations pour Q-71, Q-30, Q-31, Q-22, Q-35, Q-44, Q-69, Q-72, Q-70, Q-21, Q-32, Q-49 et Q-52 (blocs A, B et C) te conviennent-elles ? » → option « Toutes validées (Recommandé) ». Tranche Q-71. | Benoît FONTAINE (porteur) |
 
+| 2026-12-05 | Reconfirmée à la clôture de 024 (nouvelle version du `catalogId`, `…/genesis/v2`) : validation des deux côtés maintenue, mêmes refus Go et Dart sur les fixtures partagées `contracts/a2ui/genesis/v2/invalid/`, clés du corps fermées ([pdr-0098](pdr-0098-a2ui-v1-0-wire-genesis-v2.md) D3) | Assistant |
+
 Pas d'archive brute.

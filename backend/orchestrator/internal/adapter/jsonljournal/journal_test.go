@@ -413,7 +413,7 @@ func TestJournalLineHasSession(t *testing.T) {
 func TestJournalLineCarriesAttribution(t *testing.T) {
 	dir := t.TempDir()
 	r, _ := newRecorder(t, dir)
-	r.Publish("s1", domain.Message{Type: domain.TypeA2UI, TMs: 3, Agent: "orchestrateur", Task: "t9", Data: domain.A2UI{Message: map[string]any{"version": "v0.9"}}})
+	r.Publish("s1", domain.Message{Type: domain.TypeA2UI, TMs: 3, Agent: "orchestrateur", Task: "t9", Data: domain.A2UI{Message: map[string]any{"version": "1.0"}}})
 	r.Publish("s1", domain.Message{Type: domain.TypeAgentActivity, TMs: 4, Agent: "Qualité", Task: "t9", Data: domain.AgentActivity{Agent: "Qualité", Task: "t9", State: domain.ActivityWorking, Label: "KPI"}})
 	r.Publish("s1", domain.Message{Type: domain.TypeUsage, TMs: 5, Data: domain.Usage{Seconds: 1}})
 	lines := readLines(t, filepath.Join(dir, "s1.jsonl"))

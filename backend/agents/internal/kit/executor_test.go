@@ -24,7 +24,7 @@ func (c emitComposer) Compose(ctx context.Context, _ kit.Request, _ dataset.Data
 }
 
 func msg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": id, "path": "/a", "value": id}}
+	return map[string]any{"version": kit.A2UIVersion, "updateDataModel": map[string]any{"surfaceId": id, "path": "/a", "value": id}}
 }
 
 // streamed rejoue la demande et renvoie, dans l'ordre, les états et les messages A2UI reçus.

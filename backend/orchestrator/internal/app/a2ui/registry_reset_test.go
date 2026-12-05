@@ -3,10 +3,12 @@ package a2ui_test
 import (
 	"reflect"
 	"testing"
+
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/app/a2ui"
 )
 
 func deleteMsg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": id}}
+	return map[string]any{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": id}}
 }
 
 func TestResetReturnsSortedDeletesAndEmptiesRegistry(t *testing.T) {

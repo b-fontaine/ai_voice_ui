@@ -23,7 +23,7 @@ import (
 
 const (
 	maxBodyBytes     = 64 << 10
-	a2uiExtensionURI = "https://a2ui.org/a2a-extension/a2ui/v0.9"
+	a2uiExtensionURI = "https://a2ui.org/a2a-extension/a2ui/v1.0"
 )
 
 // Config configure le serveur. Profile (chargé par LoadProfile), Composer et Dataset sont obligatoires.
@@ -89,7 +89,7 @@ func newCard(p Profile, publicURL, catalogID string) *a2a.AgentCard {
 			Streaming: true,
 			Extensions: []a2a.AgentExtension{{
 				URI:         a2uiExtensionURI,
-				Description: "Rendu d'interfaces A2UI v0.9",
+				Description: "Rendu d'interfaces A2UI v1.0",
 				Params:      map[string]any{"supportedCatalogIds": []any{catalogID}},
 			}},
 		},

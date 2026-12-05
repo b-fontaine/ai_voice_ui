@@ -28,7 +28,7 @@ func newGenesisValidator(t *testing.T) *a2ui.Validator {
 }
 
 func updateWith(component string) string {
-	return `{"version":"v0.9","updateComponents":{"surfaceId":"kpi","components":[` + component + `]}}`
+	return `{"version":"1.0","updateComponents":{"surfaceId":"kpi","components":[` + component + `]}}`
 }
 
 func requireCode(t *testing.T, err error, code string) {
@@ -42,9 +42,9 @@ func requireCode(t *testing.T, err error, code string) {
 func TestGenesisAcceptsBoundData(t *testing.T) {
 	v := newGenesisValidator(t)
 	for name, comp := range map[string]string{
-		"liaison":          `{"id":"root","component":"KeyIndicator","data":{"path":"/kpi"}}`,
+		"liaison":          `{"id":"root","component":"KeyIndicator","data":{"@path":"/kpi"}}`,
 		"sans data":        `{"id":"root","component":"KeyIndicator"}`,
-		"pointeur échappé": `{"id":"root","component":"TrendChart","data":{"path":"/a~1b/c~0d"}}`,
+		"pointeur échappé": `{"id":"root","component":"TrendChart","data":{"@path":"/a~1b/c~0d"}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := v.Validate(parse(t, updateWith(comp))); err != nil {
@@ -61,7 +61,8 @@ func TestGenesisRejectsUnknownProperty(t *testing.T) {
 		"style":            `{"id":"root","component":"KeyIndicator","style":{"color":"red"}}`,
 		"enfants":          `{"id":"root","component":"KeyIndicator","children":["x"]}`,
 		"enfant":           `{"id":"root","component":"KeyIndicator","child":"x"}`,
-		"casse différente": `{"id":"root","component":"KeyIndicator","Data":{"path":"/kpi"}}`,
+		"casse différente": `{"id":"root","component":"KeyIndicator","Data":{"@path":"/kpi"}}`,
+		"mixin @catalogId": `{"id":"root","component":"KeyIndicator","data":{"@path":"/kpi"},"@catalogId":"x"}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := v.Validate(parse(t, updateWith(comp)))
@@ -82,20 +83,23 @@ func TestGenesisRejectsLiteralData(t *testing.T) {
 	v := newGenesisValidator(t)
 	long := "/" + strings.Repeat("a", 300)
 	for name, data := range map[string]string{
-		"littéral":           `{"label":"Sessions sans crash","value":"99,57 %"}`,
-		"chaîne":             `"99,57 %"`,
-		"nombre":             `99.57`,
-		"nul":                `null`,
-		"tableau":            `[{"path":"/kpi"}]`,
-		"objet vide":         `{}`,
-		"path et valeur":     `{"path":"/kpi","value":"99,57 %"}`,
-		"path non chaîne":    `{"path":3}`,
-		"path relatif":       `{"path":"kpi"}`,
-		"path vide":          `{"path":""}`,
-		"path trop long":     `{"path":"` + long + `"}`,
-		"path avec contrôle": `{"path":"/kpi\u0007"}`,
-		"path avec saut":     `{"path":"/kpi\n/x"}`,
-		"échappement ~":      `{"path":"/a~2b"}`,
+		"littéral":            `{"label":"Sessions sans crash","value":"99,57 %"}`,
+		"chaîne":              `"99,57 %"`,
+		"nombre":              `99.57`,
+		"nul":                 `null`,
+		"tableau":             `[{"@path":"/kpi"}]`,
+		"objet vide":          `{}`,
+		"liaison sans @":      `{"path":"/kpi"}`,
+		"@path et path":       `{"@path":"/kpi","path":"/kpi"}`,
+		"@path et valeur":     `{"@path":"/kpi","value":"99,57 %"}`,
+		"@path non chaîne":    `{"@path":3}`,
+		"@path relatif":       `{"@path":"kpi"}`,
+		"@path vide":          `{"@path":""}`,
+		"@path trop long":     `{"@path":"` + long + `"}`,
+		"@path avec contrôle": `{"@path":"/kpi\u0007"}`,
+		"@path avec saut":     `{"@path":"/kpi\n/x"}`,
+		"échappement ~":       `{"@path":"/a~2b"}`,
+		"autre clé @ (@call)": `{"@call":"openUrl"}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			comp := fmt.Sprintf(`{"id":"root","component":"KeyIndicator","data":%s}`, data)
@@ -106,11 +110,12 @@ func TestGenesisRejectsLiteralData(t *testing.T) {
 }
 
 // Sans AllowedProps ni BindingProps, le comportement de 004 est inchangé :
-// propriétés libres, data littéral accepté.
+// propriétés libres, data littéral accepté (seules les clés « @… » restent
+// refusées, voir TestValidateRejectsAtKeysOnComponentWithoutAllowedProps).
 func TestValidatorWithoutAllowedPropsUnchanged(t *testing.T) {
 	v := newValidator(t)
 	comp := `{"id":"root","component":"Text","text":"99,57 %","style":{"x":1},"data":{"value":3},"children":["a"]}`
-	msg := parse(t, `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[`+comp+`,{"id":"a","component":"Text","text":"x"}]}}`)
+	msg := parse(t, `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[`+comp+`,{"id":"a","component":"Text","text":"x"}]}}`)
 	if _, err := v.Validate(msg); err != nil {
 		t.Fatalf("refusé sans AllowedProps : %v", err)
 	}
@@ -142,5 +147,20 @@ func TestGenesisFixturesPassWithAllowedProps(t *testing.T) {
 				t.Fatalf("%s, message %d refusé : %v", ex.file, i+1, err)
 			}
 		}
+	}
+}
+
+// Une clé « @… » sur un composant (mixins v1.0 @catalogId, @accessibility,
+// @checks, @metadata) est refusée même sans liste blanche de propriétés : le
+// catalogue genesis n'adopte aucun de ces mixins (plan 024, P1).
+func TestValidateRejectsAtKeysOnComponentWithoutAllowedProps(t *testing.T) {
+	v := newValidator(t)
+	for _, key := range []string{"@catalogId", "@accessibility", "@checks", "@metadata"} {
+		t.Run(key, func(t *testing.T) {
+			comp := `{"id":"root","component":"Text","text":"x","` + key + `":{}}`
+			msg := parse(t, `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[`+comp+`]}}`)
+			_, err := v.Validate(msg)
+			requireCode(t, err, a2ui.CodeBadProperty)
+		})
 	}
 }

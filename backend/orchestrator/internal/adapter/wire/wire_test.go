@@ -22,7 +22,7 @@ func TestWireDataCoversAllPayloads(t *testing.T) {
 		{"Transcript", domain.Transcript{Role: domain.RoleUser, Text: "a", StartMs: 1, EndMs: 2}, `{"role":"user","text":"a","start_ms":1,"end_ms":2}`},
 		{"SessionState", domain.SessionState{State: domain.StateClosed, Reason: "x"}, `{"state":"closed","reason":"x"}`},
 		{"Usage", domain.Usage{Seconds: 1.5, ContextRatio: 0.1}, `{"seconds":1.5,"context_ratio":0.1}`},
-		{"A2UI", domain.A2UI{Message: map[string]any{"version": "v0.9"}}, `{"version":"v0.9"}`},
+		{"A2UI", domain.A2UI{Message: map[string]any{"version": "1.0"}}, `{"version":"1.0"}`},
 		{"AgentActivity", domain.AgentActivity{Agent: "Qualité", Task: "t1", State: domain.ActivityWorking}, `{"agent":"Qualité","task":"t1","state":"working"}`},
 		{"Delegation", domain.Delegation{ID: "d1", OffsetMs: 1234}, `{"id":"d1","offset_ms":1234}`},
 		{"Plan", domain.Plan{Delegation: "d1", Selected: []string{"Qualité"}, Idle: []string{"Livraison"}}, `{"delegation":"d1","selected":["Qualité"],"idle":["Livraison"]}`},
@@ -71,7 +71,7 @@ func TestWireDelegation(t *testing.T) {
 
 func TestWireA2UIAndActivity(t *testing.T) {
 	msg := map[string]any{
-		"version": "v0.9",
+		"version": "1.0",
 		"updateComponents": map[string]any{
 			"surfaceId": "s1",
 			"components": []any{
@@ -83,7 +83,7 @@ func TestWireA2UIAndActivity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"updateComponents":{"components":[{"children":["a","b"],"component":"Column","id":"root"}],"surfaceId":"s1"},"version":"v0.9"}`
+	want := `{"updateComponents":{"components":[{"children":["a","b"],"component":"Column","id":"root"}],"surfaceId":"s1"},"version":"1.0"}`
 	if string(got) != want {
 		t.Errorf("a2ui = %s, attendu %s", got, want)
 	}

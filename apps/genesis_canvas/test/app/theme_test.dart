@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:a2ui_flutter/a2ui_flutter.dart' show A2uiSurface;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:entity_catalog/entity_catalog.dart' show GenesisContract;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genesis_canvas/app/config/genesis_config.dart';
 import 'package:genesis_canvas/app/app.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
 /// Faux paquet d'assets : frontière plateforme, contenu par chemin.
 class _FakeBundle extends CachingAssetBundle {
@@ -20,14 +22,25 @@ class _FakeBundle extends CachingAssetBundle {
   }
 }
 
-const _catalog = GenesisContract.defaultCatalogId;
+/// Fil A2UI du scénario de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
-const _replay =
-    '''
-{"t_ms": 0, "message": {"version":"v0.9","createSurface":{"surfaceId":"kpi","catalogId":"$_catalog"}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateComponents":{"surfaceId":"kpi","components":[{"id":"root","component":"KeyIndicator","data":{"path":"/kpi"}}]}}}
-{"t_ms": 0, "message": {"version":"v0.9","updateDataModel":{"surfaceId":"kpi","path":"/kpi","value":{"label":"Sessions sans crash","value":"99,57 %","trend":"-0,36 pt","threshold":"99,50 %","status":"risk","statusLabel":"Risque"}}}}
-''';
+final String _replay = <String>[
+  for (final Map<String, Object?> m in <Map<String, Object?>>[
+    _wire.createSurface('kpi'),
+    _wire.updateComponents('kpi'),
+    _wire.updateDataModel('kpi', <String, Object?>{
+      'label': 'Sessions sans crash',
+      'value': '99,57 %',
+      'trend': '-0,36 pt',
+      'threshold': '99,50 %',
+      'status': 'risk',
+      'statusLabel': 'Risque',
+    }),
+  ])
+    jsonEncode(<String, Object?>{'t_ms': 0, 'message': m}),
+  '',
+].join('\n');
 
 void main() {
   testWidgets('le texte rendu dans la surface est lisible sur le fond sombre', (

@@ -582,7 +582,7 @@ class GenesisConfig {
       const GenesisConfigException(
         'La variable GENESIS_CATALOG_ID est invalide : une URI absolue est '
         'attendue (par exemple '
-        'https://genesis-canvas.example/a2ui/catalogs/genesis/v1).',
+        'https://genesis-canvas.example/a2ui/catalogs/genesis/v2).',
       );
 
   static GenesisConfigException _invalidBackendUrl() =>

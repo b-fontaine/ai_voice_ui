@@ -10,9 +10,10 @@ import (
 	"testing"
 
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/app/a2ui"
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/contracttest"
 )
 
-const testCatalog = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+const testCatalog = "https://example.test/catalogs/basic/v1_0/catalog.json"
 
 func newValidator(t *testing.T) *a2ui.Validator {
 	t.Helper()
@@ -65,7 +66,7 @@ func nested(depth int) string {
 
 func manyComponents(n int, dup bool) string {
 	var sb strings.Builder
-	sb.WriteString(`{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[`)
+	sb.WriteString(`{"version":"1.0","updateComponents":{"surfaceId":"s","components":[`)
 	for i := 0; i < n; i++ {
 		if i > 0 {
 			sb.WriteString(",")
@@ -81,33 +82,45 @@ func manyComponents(n int, dup bool) string {
 }
 
 func TestValidateRejects(t *testing.T) {
-	big := `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/a","value":"` + strings.Repeat("x", 65*1024) + `"}}`
-	deep := `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/a","value":` + nested(15) + `}}`
+	big := `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/a","value":"` + strings.Repeat("x", 65*1024) + `"}}`
+	deep := `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/a","value":` + nested(15) + `}}`
 	cases := []struct {
 		name, raw, code string
 	}{
 		{"v0.8", `{"version":"v0.8","deleteSurface":{"surfaceId":"s"}}`, "bad_version"},
 		{"sans version", `{"deleteSurface":{"surfaceId":"s"}}`, "bad_version"},
-		{"deux opérations", `{"version":"v0.9","deleteSurface":{"surfaceId":"s"},"createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `"}}`, "bad_operation"},
-		{"aucune opération", `{"version":"v0.9"}`, "bad_operation"},
-		{"clé inconnue", `{"version":"v0.9","deleteSurface":{"surfaceId":"s"},"extra":1}`, "bad_operation"},
+		{"version héritée en direct", `{"version":"` + contracttest.LegacyVersion() + `","deleteSurface":{"surfaceId":"s"}}`, "bad_version"},
+		{"1.0 numérique", `{"version":1.0,"deleteSurface":{"surfaceId":"s"}}`, "bad_version"},
+		{"v1.0 préfixée", `{"version":"v1.0","deleteSurface":{"surfaceId":"s"}}`, "bad_version"},
+		{"callRendererFunction", `{"version":"1.0","callRendererFunction":{"surfaceId":"s","functionCallId":"f1","callFunction":{"@call":"openUrl"}}}`, "bad_operation"},
+		{"createSurface sans catalogId", `{"version":"1.0","createSurface":{"surfaceId":"s","sendDataModel":false}}`, "bad_catalog"},
+		{"createSurface components en ligne", `{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `","components":[{"id":"root","component":"Text","text":"x"}]}}`, "bad_operation"},
+		{"createSurface dataModel en ligne", `{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `","dataModel":{"a":1}}}`, "bad_operation"},
+		{"createSurface metadata", `{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `","metadata":{}}}`, "bad_operation"},
+		{"updateComponents clé en plus", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Text","text":"x"}],"metadata":{}}}`, "bad_operation"},
+		{"updateDataModel sans value", `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/s"}}`, "bad_operation"},
+		{"updateDataModel clé en plus", `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/s","value":1,"merge":true}}`, "bad_operation"},
+		{"deleteSurface clé en plus", `{"version":"1.0","deleteSurface":{"surfaceId":"s","reason":"x"}}`, "bad_operation"},
+		{"deux opérations", `{"version":"1.0","deleteSurface":{"surfaceId":"s"},"createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `"}}`, "bad_operation"},
+		{"aucune opération", `{"version":"1.0"}`, "bad_operation"},
+		{"clé inconnue", `{"version":"1.0","deleteSurface":{"surfaceId":"s"},"extra":1}`, "bad_operation"},
 		{"65 Kio", big, "too_large"},
 		{"profondeur 17", deep, "too_deep"},
-		{"composant hors liste", `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Button"}]}}`, "component_not_allowed"},
-		{"surfaceId invalide", `{"version":"v0.9","deleteSurface":{"surfaceId":"a b"}}`, "bad_surface_id"},
-		{"surfaceId trop long", `{"version":"v0.9","deleteSurface":{"surfaceId":"` + strings.Repeat("a", 65) + `"}}`, "bad_surface_id"},
-		{"surfaceId absent", `{"version":"v0.9","deleteSurface":{}}`, "bad_surface_id"},
-		{"catalogId différent", `{"version":"v0.9","createSurface":{"surfaceId":"s","catalogId":"https://evil/x.json"}}`, "bad_catalog"},
-		{"sendDataModel non booléen", `{"version":"v0.9","createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `","sendDataModel":"oui"}}`, "bad_operation"},
+		{"composant hors liste", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Button"}]}}`, "component_not_allowed"},
+		{"surfaceId invalide", `{"version":"1.0","deleteSurface":{"surfaceId":"a b"}}`, "bad_surface_id"},
+		{"surfaceId trop long", `{"version":"1.0","deleteSurface":{"surfaceId":"` + strings.Repeat("a", 65) + `"}}`, "bad_surface_id"},
+		{"surfaceId absent", `{"version":"1.0","deleteSurface":{}}`, "bad_surface_id"},
+		{"catalogId différent", `{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"https://evil/x.json"}}`, "bad_catalog"},
+		{"sendDataModel non booléen", `{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"` + testCatalog + `","sendDataModel":"oui"}}`, "bad_operation"},
 		{"101 composants", manyComponents(101, false), "bad_component_count"},
-		{"0 composant", `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[]}}`, "bad_component_count"},
+		{"0 composant", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[]}}`, "bad_component_count"},
 		{"ids dupliqués", manyComponents(2, true), "duplicate_component_id"},
-		{"id manquant", `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"component":"Text"}]}}`, "bad_component"},
-		{"children invalide", `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Column","children":[1]}]}}`, "bad_children"},
-		{"gabarit incomplet", `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Column","children":{"componentId":"x"}}]}}`, "bad_children"},
-		{"pointer sans slash", `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"a/b","value":1}}`, "bad_pointer"},
-		{"pointer échappement", `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/a~2b","value":1}}`, "bad_pointer"},
-		{"pointer tilde final", `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/a~","value":1}}`, "bad_pointer"},
+		{"id manquant", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"component":"Text"}]}}`, "bad_component"},
+		{"children invalide", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Column","children":[1]}]}}`, "bad_children"},
+		{"gabarit incomplet", `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Column","children":{"componentId":"x"}}]}}`, "bad_children"},
+		{"pointer sans slash", `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"a/b","value":1}}`, "bad_pointer"},
+		{"pointer échappement", `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/a~2b","value":1}}`, "bad_pointer"},
+		{"pointer tilde final", `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/a~","value":1}}`, "bad_pointer"},
 	}
 	v := newValidator(t)
 	for _, c := range cases {
@@ -127,10 +140,11 @@ func TestValidateRejects(t *testing.T) {
 // TestValidateAcceptsReplayAct1 vérifie que l'asset de rejeu de l'app (acte 1,
 // 007) est un flux que l'orchestrateur accepterait tel quel : le validateur
 // configuré pour le catalogue `genesis` et le registre l'acceptent, message par
-// message, et il reprend exactement les exemples du contrat (le catalogId de
-// l'asset étant celui de l'app, il est remplacé par celui du test).
+// message, et il reprend exactement les exemples du contrat genesis/v2 (le
+// catalogId de l'asset étant celui de l'app, il est remplacé par celui du test).
+// L'asset est régénéré en A2UI v1.0 par la tâche T24 de la spec 024.
 func TestValidateAcceptsReplayAct1(t *testing.T) {
-	const assetCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v1"
+	const assetCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v2"
 	f, err := os.Open("../../../../../apps/genesis_canvas/assets/replays/act1-replay.jsonl")
 	if err != nil {
 		t.Fatal(err)
@@ -199,7 +213,7 @@ func TestValidateAcceptsReplayAct1(t *testing.T) {
 
 func TestValidateAcceptsProgressiveChildren(t *testing.T) {
 	v := newValidator(t)
-	op, err := v.Validate(parse(t, `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[
+	op, err := v.Validate(parse(t, `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[
 		{"id":"root","component":"Column","children":["absent1","absent2"]},
 		{"id":"t","component":"Text","text":"x"}]}}`))
 	if err != nil {
@@ -215,7 +229,7 @@ func TestValidateAcceptsProgressiveChildren(t *testing.T) {
 
 func TestValidateAcceptsTemplateChildren(t *testing.T) {
 	v := newValidator(t)
-	op, err := v.Validate(parse(t, `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[
+	op, err := v.Validate(parse(t, `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[
 		{"id":"root","component":"Column","children":{"componentId":"row","path":"/items"}}]}}`))
 	if err != nil {
 		t.Fatal(err)
@@ -227,22 +241,22 @@ func TestValidateAcceptsTemplateChildren(t *testing.T) {
 
 func TestValidateAcceptsDeleteAndEmptyPointer(t *testing.T) {
 	v := newValidator(t)
-	op, err := v.Validate(parse(t, `{"version":"v0.9","deleteSurface":{"surfaceId":"s"}}`))
+	op, err := v.Validate(parse(t, `{"version":"1.0","deleteSurface":{"surfaceId":"s"}}`))
 	if err != nil || op.Kind != a2ui.DeleteSurface {
 		t.Fatalf("%+v %v", op, err)
 	}
-	op, err = v.Validate(parse(t, `{"version":"v0.9","updateDataModel":{"surfaceId":"s","value":{"a":1}}}`))
+	op, err = v.Validate(parse(t, `{"version":"1.0","updateDataModel":{"surfaceId":"s","value":{"a":1}}}`))
 	if err != nil || op.Kind != a2ui.UpdateDataModel {
 		t.Fatalf("%+v %v", op, err)
 	}
-	if _, err = v.Validate(parse(t, `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/a~0b/c~1d","value":1}}`)); err != nil {
+	if _, err = v.Validate(parse(t, `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/a~0b/c~1d","value":1}}`)); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestValidateDoesNotMutate(t *testing.T) {
-	raw := `{"version":"v0.9","updateComponents":{"surfaceId":"s","components":[
-		{"id":"root","component":"Column","children":["a",  "b"]},{"id":"a","component":"Text","text":{"path":"/x"}}]}}`
+	raw := `{"version":"1.0","updateComponents":{"surfaceId":"s","components":[
+		{"id":"root","component":"Column","children":["a",  "b"]},{"id":"a","component":"Text","text":{"@path":"/x"}}]}}`
 	msg := parse(t, raw)
 	before := parse(t, raw)
 	v := newValidator(t)
@@ -260,11 +274,34 @@ func TestValidateDoesNotMutate(t *testing.T) {
 	}
 }
 
+// Une clé reçue (venue d'un LLM) n'est jamais recopiée dans l'erreur, qui est
+// journalisée : le message d'erreur reste fixe.
+func TestValidateErrorDoesNotEchoReceivedKey(t *testing.T) {
+	const received = "injectedKeyXyz"
+	cases := map[string]string{
+		"clé inconnue":       `{"version":"1.0","` + received + `":{}}`,
+		"opération multiple": `{"version":"1.0","deleteSurface":{"surfaceId":"s"},"` + received + `":{}}`,
+	}
+	v := newValidator(t)
+	for name, raw := range cases {
+		t.Run(name, func(t *testing.T) {
+			_, err := v.Validate(parse(t, raw))
+			var ve *a2ui.ValidationError
+			if !errors.As(err, &ve) || ve.Code != "bad_operation" {
+				t.Fatalf("erreur = %v, bad_operation attendu", err)
+			}
+			if strings.Contains(err.Error(), received) {
+				t.Fatalf("l'erreur recopie la clé reçue : %q", err.Error())
+			}
+		})
+	}
+}
+
 // Une surface active ne reçoit plus que l'updateDataModel (pdr-0064, D1) : le
 // validateur, sans état, l'accepte seul, chemin entier compris.
 func TestValidateAcceptsLoneUpdateDataModelOnActiveSurface(t *testing.T) {
 	v := newValidator(t)
-	op, err := v.Validate(parse(t, `{"version":"v0.9","updateDataModel":{"surfaceId":"kpi","path":"/kpi","value":{"label":"x"}}}`))
+	op, err := v.Validate(parse(t, `{"version":"1.0","updateDataModel":{"surfaceId":"kpi","path":"/kpi","value":{"label":"x"}}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -275,11 +312,11 @@ func TestValidateAcceptsLoneUpdateDataModelOnActiveSurface(t *testing.T) {
 
 func TestValidateReportsDataPathOfUpdateDataModel(t *testing.T) {
 	v := newValidator(t)
-	op, err := v.Validate(parse(t, `{"version":"v0.9","updateDataModel":{"surfaceId":"s","path":"/s","value":{"a":1}}}`))
+	op, err := v.Validate(parse(t, `{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/s","value":{"a":1}}}`))
 	if err != nil || op.DataPath != "/s" {
 		t.Fatalf("op = %+v, err = %v, attendu DataPath « /s »", op, err)
 	}
-	op, err = v.Validate(parse(t, `{"version":"v0.9","updateDataModel":{"surfaceId":"s","value":1}}`))
+	op, err = v.Validate(parse(t, `{"version":"1.0","updateDataModel":{"surfaceId":"s","value":1}}`))
 	if err != nil || op.DataPath != "" {
 		t.Fatalf("path absent : op = %+v, err = %v, attendu DataPath vide", op, err)
 	}

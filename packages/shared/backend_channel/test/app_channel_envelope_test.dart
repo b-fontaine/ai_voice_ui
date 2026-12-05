@@ -67,7 +67,7 @@ void main() {
       AppChannelTypes.a2ui: _env(
         type: 'a2ui',
         data: {
-          'version': 'v0.9',
+          'version': '1.0',
           'createSurface': {'surfaceId': 'quality'},
         },
         agent: 'Qualité',
@@ -94,9 +94,9 @@ void main() {
 
     test('a2ui garde data comme Map brute', () {
       final env = AppChannelEnvelope.parse(
-        _env(type: 'a2ui', data: {'version': 'v0.9', 'x': 1}),
+        _env(type: 'a2ui', data: {'version': '1.0', 'x': 1}),
       );
-      expect(env.data, {'version': 'v0.9', 'x': 1});
+      expect(env.data, {'version': '1.0', 'x': 1});
     });
 
     test('type inconnu accepté', () {

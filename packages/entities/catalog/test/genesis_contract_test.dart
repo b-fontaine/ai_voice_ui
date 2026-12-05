@@ -4,19 +4,28 @@ import 'dart:io';
 import 'package:entity_catalog/entity_catalog.dart';
 import 'package:test/test.dart';
 
-/// Remonte jusqu'à la racine du dépôt (celle qui porte `contracts/`).
-Map<String, dynamic> _catalogJson() {
+/// Remonte jusqu'à la racine du dépôt (celle qui porte `contracts/`) et lit
+/// `contracts/a2ui/genesis/<contract>/catalog.json`.
+Map<String, dynamic> _catalogJson([String contract = 'v2']) {
+  final relative = 'contracts/a2ui/genesis/$contract/catalog.json';
   var dir = Directory.current.absolute;
-  while (!File('${dir.path}/contracts/a2ui/genesis/v1/catalog.json')
-      .existsSync()) {
+  while (!File('${dir.path}/$relative').existsSync()) {
     final parent = dir.parent;
     if (parent.path == dir.path) throw StateError('contracts/ introuvable');
     dir = parent;
   }
-  final source = File('${dir.path}/contracts/a2ui/genesis/v1/catalog.json')
-      .readAsStringSync();
+  final source = File('${dir.path}/$relative').readAsStringSync();
   return jsonDecode(source) as Map<String, dynamic>;
 }
+
+/// Clés distinctes de `binding.data` sur toutes les définitions du catalogue.
+Set<String> _bindingKeys(Map<String, dynamic> catalog) => <String>{
+  for (final Object? d
+      in (catalog['definitions'] as Map<String, dynamic>).values)
+    ...(((d as Map<String, dynamic>)['binding'] as Map<String, dynamic>)['data']
+            as Map<String, dynamic>)
+        .keys,
+};
 
 void main() {
   final catalog = _catalogJson();
@@ -40,7 +49,7 @@ void main() {
       expect(
         GenesisContract.boundPathOf(name),
         (((definition['binding'] as Map<String, dynamic>)['data']
-            as Map<String, dynamic>)['path']),
+            as Map<String, dynamic>)['@path']),
         reason: name,
       );
       expect(
@@ -146,10 +155,43 @@ void main() {
     },
   );
 
-  test('l identifiant de catalogue par défaut est celui de pdr-0055', () {
+  test(
+    'l identifiant de catalogue par défaut est le v2 de pdr-0055 (A2UI 1.0)',
+    () {
+      expect(
+        GenesisContract.defaultCatalogId,
+        'https://genesis-canvas.example/a2ui/catalogs/genesis/v2',
+      );
+      expect(
+        GenesisContract.defaultCatalogId,
+        endsWith('/${catalog['version']}'),
+      );
+      expect(catalog['protocolVersion'], '1.0');
+    },
+  );
+
+  test('l identifiant hérité (journaux v0.9) est le v1 de pdr-0055', () {
     expect(
-      GenesisContract.defaultCatalogId,
+      GenesisContract.legacyCatalogId,
       'https://genesis-canvas.example/a2ui/catalogs/genesis/v1',
     );
   });
+
+  test('GenesisWire.v10 suit le contrat v2 (version, clé de liaison)', () {
+    expect(GenesisWire.v10.version, catalog['protocolVersion']);
+    expect(_bindingKeys(catalog), <String>{GenesisWire.v10.bindingKey});
+  });
+
+  test(
+    'GenesisWire.legacyV09 suit le contrat v1 (version, clé de liaison)',
+    () {
+      final legacy = _catalogJson('v1');
+      // Le contrat v1 est antérieur à `protocolVersion` : il ne le déclare pas.
+      // Par convention, un catalogue sans `protocolVersion` relève de A2UI v0.9
+      // (le moteur le traite de même), d'où la version `v0.9` attendue.
+      expect(legacy.containsKey('protocolVersion'), isFalse);
+      expect(GenesisWire.legacyV09.version, 'v0.9');
+      expect(_bindingKeys(legacy), <String>{GenesisWire.legacyV09.bindingKey});
+    },
+  );
 }

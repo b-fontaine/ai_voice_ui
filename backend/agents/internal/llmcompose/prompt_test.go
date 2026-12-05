@@ -6,11 +6,11 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"strings"
 	"testing"
 	"unicode"
 
+	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/contracttest"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/dataset"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/kit"
 	"github.com/b-fontaine/ai_voice_ui/backend/agents/internal/llmcompose"
@@ -33,12 +33,11 @@ func qualityPrompt(t *testing.T) (*llmcompose.Prompt, llmcompose.ExampleSet) {
 	return p, set
 }
 
-// fixtureMessages lit les fixtures d'un exemple du contrat genesis v1 (le code de
+// fixtureMessages lit les fixtures d'un exemple du contrat genesis v2 (le code de
 // production ne lit jamais contracts/ : seul ce test le fait) pour les surfaces données.
 func fixtureMessages(t *testing.T, prefix string, surfaces ...string) []map[string]any {
 	t.Helper()
-	_, file, _, _ := runtime.Caller(0)
-	dir := filepath.Join(filepath.Dir(file), "..", "..", "..", "..", "contracts", "a2ui", "genesis", "v1", "examples")
+	dir := contracttest.ExamplesDir()
 	var out []map[string]any
 	for _, s := range surfaces {
 		name := prefix + "-" + s + ".jsonl"

@@ -1,0 +1,1 @@
+{"version":"1.0","createSurface":{"surfaceId":"kpi","catalogId":"${CATALOG_ID}","sendDataModel":false,"dataModel":{"kpi":{"label":"Sessions sans crash","value":"99,57 %","trend":"−0,36 pt","threshold":"≥ 99,50 %","status":"risk","statusLabel":"À risque"}}}}

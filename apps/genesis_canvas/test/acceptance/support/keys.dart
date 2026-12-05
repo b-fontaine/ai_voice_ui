@@ -106,7 +106,7 @@ abstract final class AcceptanceKeys {
   /// Canevas (existe déjà).
   static const Key canvasBoard = Key('canvas-board');
 
-  /// Les quatre surfaces de l'acte 1 (`contracts/a2ui/genesis/v1`).
+  /// Les quatre surfaces de l'acte 1 (`contracts/a2ui/genesis/v2`).
   static const List<String> act1Surfaces = <String>[
     'kpi',
     'trend',

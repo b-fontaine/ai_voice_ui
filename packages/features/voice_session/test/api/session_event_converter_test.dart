@@ -2,6 +2,10 @@ import 'package:entity_session/entity_session.dart';
 import 'package:feature_voice_session/src/api/session_event_converter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_backend_channel/shared_backend_channel.dart';
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
 
 AppChannelEnvelope _env(
   String type,
@@ -18,8 +22,8 @@ AppChannelEnvelope _env(
   task: task,
 );
 
-const Map<String, Object?> _createSurface = <String, Object?>{
-  'version': 'v0.9',
+final Map<String, Object?> _createSurface = <String, Object?>{
+  'version': _wire.version,
   'createSurface': <String, Object?>{
     'surfaceId': 'quality',
     'catalogId':

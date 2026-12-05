@@ -277,22 +277,22 @@ func (a *fakeAgent) sent() []port.AgentRequest {
 
 // Messages A2UI de test.
 func createMsg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "createSurface": map[string]any{"surfaceId": id, "catalogId": testCatalog}}
+	return map[string]any{"version": a2ui.Version, "createSurface": map[string]any{"surfaceId": id, "catalogId": testCatalog}}
 }
 
 func rootMsg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+	return map[string]any{"version": a2ui.Version, "updateComponents": map[string]any{
 		"surfaceId":  id,
 		"components": []any{map[string]any{"id": "root", "component": "Text", "text": "99,57 %"}},
 	}}
 }
 
 func dataMsg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "updateDataModel": map[string]any{"surfaceId": id, "path": "/kpi", "value": 99.57}}
+	return map[string]any{"version": a2ui.Version, "updateDataModel": map[string]any{"surfaceId": id, "path": "/kpi", "value": 99.57}}
 }
 
 func buttonMsg(id string) map[string]any { // composant hors liste blanche
-	return map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+	return map[string]any{"version": a2ui.Version, "updateComponents": map[string]any{
 		"surfaceId":  id,
 		"components": []any{map[string]any{"id": "root", "component": "Button", "child": "x"}},
 	}}
@@ -725,7 +725,7 @@ func TestPartialStreamCompensated(t *testing.T) {
 		if del.Task != "t1" {
 			t.Fatalf("compensation : task = %q", del.Task)
 		}
-		wantDel := map[string]any{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": "quality"}}
+		wantDel := map[string]any{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": "quality"}}
 		if !reflect.DeepEqual(del.Data.(domain.A2UI).Message, wantDel) {
 			t.Fatalf("compensation = %v", del.Data)
 		}

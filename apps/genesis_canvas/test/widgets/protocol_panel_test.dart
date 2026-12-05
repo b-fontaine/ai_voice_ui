@@ -16,6 +16,11 @@ import 'package:testing_real_fonts/testing_real_fonts.dart';
 
 import '../support/panel_layers.dart';
 
+import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
+
+/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
+const A2uiMessages _wire = A2uiMessages();
+
 class _Clock implements AppClock {
   int now = 1761800000000;
 
@@ -25,7 +30,7 @@ class _Clock implements AppClock {
 
 Map<String, Object?> _message(String operation, String surface) =>
     <String, Object?>{
-      'version': 'v0.9',
+      'version': _wire.version,
       operation: <String, Object?>{'surfaceId': surface},
     };
 
@@ -255,7 +260,7 @@ void main() {
       tester,
       ValidatedEnvelope(
         raw: <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'updateComponents': <String, Object?>{
             'surfaceId': 'kpi',
             'note': '**gras** [lien](http://exemple.test) <b>x</b>',
@@ -297,7 +302,7 @@ void main() {
       tester,
       ValidatedEnvelope(
         raw: <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'updateComponents': <String, Object?>{
             'surfaceId': 'kpi',
             'components': <Object?>[
@@ -373,7 +378,7 @@ void main() {
       tester,
       ValidatedEnvelope(
         raw: <String, Object?>{
-          'version': 'v0.9',
+          'version': _wire.version,
           'updateComponents': <String, Object?>{
             'surfaceId': 'actions',
             'components': <Object?>[
@@ -424,7 +429,7 @@ void main() {
         tester,
         ValidatedEnvelope(
           raw: <String, Object?>{
-            'version': 'v0.9',
+            'version': _wire.version,
             'updateComponents': <String, Object?>{
               'surfaceId': 'actions',
               'components': <Object?>[

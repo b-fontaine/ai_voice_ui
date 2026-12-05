@@ -3,4 +3,4 @@ library;
 
 export 'src/fake_backend.dart' show FakeBackend, PostMode, SurfaceStage;
 export 'src/contract_fixtures.dart'
-    show Act1Surface, ContractFixtures, GenesisFollowUp;
+    show Act1Surface, ContractFixtures, GenesisContractDir, GenesisFollowUp;
