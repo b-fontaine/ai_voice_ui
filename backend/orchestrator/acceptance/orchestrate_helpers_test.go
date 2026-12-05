@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"iter"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -57,6 +58,13 @@ func withEnv(overrides map[string]string) appOption {
 // startDelegatingAppWith comme startDelegatingApp, avec des options fonctionnelles.
 func startDelegatingAppWith(t *testing.T, agentCardURLs []string, opts ...appOption) (srv *httptest.Server, live *fakeDelegatingLive) {
 	t.Helper()
+	return startDelegatingAppLogged(t, nil, agentCardURLs, opts...)
+}
+
+// startDelegatingAppLogged comme startDelegatingAppWith, avec un Deps.Logger explicite
+// (nil : défaut) : le test lit alors le code fermé d'un refus dans les journaux.
+func startDelegatingAppLogged(t *testing.T, logger *slog.Logger, agentCardURLs []string, opts ...appOption) (srv *httptest.Server, live *fakeDelegatingLive) {
+	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("listen: %v", err)
@@ -85,7 +93,7 @@ func startDelegatingAppWith(t *testing.T, agentCardURLs []string, opts ...appOpt
 	}
 	clock := newFakeClock()
 	live = newFakeDelegatingLive(clock)
-	app, err := bootstrap.New(cfg, bootstrap.Deps{Live: live, Clock: clock, JournalDir: t.TempDir()})
+	app, err := bootstrap.New(cfg, bootstrap.Deps{Live: live, Clock: clock, JournalDir: t.TempDir(), Logger: logger})
 	if err != nil {
 		t.Fatalf("bootstrap.New: %v", err)
 	}

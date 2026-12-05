@@ -2,7 +2,7 @@
 
 - **Étape** : Gherkin
 - **Tentatives** : 1/3
-- **Tâche en cours** : T01, T02
+- **Tâche en cours** : T01
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Gherkin (T02) | Go : `agents/acceptance/a2ui_v1_wire_test.go` (acte 1 des trois agents et décision de Livraison en `"1.0"`, `data: {"@path"}`) et `orchestrator/acceptance/orchestrate_a2ui_version_test.go` (B3ter : `v0.9` refusé `bad_version`, compensation `deleteSurface` 1.0, flux 1.0 relayé) ; helper `startDelegatingAppLogged`. **Rouge attendu** : `version = v0.9, attendu "1.0"`, `data = map[path:/kpi]` ; `message A2UI v0.9 relayé` ; `bad_version: version attendue v0.9` sur le flux 1.0. À T14 : `genesisCatalogID` des deux paquets d'acceptation → `…/genesis/v2` | `.omc/state/loop/gates/20261205-013819-unit-go.log` |
 | 2026-12-05 | Revue du plan | `architect-reviewer` (Opus, mode PLAN) : **À AMENDER**, 3 bloquants (P1 à P3) ; P1 à P8 intégrés dans `plan.md`, `tasks.md` et la règle 1 de `spec.md` (C2) | verdict ci-dessous |
 | 2026-12-05 | Définir | `plan.md` et `tasks.md` écrits. Constats : fil minimal (une seule liaison `data`) ; le compositeur LLM produit un plan interne, donc **aucune clé `@` en mode strict** (risque principal de la règle 4 écarté, aucun essai payant) ; `a2ui_core` 0.10.0 exige un catalogue par version. Choix contraints C1 à C5 (`plan.md`) : id `…/genesis/v2` (pdr-0055) ; **pas de variable `A2UI_PROTOCOL_VERSION`** (amende la règle 1 de la spec) ; client direct `"1.0"` seul, scénario embarqué v0.9 admis ; scénarios embarqués régénérés en v1.0 + `act1-replay-v09` ; E-01 de 022 remplacé par W-02 | commit Définir |
 | 2026-12-04 | — | `spec.md` rédigée hors boucle par l'assistant à la demande du porteur, à partir du relevé `specs/020-post-talk-knowledge-refresh/research.md` | — |
