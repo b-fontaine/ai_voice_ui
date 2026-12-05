@@ -1,7 +1,7 @@
 # 024 — État
 
-- **Étape** : Refactorisation
-- **Tentatives** : 1/3
+- **Étape** : Vérification
+- **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/024-a2ui-v1-0-wire
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Refactorisation → terminée | 4 lots (G, F1, F2, F3), R1 à R8 appliquées ; `gate.sh --full` **vert, 70 contrôles**, arbre propre (`c27c6f1`) | `.omc/state/loop/gates/20261205-025019-full.log` |
 | 2026-12-05 | Refactorisation (lot F3 : R3) | `workspace_dependency_rules_test.dart` : « shared/* ne dépend ni de entities/* ni de feature_*, même à travers testing/* » — **rouge d'abord** : `shared_backend_channel → testing_a2ui_messages → entity_catalog` ; `testing_a2ui_messages` retiré de `shared/backend_channel` (`data` opaque) et d'`entities/session` (constante locale `'1.0'`) ; le fichier n'a pas de règle entre entités, aucune ajoutée | `.omc/state/loop/gates/20261205-024838-unit-flutter.log` |
 | 2026-12-05 | Refactorisation (lot F2 : R2, R5) | R2 : `genesisCatalogsOf(policy)` (un catalogue par forme admise, id de la `GenesisWire`) dans `app/a2ui/a2ui_wire_policy_of.dart` (déplacé) ; test d'app : `crashlist-replay` (1.0) sous un autre `GENESIS_CATALOG_ID` rendu sans erreur (rouge avec les anciens catalogues). R5 : `A2uiWirePolicy.recorded` refuse liste vide et versions en double, liste non modifiable, getter `versions` (remplace le `switch` de l'app), `throw` tardif du gate retiré. **Rouge d'abord** : compilation (`versions`, `genesisCatalogsOf` absents), test d'app ci-dessus. Acceptation 024 : 6/6 | `.omc/state/loop/gates/20261205-024509-unit-flutter.log` |
 | 2026-12-05 | Refactorisation (lot F1 : R1, R4, R6) | R1 : fixtures `create_inline_metadata`, `create_extra_key_bad_surface_id` (`bad_operation`) ajoutées au contrat v2 (Go déjà conforme) ; Dart ferme les clés du corps avant `surfaceId` comme le Go — **rouge d'abord** : parité `create_extra_key_bad_surface_id.jsonl` → `bad_surface_id`. R4 : `GenesisWire.v10`/`legacyV09` reliées aux catalogues v2/v1 (version, clé de liaison), `A2uiDecoder.version == GenesisWire.v10.version` (verts dès l'ajout). R6 : `genesisCatalogV09()` sans paramètre | `.omc/state/loop/gates/20261205-024101-unit-flutter.log` |
