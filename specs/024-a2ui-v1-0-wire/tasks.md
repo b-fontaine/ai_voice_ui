@@ -9,7 +9,7 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
   - W-03 : un `createSurface` v1.0 dont le `catalogId` est celui de `genesis` v1 est refusé en direct, code `bad_catalog` ;
   - W-04 : un `createSurface` v1.0 qui porte des `components` en ligne est refusé, code `bad_operation`, aucune surface (P1) ;
   - E-01 (022) **réécrit** plutôt que retiré : un `createSurface` `v0.9` reçu en direct est refusé, `bad_version` (C5, aucun scénario retiré).
-- [ ] T01 Flutter — automatiser W-01 à W-04, E-01 réécrit et E-02 porté dans `apps/genesis_canvas/test/acceptance/` (nouveau `fil_a2ui_v1.feature`) · test d'abord : W-01 rouge (`v0.9` affiché), W-02 rouge (asset absent), W-03/W-04 rouges selon le cas, E-01 rouge (`v0.9` accepté), E-02 rouge (`1.0` refusé `bad_version` au lieu de `bad_operation`).
+- [x] T01 Flutter — automatiser W-01 à W-04, E-01 réécrit et E-02 porté dans `apps/genesis_canvas/test/acceptance/` (nouveau `fil_a2ui_v1.feature`) · test d'abord : W-01 rouge (`v0.9` affiché), W-02 rouge (asset absent), W-03/W-04 rouges selon le cas, E-01 rouge (`v0.9` accepté), E-02 rouge (`1.0` refusé `bad_version` au lieu de `bad_operation`).
 - [x] T02 Go — acceptation (build tag `acceptance`) : (a) agents : chaque message émis par Qualité, Voix du client, Livraison porte `"version":"1.0"` et lie `data` par `@path` ; (b) orchestrateur : un agent qui émet `"v0.9"` voit son message refusé `bad_version` avec compensation (`orchestrate_invalid_a2ui_test.go`) · test d'abord : rouge, `v0.9` reçu.
 
 ## TDD

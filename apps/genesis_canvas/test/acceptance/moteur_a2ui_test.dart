@@ -12,10 +12,10 @@ import './step/je_clique_sur_le_bouton_du_panneau_protocole.dart';
 import './step/le_panneau_protocole_affiche_un_message.dart';
 import './step/le_panneau_protocole_affiche_le_code_de_refus.dart';
 import './step/aucune_erreur_nest_signalee.dart';
-import './step/le_serveur_emet_un_createsurface_v09_avec_le_champ_inconnu.dart';
+import './step/le_serveur_emet_un_createsurface_v10_avec_le_champ_inconnu.dart';
 
 void main() {
-  group('''Le moteur de rendu refuse ce qui n'est pas de l'A2UI v0.9, et le refus se voit au panneau du protocole''', () {
+  group('''Le moteur de rendu refuse ce qui n'est pas de l'A2UI v1.0 en direct, et le refus se voit au panneau du protocole''', () {
     Future<void> bddSetUp(WidgetTester tester) async {
       await unFauxBackendLocal(tester);
       await lappLanceeSurCeBackend(tester);
@@ -26,11 +26,11 @@ void main() {
     }
 
     testWidgets(
-      '''E-01 Un message A2UI de version « 1.0 » est refusé et le refus se voit au panneau''',
+      '''E-01 Un message A2UI de version « v0.9 » reçu en direct est refusé et le refus se voit au panneau''',
       (tester) async {
         try {
           await bddSetUp(tester);
-          await leServeurEmetUnCreatesurfaceDeVersion(tester, '1.0');
+          await leServeurEmetUnCreatesurfaceDeVersion(tester, 'v0.9');
           await aucuneSurfaceNestAffichee(tester);
           await jeCliqueSurLeBoutonDuPanneauProtocole(tester);
           await lePanneauProtocoleAfficheUnMessage(tester, 'refusé');
@@ -47,7 +47,7 @@ void main() {
       (tester) async {
         try {
           await bddSetUp(tester);
-          await leServeurEmetUnCreatesurfaceV09AvecLeChampInconnu(
+          await leServeurEmetUnCreatesurfaceV10AvecLeChampInconnu(
             tester,
             'extra',
           );

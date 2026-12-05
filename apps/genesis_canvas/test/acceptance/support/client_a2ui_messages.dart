@@ -2,13 +2,35 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'session_harness.dart';
 
-/// Messages A2UI propres au client (spec 022, E-01 et E-02) : le validateur
-/// Go les laisse passer ou ne les voit jamais, ce ne sont donc pas des
-/// fixtures du contrat (`contracts/a2ui/genesis/v1/invalid/`).
+/// Messages A2UI propres au client (spec 022, E-01 et E-02 ; spec 024, W-03
+/// et W-04) : ils éprouvent le validateur de l'app sans passer par les
+/// fixtures du contrat (`contracts/a2ui/genesis/<version>/invalid/`).
 abstract final class ClientA2uiMessages {
   /// Surface visée : une des quatre de l'acte 1, pour que « aucune surface
   /// n'est affichée » la contrôle.
   static const String surfaceId = 'kpi';
+
+  /// Identifiant du catalogue `genesis` de version [catalogVersion] (`v1` :
+  /// fil A2UI v0.9 ; `v2` : fil A2UI v1.0, choix C1 de la spec 024 et
+  /// pdr-0055). Écrit ici, et non lu du faux backend, pour qu'un message
+  /// v1.0 vise le catalogue v2 quel que soit le catalogue de la session.
+  static String genesisCatalogId(String catalogVersion) =>
+      'https://genesis-canvas.example/a2ui/catalogs/genesis/$catalogVersion';
+
+  /// Catalogue du fil A2UI v1.0 (`genesis` v2).
+  static final String v2CatalogId = genesisCatalogId('v2');
+
+  /// Composants en ligne d'un `createSurface` v1.0 (capacité de v1.0 que
+  /// Genesis Canvas n'adopte pas, revue du plan 024 P1) : la racine de la
+  /// surface [surfaceId], liée par `@path`.
+  static const List<Map<String, Object?>> inlineComponents =
+      <Map<String, Object?>>[
+        <String, Object?>{
+          'id': 'root',
+          'component': 'KeyIndicator',
+          'data': <String, Object?>{'@path': '/$surfaceId'},
+        },
+      ];
 
   /// `createSurface` vers [surfaceId], de version [version], avec en plus
   /// les champs [extra] dans le corps de l'opération.
