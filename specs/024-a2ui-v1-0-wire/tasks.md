@@ -39,6 +39,6 @@ Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit é
 
 ## Clôture
 - [ ] T80 Docs (session principale) — `product-decide` : PDR « A2UI v1.0 sur le fil » qui remplace pdr-0096 **D1 et D6** (C1 à C5, clés fermées P1, extension A2A P8, règle 4 sans objet, `strict` reconfirmé pour les deux catalogues) ; reconfirmations dans l'historique de pdr-0053 et pdr-0096 ; `product-curate` : `agents-protocols`, `app-channel-contract` (si cité), `backend`, `llm-composer`, `replay`, `security`, `catalog`, `beyond` (piste close) ; `docs/flux/index.html` et `docs/index.html` (`genesis/v1`, v0.9) mis à jour ou signalés pour 025 ; gabarit `specs/_templates/plan.md` (« A2UI v1.0 ») ; `kb-curate` : pièges appris (catalogue par version, `@path` résolu seulement si le schéma le déclare, `createSurface` en ligne) ; capacités v1.0 non adoptées listées dans `progress.md` (RPC, catalogues mélangés, `userMessage`, `createSurface` en ligne, binding A2A en tableau avec MIME) ; `AGENTS.md` signalé au porteur.
-- [ ] T90 `tools/loop/gate.sh --full` vert
+- [x] T90 `tools/loop/gate.sh --full` vert
 - [ ] T91 Revue architect-reviewer + refactorisations
 - [ ] T92 `gate.sh --full` vert après refactorisation ; `app-smoke.sh act1-replay`, `act2-replay`, `act1-replay-v09` comparées (panneau du protocole replié) ; état d'avancement mis à jour ; fusion et `publish.sh`
