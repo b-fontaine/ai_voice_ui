@@ -28,7 +28,7 @@ const stopAgentID = "id-stop"
 
 // fullDataMsg écrit l'objet entier « /<id> » du data model : la surface est alors complète.
 func fullDataMsg(id string) map[string]any {
-	return map[string]any{"version": "v0.9", "updateDataModel": map[string]any{
+	return map[string]any{"version": a2ui.Version, "updateDataModel": map[string]any{
 		"surfaceId": id, "path": "/" + id, "value": map[string]any{"kpi": 99.57},
 	}}
 }

@@ -25,7 +25,7 @@ import (
 
 const (
 	// testCatalogID est la valeur de A2UI_CATALOG_ID dans ces scénarios.
-	testCatalogID = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+	testCatalogID = "https://example.test/catalogs/basic/v1_0/catalog.json"
 	// testAgentName est le nom, dans la carte, de l'agent A2A de test.
 	testAgentName = "Qualité"
 	// kpiSummary est le résumé texte de l'artefact de l'agent de test : le
@@ -201,7 +201,7 @@ func decodeActivity(t *testing.T, env sessionEnvelope) activity {
 	return a
 }
 
-// a2uiOp renvoie le nom de l'unique opération d'un message A2UI v0.9 brut.
+// a2uiOp renvoie le nom de l'unique opération d'un message A2UI v1.0 brut.
 func a2uiOp(t *testing.T, msg map[string]any) string {
 	t.Helper()
 	var op string
@@ -383,28 +383,28 @@ func startTestAgentTagged(t *testing.T, script agentScript, tags []string) *test
 	return agent
 }
 
-// Messages A2UI v0.9 de la surface attendue (mêmes valeurs que le replay de l'acte 1).
+// Messages A2UI v1.0 de la surface attendue (mêmes valeurs que le replay de l'acte 1).
 // Uniquement map[string]any et []any : le magasin de tâches copie par gob.
 
 func validCreateSurface() map[string]any {
-	return map[string]any{"version": "v0.9", "createSurface": map[string]any{
+	return map[string]any{"version": wireVersion, "createSurface": map[string]any{
 		"surfaceId": "quality", "catalogId": testCatalogID, "sendDataModel": true,
 	}}
 }
 
 func validUpdateComponents() map[string]any {
-	return map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+	return map[string]any{"version": wireVersion, "updateComponents": map[string]any{
 		"surfaceId": "quality",
 		"components": []any{
 			map[string]any{"id": "root", "component": "Column", "children": []any{"title", "value"}},
 			map[string]any{"id": "title", "component": "Text", "text": "Sessions sans crash", "variant": "h3"},
-			map[string]any{"id": "value", "component": "Text", "text": map[string]any{"path": "/crashFree"}},
+			map[string]any{"id": "value", "component": "Text", "text": map[string]any{"@path": "/crashFree"}},
 		},
 	}}
 }
 
 func validUpdateDataModel() map[string]any {
-	return map[string]any{"version": "v0.9", "updateDataModel": map[string]any{
+	return map[string]any{"version": wireVersion, "updateDataModel": map[string]any{
 		"surfaceId": "quality", "path": "/crashFree", "value": kpiValue,
 	}}
 }

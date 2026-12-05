@@ -19,7 +19,7 @@ import (
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/port"
 )
 
-const seqCatalog = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+const seqCatalog = "https://example.test/catalogs/basic/v1_0/catalog.json"
 
 // startSeqAgent démarre un faux agent A2A qui répond par une surface valide.
 func startSeqAgent(t *testing.T) string {
@@ -32,8 +32,8 @@ func startSeqAgent(t *testing.T) string {
 			status := func(msg map[string]any) bool {
 				return yield(a2a.NewStatusUpdateEvent(ec, a2a.TaskStateWorking, a2a.NewMessage(a2a.MessageRoleAgent, a2a.NewDataPart(msg))), nil)
 			}
-			if !status(map[string]any{"version": "v0.9", "createSurface": map[string]any{"surfaceId": "quality", "catalogId": seqCatalog, "sendDataModel": true}}) ||
-				!status(map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+			if !status(map[string]any{"version": "1.0", "createSurface": map[string]any{"surfaceId": "quality", "catalogId": seqCatalog, "sendDataModel": true}}) ||
+				!status(map[string]any{"version": "1.0", "updateComponents": map[string]any{
 					"surfaceId":  "quality",
 					"components": []any{map[string]any{"id": "root", "component": "Text", "text": "99,57 %"}},
 				}}) {

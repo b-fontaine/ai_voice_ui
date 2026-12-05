@@ -8,7 +8,7 @@ const (
 	TypeTranscript   = "transcript"
 	TypeSessionState = "session.state"
 	TypeUsage        = "usage"
-	// TypeA2UI porte un message A2UI v0.9 validé ; TypeAgentActivity signale
+	// TypeA2UI porte un message A2UI v1.0 validé ; TypeAgentActivity signale
 	// l'état d'une tâche confiée à un agent distant.
 	TypeA2UI          = "a2ui"
 	TypeAgentActivity = "agent.activity"
@@ -96,7 +96,7 @@ const (
 // OpDeleteSurface est l'opération A2UI qui retire une surface.
 const OpDeleteSurface = "deleteSurface"
 
-// A2UI est un message A2UI v0.9 (une seule opération) transmis tel quel à
+// A2UI est un message A2UI v1.0 (une seule opération) transmis tel quel à
 // l'application : il est lui-même l'objet `data` de l'enveloppe. Op (createSurface,
 // updateComponents, updateDataModel, deleteSurface) et SurfaceID sont renseignés
 // par l'émetteur, qui les connaît déjà : le hub ne relit pas Message. Ils ne

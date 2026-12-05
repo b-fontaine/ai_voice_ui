@@ -1,4 +1,4 @@
-// Package a2ui valide les messages A2UI v0.9 produits par les agents distants
+// Package a2ui valide les messages A2UI v1.0 produits par les agents distants
 // avant de les relayer à l'application (A3 du plan 004). Le validateur est sans
 // état ; le registre de surfaces porte les règles qui dépendent de l'état du canevas.
 package a2ui
@@ -16,10 +16,16 @@ import (
 // maxBindingPathRunes borne la longueur du JSON Pointer d'une liaison de données.
 const maxBindingPathRunes = 128
 
+// Version est la seule version A2UI admise sur le fil, en entrée comme en sortie
+// (source unique de l'orchestrateur, plan 024 P7) ; un test la relie à la
+// protocolVersion du contrat genesis/v2.
+const Version = "1.0"
+
 // Kind est le type d'opération d'un message A2UI.
 type Kind string
 
-// Opérations A2UI v0.9 acceptées.
+// Opérations A2UI v1.0 acceptées ; toute autre (callRendererFunction…) est
+// refusée bad_operation.
 const (
 	CreateSurface    Kind = "createSurface"
 	UpdateComponents Kind = "updateComponents"
@@ -77,7 +83,7 @@ type Options struct {
 	// `id` et `component` comprises). Vide : aucun contrôle des propriétés.
 	AllowedProps []string
 	// BindingProps : propriétés qui ne peuvent être qu'une liaison
-	// {"path": "<JSON Pointer>"}, jamais une valeur littérale. Sous-ensemble de
+	// {"@path": "<JSON Pointer>"}, jamais une valeur littérale. Sous-ensemble de
 	// AllowedProps ; vide : aucune liaison imposée.
 	BindingProps []string
 	// WritableSubPaths : sous-chemins qu'un `updateDataModel` peut écrire en plus
@@ -197,6 +203,16 @@ var surfaceIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
 var operations = []Kind{CreateSurface, UpdateComponents, UpdateDataModel, DeleteSurface}
 
+// bodyKeys ferme les clés du corps de chaque opération (plan 024, P1). A2UI v1.0
+// admet aussi components, dataModel et metadata dans createSurface : le catalogue
+// genesis ne les adopte pas (ils contourneraient liste blanche, plafonds et registre).
+var bodyKeys = map[Kind]map[string]struct{}{
+	CreateSurface:    {"surfaceId": {}, "catalogId": {}, "sendDataModel": {}},
+	UpdateComponents: {"surfaceId": {}, "components": {}},
+	UpdateDataModel:  {"surfaceId": {}, "path": {}, "value": {}},
+	DeleteSurface:    {"surfaceId": {}},
+}
+
 // Validate contrôle msg sans jamais le modifier.
 func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 	if depth(msg, v.opts.MaxDepth+1) > v.opts.MaxDepth {
@@ -209,8 +225,8 @@ func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 	if len(raw) > v.opts.MaxMessageBytes {
 		return Operation{}, fail(CodeTooLarge, "%d octets (max %d)", len(raw), v.opts.MaxMessageBytes)
 	}
-	if ver, _ := msg["version"].(string); ver != "v0.9" {
-		return Operation{}, fail(CodeBadVersion, "version attendue v0.9")
+	if ver, _ := msg["version"].(string); ver != Version {
+		return Operation{}, fail(CodeBadVersion, "version attendue %s", Version)
 	}
 	var kind Kind
 	for k := range msg {
@@ -235,6 +251,11 @@ func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 	if !ok {
 		return Operation{}, fail(CodeBadOperation, "corps de %s invalide", kind)
 	}
+	for k := range body {
+		if _, ok := bodyKeys[kind][k]; !ok {
+			return Operation{}, fail(CodeBadOperation, "clé du corps de %s non admise", kind)
+		}
+	}
 	sid, _ := body["surfaceId"].(string)
 	if !surfaceIDPattern.MatchString(sid) {
 		return Operation{}, fail(CodeBadSurfaceID, "surfaceId invalide")
@@ -242,8 +263,9 @@ func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 	op := Operation{Kind: kind, SurfaceID: sid}
 	switch kind {
 	case CreateSurface:
+		// catalogId est facultatif en v1.0 mais obligatoire ici : absent, il est refusé.
 		if cid, _ := body["catalogId"].(string); cid != v.opts.CatalogID {
-			return Operation{}, fail(CodeBadCatalog, "catalogId inattendu")
+			return Operation{}, fail(CodeBadCatalog, "catalogId absent ou inattendu")
 		}
 		if sdm, present := body["sendDataModel"]; present {
 			if _, isBool := sdm.(bool); !isBool {
@@ -255,6 +277,9 @@ func (v *Validator) Validate(msg map[string]any) (Operation, error) {
 			return Operation{}, err
 		}
 	case UpdateDataModel:
+		if _, present := body["value"]; !present {
+			return Operation{}, fail(CodeBadOperation, "value obligatoire dans updateDataModel")
+		}
 		if p, present := body["path"]; present {
 			s, isStr := p.(string)
 			if !isStr || !validPointer(s) {
@@ -339,6 +364,13 @@ func (v *Validator) validateComponents(body map[string]any, op *Operation) error
 // validateProps applique la liste blanche de propriétés et les liaisons
 // imposées. Les messages n'incluent jamais le nom ni la valeur reçus.
 func (v *Validator) validateProps(c map[string]any) error {
+	// Les mixins v1.0 (@catalogId, @accessibility, @checks, @metadata…) ne sont
+	// jamais admis, liste blanche configurée ou non.
+	for k := range c {
+		if strings.HasPrefix(k, "@") {
+			return fail(CodeBadProperty, "clé de composant réservée non admise")
+		}
+	}
 	if v.props == nil {
 		return nil
 	}
@@ -353,20 +385,21 @@ func (v *Validator) validateProps(c map[string]any) error {
 			continue
 		}
 		if !validBinding(val) {
-			return fail(CodeBadProperty, "une propriété de données doit être une liaison {path}")
+			return fail(CodeBadProperty, "une propriété de données doit être une liaison {@path}")
 		}
 	}
 	return nil
 }
 
-// validBinding vérifie exactement {"path": "<JSON Pointer>"} : une seule clé,
-// pointeur non vide commençant par « / », borné, sans caractère de contrôle.
+// validBinding vérifie exactement {"@path": "<JSON Pointer>"} (liaison A2UI v1.0) :
+// une seule clé, pointeur non vide commençant par « / », borné, sans caractère de
+// contrôle. Une liaison sans « @ » ({"path": …}, forme héritée) est en v1.0 un littéral : refusée.
 func validBinding(val any) bool {
 	m, ok := val.(map[string]any)
 	if !ok || len(m) != 1 {
 		return false
 	}
-	path, ok := m["path"].(string)
+	path, ok := m["@path"].(string)
 	if !ok || !strings.HasPrefix(path, "/") || utf8.RuneCountInString(path) > maxBindingPathRunes || !validPointer(path) {
 		return false
 	}

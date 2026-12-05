@@ -54,21 +54,21 @@ func sayWordByWord(live *fakeDelegatingLive, deltas []string, startMs int64) {
 // (stage 0), + updateComponents (stage 1, inachevée : pas de données), + updateDataModel
 // de /<id> (stage 2, complète).
 func blockingSurface(id string, stage int) []map[string]any {
-	msgs := []map[string]any{{"version": "v0.9", "createSurface": map[string]any{
+	msgs := []map[string]any{{"version": wireVersion, "createSurface": map[string]any{
 		"surfaceId": id, "catalogId": testCatalogID, "sendDataModel": true,
 	}}}
 	if stage >= 1 {
-		msgs = append(msgs, map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+		msgs = append(msgs, map[string]any{"version": wireVersion, "updateComponents": map[string]any{
 			"surfaceId": id,
 			"components": []any{
 				map[string]any{"id": "root", "component": "Column", "children": []any{"title", "value"}},
 				map[string]any{"id": "title", "component": "Text", "text": "Surface " + id, "variant": "h3"},
-				map[string]any{"id": "value", "component": "Text", "text": map[string]any{"path": "/" + id + "/value"}},
+				map[string]any{"id": "value", "component": "Text", "text": map[string]any{"@path": "/" + id + "/value"}},
 			},
 		}})
 	}
 	if stage >= 2 {
-		msgs = append(msgs, map[string]any{"version": "v0.9", "updateDataModel": map[string]any{
+		msgs = append(msgs, map[string]any{"version": wireVersion, "updateDataModel": map[string]any{
 			"surfaceId": id, "path": "/" + id, "value": map[string]any{"value": kpiValue},
 		}})
 	}

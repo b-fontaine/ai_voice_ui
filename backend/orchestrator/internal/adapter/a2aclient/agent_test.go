@@ -181,7 +181,7 @@ func newAgent(t *testing.T, s *testServer) *a2aclient.Agent {
 }
 
 func a2uiMsg(i int) map[string]any {
-	return map[string]any{"version": "v0.9", "n": i}
+	return map[string]any{"version": "1.0", "n": i}
 }
 
 func working(ec *a2asrv.ExecutorContext, parts ...*a2a.Part) a2a.Event {

@@ -14,7 +14,7 @@ import (
 )
 
 // Parité avec le client Dart (spec 007, A5c) : les fixtures négatives partagées
-// `contracts/a2ui/genesis/v1/invalid/*.jsonl` sont rejouées sur un validateur
+// `contracts/a2ui/genesis/v2/invalid/*.jsonl` sont rejouées sur un validateur
 // NEUF configuré comme en production. Tous les messages sont acceptés sauf le
 // dernier, refusé avec le code consigné dans expected.json.
 

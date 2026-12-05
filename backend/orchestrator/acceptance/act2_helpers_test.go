@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/contracttest"
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/port"
 )
 
@@ -21,8 +22,8 @@ import (
 // harnais de 006/007 réutilisé (startGenesisAgents, startGenesisApp, dialAppFeed).
 // Les attendus des messages A2UI sont les fixtures du contrat, comparées par valeur.
 
-// examplesDir est contracts/a2ui/genesis/v1/examples, depuis backend/orchestrator/acceptance.
-const examplesDir = "../../../contracts/a2ui/genesis/v1/examples"
+// examplesDir est contracts/a2ui/genesis/v2/examples (contrat en vigueur, A2UI v1.0).
+var examplesDir = contracttest.ExamplesDir()
 
 // Demandes vocales des actes (fiche S-02, S-07).
 const (

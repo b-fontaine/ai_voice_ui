@@ -17,6 +17,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/contracttest"
 )
 
 // Acceptation 006 (J3-A) : les scénarios G1 à G3 utilisent les VRAIS binaires des
@@ -26,7 +28,7 @@ import (
 
 const (
 	// genesisCatalogID est la valeur de A2UI_CATALOG_ID de ces scénarios (Q-44 : paramètre).
-	genesisCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v1"
+	genesisCatalogID = "https://genesis-canvas.example/a2ui/catalogs/genesis/v2"
 
 	// Noms des agents tels qu'ils figurent dans leur carte A2A.
 	agentQuality  = "Qualité"
@@ -39,7 +41,7 @@ const (
 var genesisComponents = readGenesisComponents()
 
 func readGenesisComponents() string {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "contracts", "a2ui", "genesis", "v1", "catalog.json"))
+	raw, err := os.ReadFile(filepath.Join(contracttest.Dir(), "catalog.json"))
 	if err != nil {
 		panic("catalog.json illisible : " + err.Error())
 	}

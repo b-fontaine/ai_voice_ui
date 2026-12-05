@@ -8,28 +8,23 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/app/a2ui"
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/contracttest"
 )
 
-const genesisTestCatalogID = "https://example.test/catalogs/genesis/v1"
+const genesisTestCatalogID = "https://example.test/catalogs/genesis/v2"
 
 // genesisComponents est lu dans catalog.json (source de vérité, dans l'ordre) :
 // ajouter un composant au contrat ne demande aucune édition de cette liste.
 var genesisComponents = readCatalogComponents()
 
 func readCatalogComponents() []string {
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		panic("chemin du fichier de test introuvable")
-	}
-	dir := filepath.Join(filepath.Dir(file), "..", "..", "..", "..", "..", "contracts", "a2ui", "genesis", "v1")
-	raw, err := os.ReadFile(filepath.Join(dir, "catalog.json"))
+	raw, err := os.ReadFile(filepath.Join(contracttest.Dir(), "catalog.json"))
 	if err != nil {
 		panic("catalog.json illisible : " + err.Error())
 	}
@@ -62,14 +57,10 @@ var crashListExamples = []struct {
 	{"crashlist-android.jsonl", "Principaux crashs · Android", 3},
 }
 
-// genesisContractDir renvoie le dossier des fixtures, relatif à ce fichier de test.
+// genesisContractDir renvoie le dossier du contrat en vigueur (genesis/v2, A2UI v1.0).
 func genesisContractDir(t *testing.T) string {
 	t.Helper()
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("chemin du fichier de test introuvable")
-	}
-	return filepath.Join(filepath.Dir(file), "..", "..", "..", "..", "..", "contracts", "a2ui", "genesis", "v1")
+	return contracttest.Dir()
 }
 
 // genesisMessages charge un exemple (catalogId remplacé) : une ligne = un message.
@@ -422,8 +413,8 @@ func TestGenesisFixtures_FollowUpDataModelMatchesCatalog(t *testing.T) {
 			if len(msgs) != 1 {
 				t.Fatalf("%d messages, un seul updateDataModel attendu", len(msgs))
 			}
-			if msgs[0]["version"] != "v0.9" {
-				t.Errorf("version = %v, v0.9 attendu", msgs[0]["version"])
+			if msgs[0]["version"] != a2ui.Version {
+				t.Errorf("version = %v, %s attendu", msgs[0]["version"], a2ui.Version)
 			}
 			body, ok := msgs[0]["updateDataModel"].(map[string]any)
 			if !ok {
@@ -565,8 +556,8 @@ func TestGenesisFixtures_Act3WritesOnlyTheDecisionStatusSubPath(t *testing.T) {
 			if len(msgs) != 1 {
 				t.Fatalf("%d messages, un seul updateDataModel attendu", len(msgs))
 			}
-			if msgs[0]["version"] != "v0.9" {
-				t.Errorf("version = %v, v0.9 attendu", msgs[0]["version"])
+			if msgs[0]["version"] != a2ui.Version {
+				t.Errorf("version = %v, %s attendu", msgs[0]["version"], a2ui.Version)
 			}
 			body, ok := msgs[0]["updateDataModel"].(map[string]any)
 			if !ok {

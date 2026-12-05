@@ -24,7 +24,7 @@ import (
 // alors elle reçoit dans cet ordre agent.activity{agent:"Qualité", task, state:"working"},
 // puis (après libération de la barrière) trois messages a2ui (createSurface avec
 // catalogId = A2UI_CATALOG_ID, updateComponents, updateDataModel : messages A2UI
-// v0.9 bruts dans data), puis agent.activity{state:"completed"} ;
+// v1.0 bruts dans data), puis agent.activity{state:"completed"} ;
 // et le sideband simulé a reçu, via AppendCommentary(deleg_1, …), un premier
 // commentaire générique AVANT la libération de la barrière (sans « 99,57 »), puis
 // un commentaire fondé sur le résultat de l'agent qui contient « 99,57 % » ;
@@ -99,7 +99,7 @@ func TestB1_OnePhraseOneSurface(t *testing.T) {
 
 	close(barrier)
 
-	// 5. Trois messages A2UI v0.9 bruts, dans l'ordre.
+	// 5. Trois messages A2UI v1.0 bruts, dans l'ordre.
 	wantOps := []string{"createSurface", "updateComponents", "updateDataModel"}
 	wantMsgs := []map[string]any{validCreateSurface(), validUpdateComponents(), validUpdateDataModel()}
 	for i, op := range wantOps {
@@ -117,8 +117,8 @@ func TestB1_OnePhraseOneSurface(t *testing.T) {
 		if err := json.Unmarshal(env.Data, &got); err != nil {
 			t.Fatalf("data a2ui illisible %s : %v", env.Data, err)
 		}
-		if got["version"] != "v0.9" || a2uiOp(t, got) != op {
-			t.Fatalf("message a2ui %d = %v, attendu une opération %s en v0.9", i+1, got, op)
+		if got["version"] != wireVersion || a2uiOp(t, got) != op {
+			t.Fatalf("message a2ui %d = %v, attendu une opération %s en %s", i+1, got, op, wireVersion)
 		}
 		if !reflect.DeepEqual(got, wantMsgs[i]) {
 			t.Fatalf("message a2ui %d modifié par l'orchestrateur :\n got  %v\n want %v", i+1, got, wantMsgs[i])

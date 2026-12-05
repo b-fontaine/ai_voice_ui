@@ -25,14 +25,14 @@ func TestB3_InvalidA2UIIsRejected(t *testing.T) {
 		"version v0.8": {"version": "v0.8", "createSurface": map[string]any{
 			"surfaceId": "quality", "catalogId": testCatalogID,
 		}},
-		"createSurface sans surfaceId": {"version": "v0.9", "createSurface": map[string]any{
+		"createSurface sans surfaceId": {"version": wireVersion, "createSurface": map[string]any{
 			"catalogId": testCatalogID,
 		}},
-		"deux opérations dans un message": {"version": "v0.9",
+		"deux opérations dans un message": {"version": wireVersion,
 			"createSurface":   validCreateSurface()["createSurface"],
 			"updateDataModel": validUpdateDataModel()["updateDataModel"],
 		},
-		"catalogId inconnu": {"version": "v0.9", "createSurface": map[string]any{
+		"catalogId inconnu": {"version": wireVersion, "createSurface": map[string]any{
 			"surfaceId": "quality", "catalogId": "https://exemple.invalide/catalogue.json",
 		}},
 	}

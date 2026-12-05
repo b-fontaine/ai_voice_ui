@@ -12,6 +12,8 @@ import (
 
 	"github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/a2aproject/a2a-go/v2/a2asrv"
+
+	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/contracttest"
 )
 
 // Fil A2UI v1.0 (spec 024, T02) : l'orchestrateur n'admet en direct que la version
@@ -81,16 +83,19 @@ func requireHonestFailureCommentary(t *testing.T, live *fakeDelegatingLive) {
 	}
 }
 
-// B3ter — Un message A2UI « v0.9 » est refusé `bad_version` (spec 024, règle 1).
+// B3ter — Un message A2UI de la version héritée (0.9) est refusé `bad_version`
+// (spec 024, règle 1). La version héritée est lue dans la fixture
+// invalid/bad_version_v09.jsonl du contrat (contracttest.LegacyVersion).
 //
 // Étant donné l'orchestrateur configuré comme le compose (catalogue genesis) et un
-// agent A2A de test qui émet un createSurface « v0.9 » par ailleurs bien formé ;
+// agent A2A de test qui émet un createSurface de la version héritée, par ailleurs
+// bien formé ;
 // quand le modèle délègue ;
 // alors aucun message a2ui n'est relayé, l'app reçoit agent.activity failed avec le
 // détail « A2UI invalide », la voix reçoit un commentaire d'échec honnête, et le
 // refus est journalisé avec le code fermé `bad_version`.
 func TestB3ter_V09MessageIsRejectedBadVersion(t *testing.T) {
-	legacy := map[string]any{"version": "v0.9", "createSurface": map[string]any{
+	legacy := map[string]any{"version": contracttest.LegacyVersion(), "createSurface": map[string]any{
 		"surfaceId": "kpi", "catalogId": genesisCatalogID, "sendDataModel": false,
 	}}
 	agent := startTestAgent(t, func(_ context.Context, ec *a2asrv.ExecutorContext, emit func(a2a.Event) bool) {
@@ -104,7 +109,7 @@ func TestB3ter_V09MessageIsRejectedBadVersion(t *testing.T) {
 	for {
 		env := feed.nextDomain(t, 10*time.Second)
 		if env.Type == "a2ui" {
-			t.Fatalf("message A2UI v0.9 relayé à l'app : %s", env.Data)
+			t.Fatalf("message A2UI de la version héritée relayé à l'app : %s", env.Data)
 		}
 		if a := decodeActivity(t, env); a.State == "failed" {
 			if a.Detail != "A2UI invalide" {
@@ -122,10 +127,11 @@ func TestB3ter_V09MessageIsRejectedBadVersion(t *testing.T) {
 	}
 }
 
-// B3ter bis — Flux partiel : un « v0.9 » après une surface v1.0 est compensé.
+// B3ter bis — Flux partiel : un message de la version héritée après une surface
+// v1.0 est compensé.
 //
 // Étant donné un agent A2A de test qui émet un createSurface v1.0 valide puis un
-// updateComponents « v0.9 » (liaison `{"path": …}`) ;
+// updateComponents de la version héritée (liaison sans « @ ») ;
 // quand le modèle délègue ;
 // alors l'app reçoit, dans cet ordre : agent.activity working, a2ui createSurface
 // (v1.0), a2ui deleteSurface « 1.0 » de la même surface émis par l'orchestrateur,
@@ -133,7 +139,7 @@ func TestB3ter_V09MessageIsRejectedBadVersion(t *testing.T) {
 // refus est journalisé `bad_version` ; la voix reçoit un commentaire d'échec honnête.
 func TestB3ter_V09AfterV10SurfaceIsCompensated(t *testing.T) {
 	v10 := v10KPI()
-	legacy := map[string]any{"version": "v0.9", "updateComponents": map[string]any{
+	legacy := map[string]any{"version": contracttest.LegacyVersion(), "updateComponents": map[string]any{
 		"surfaceId": "kpi",
 		"components": []any{
 			map[string]any{"id": "root", "component": "KeyIndicator", "data": map[string]any{"path": "/kpi"}},

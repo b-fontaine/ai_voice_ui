@@ -28,7 +28,7 @@ func dataModelMsg(surface string, path any, value string) string {
 	case string:
 		p = `"path":"` + t + `",`
 	}
-	return `{"version":"v0.9","updateDataModel":{"surfaceId":"` + surface + `",` + p + `"value":` + value + `}}`
+	return `{"version":"1.0","updateDataModel":{"surfaceId":"` + surface + `",` + p + `"value":` + value + `}}`
 }
 
 func TestValidate_UpdateDataModelPathRules(t *testing.T) {

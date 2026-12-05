@@ -79,7 +79,7 @@ func countState(envs []sessionEnvelope, state string) int {
 	return n
 }
 
-// a2uiOpAndSurface renvoie l'opération et le surfaceId d'un message A2UI v0.9 brut.
+// a2uiOpAndSurface renvoie l'opération et le surfaceId d'un message A2UI v1.0 brut.
 func a2uiOpAndSurface(msg map[string]any) (op, surface string) {
 	for k, v := range msg {
 		if k == "version" {

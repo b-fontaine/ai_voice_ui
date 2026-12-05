@@ -195,8 +195,8 @@ func TestCompensationReverseOrderAndRemoves(t *testing.T) {
 
 	got := r.Compensation("t")
 	want := []map[string]any{
-		{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": "third"}},
-		{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": "first"}},
+		{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": "third"}},
+		{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": "first"}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("compensation = %v", got)
@@ -243,8 +243,8 @@ func TestCancelCompensationReturnsOnlyIncompleteSurfaces(t *testing.T) {
 
 	got := r.CancelCompensation("t")
 	want := []map[string]any{
-		{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": "checklist"}},
-		{"version": "v0.9", "deleteSurface": map[string]any{"surfaceId": "reviews"}},
+		{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": "checklist"}},
+		{"version": a2ui.Version, "deleteSurface": map[string]any{"surfaceId": "reviews"}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("CancelCompensation = %v, attendu les deux surfaces inachevées (ordre inverse de création)", got)
