@@ -1,6 +1,6 @@
 # 024 — État
 
-- **Étape** : Vérification
+- **Étape** : Clôture
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -12,6 +12,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-05 | Vérification | `gate.sh --full` vert sur arbre propre (code de `c27c6f1`, inchangé depuis) ; `app-smoke.sh` : `act1-replay` (v1.0) **identique octet pour octet** à la capture de 023 (`20261205-011617`), `act2-replay` identique à `20261205-011707`, et `act1-replay-v09` identique à `act1-replay` (rejeu v0.9 à l'identique) ; capture act1 relue : quatre cellules de l'acte 1, catalogue 4/6, flux A2UI 12 messages sans refus. Essai réel non requis (aucun changement voix) ; aucun appel payant | `.omc/state/loop/gates/20261205-025019-full.log` ; `.omc/state/loop/snapshots/20261205-025630-act1-replay.png`, `…025735-act1-replay-v09.png`, `…025744-act2-replay.png` |
 | 2026-12-05 | Refactorisation → terminée | 4 lots (G, F1, F2, F3), R1 à R8 appliquées ; `gate.sh --full` **vert, 70 contrôles**, arbre propre (`c27c6f1`) | `.omc/state/loop/gates/20261205-025019-full.log` |
 | 2026-12-05 | Refactorisation (lot F3 : R3) | `workspace_dependency_rules_test.dart` : « shared/* ne dépend ni de entities/* ni de feature_*, même à travers testing/* » — **rouge d'abord** : `shared_backend_channel → testing_a2ui_messages → entity_catalog` ; `testing_a2ui_messages` retiré de `shared/backend_channel` (`data` opaque) et d'`entities/session` (constante locale `'1.0'`) ; le fichier n'a pas de règle entre entités, aucune ajoutée | `.omc/state/loop/gates/20261205-024838-unit-flutter.log` |
 | 2026-12-05 | Refactorisation (lot F2 : R2, R5) | R2 : `genesisCatalogsOf(policy)` (un catalogue par forme admise, id de la `GenesisWire`) dans `app/a2ui/a2ui_wire_policy_of.dart` (déplacé) ; test d'app : `crashlist-replay` (1.0) sous un autre `GENESIS_CATALOG_ID` rendu sans erreur (rouge avec les anciens catalogues). R5 : `A2uiWirePolicy.recorded` refuse liste vide et versions en double, liste non modifiable, getter `versions` (remplace le `switch` de l'app), `throw` tardif du gate retiré. **Rouge d'abord** : compilation (`versions`, `genesisCatalogsOf` absents), test d'app ci-dessus. Acceptation 024 : 6/6 | `.omc/state/loop/gates/20261205-024509-unit-flutter.log` |
