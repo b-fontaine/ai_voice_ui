@@ -3,9 +3,9 @@ id: p-fn-dataset-acts
 title: Jeu de données - actes 2 et 3 et vue iOS
 area: functional
 status: draft
-updated: 2026-10-30
-sources: [specs/009-j5-act3-interact/status.md, specs/009-j5-act3-interact/plan.md, specs/008-j4-act2-transform/status.md, specs/008-j4-act2-transform/plan.md, contracts/a2ui/genesis/v1/README.md, product/sources/product-description.pdf#p4, product/sources/product-description.pdf#p10]
-links: [pdr-0065-009-act3-interact-details-assistant-decided, p-fn-dataset, p-fn-catalog, p-fn-requirements, p-ar-backend, p-ar-app-channel-contract, p-rm-open-questions, pdr-0024-act2-android-only, pdr-0040-reference-dataset-adjusted-by-assistant, pdr-0016-validate-release-action, pdr-0014-six-component-catalog, pdr-0061-action-bar-appears-end-of-act-2, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0064-008-act2-transform-details-assistant-decided]
+updated: 2026-12-05
+sources: [specs/024-a2ui-v1-0-wire/plan.md, specs/009-j5-act3-interact/status.md, specs/009-j5-act3-interact/plan.md, specs/008-j4-act2-transform/status.md, specs/008-j4-act2-transform/plan.md, contracts/a2ui/genesis/v1/README.md, product/sources/product-description.pdf#p4, product/sources/product-description.pdf#p10]
+links: [pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0065-009-act3-interact-details-assistant-decided, p-fn-dataset, p-fn-catalog, p-fn-requirements, p-ar-backend, p-ar-app-channel-contract, p-rm-open-questions, pdr-0024-act2-android-only, pdr-0040-reference-dataset-adjusted-by-assistant, pdr-0016-validate-release-action, pdr-0014-six-component-catalog, pdr-0061-action-bar-appears-end-of-act-2, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0064-008-act2-transform-details-assistant-decided]
 tags: [donnees, dataset, acte-2, ios, determinisme]
 ---
 # Jeu de données - actes 2 et 3 et vue iOS
@@ -82,5 +82,5 @@ La Barre d'actions est créée par l'agent Livraison à la fin de l'acte 2 ([pdr
 | Extraits | par **vue** (`global`, `android`, `ios`), exactement 3 par vue (`TestExcerptsByView`, `TestLoadRequiresThreeExcerptsPerView`) ; ceux de iOS sont inventés par l'assistant ([pdr-0040](../decisions/pdr-0040-reference-dataset-adjusted-by-assistant.md)) |
 | Checklist | `PlatformChecklist` ; critères désignés par `Kind` (`CriterionCrashFree`, `CriterionReviews`, `CriterionChangelog`), plus par position |
 | Format | `FormatPts` : « +16 pts », « −5 pts », « +1 pt », « 0 pt » (arrondi à l'entier, signe moins typographique, « pts » dès 2) |
-| Fixtures | `contracts/a2ui/genesis/v1/examples/act2-*.jsonl` et `correction-ios-*.jsonl` (un `updateDataModel` par surface), égales aux messages émis par les agents ([p-fn-catalog](catalog.md), [p-ar-app-channel-contract](../architecture/app-channel-contract.md)) |
+| Fixtures | `contracts/a2ui/genesis/v2/examples/act2-*.jsonl` et `correction-ios-*.jsonl` (A2UI v1.0 depuis 024, [pdr-0098](../decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md) ; `v1/` en v0.9 avant) (un `updateDataModel` par surface), égales aux messages émis par les agents ([p-fn-catalog](catalog.md), [p-ar-app-channel-contract](../architecture/app-channel-contract.md)) |
 | Décision (009, 2026-10-30) | `Dataset.Decision(action)` lit `decisions` de `dataset.json` (statut « Bloquée » / « Validée » et verbe « bloquée » / « validée ») ; `Load` exige les libellés (`TestLoadRequiresDecisionLabels`), une action inconnue est refusée ; titre et boutons de la Barre d'actions lus dans `actionBar` ; le composeur Livraison émet des messages **égaux** aux fixtures `act2-actions`, `act3-block` et `act3-validate` |

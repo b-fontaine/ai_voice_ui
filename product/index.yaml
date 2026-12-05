@@ -86,11 +86,11 @@ tasks:
   - task: "Concevoir ou modifier le backend orchestrateur et les agents A2A"
     docs: [p-ar-backend, p-ar-llm-composer, p-ar-agents-protocols, p-ar-app-channel-contract, p-ar-security, p-ar-stack, p-fn-dataset, p-fn-dataset-acts, pdr-0011-adopt-knowledge-adrs, pdr-0029-local-docker-compose-hosting, pdr-0036-real-a2a-agents-produce-a2ui, p-rm-backend-production-plan]
     knowledge: [adr-0002-orchestrator-backend, adr-0003-backend-go, ma-target-architecture, ma-backend-sdk-go, proto-a2a-overview, proto-a2a-agent-card]
-  - task: "Ajouter un agent A2A ou faire évoluer le contrat du catalogue genesis (contracts/a2ui/genesis/v1)"
-    docs: [p-ar-backend, p-ar-llm-composer, p-ar-agents-protocols, p-ar-app-channel-contract, p-fn-catalog, p-fn-dataset, p-ar-quality, pdr-0013-orchestrator-visible-agent-selection, pdr-0014-six-component-catalog, pdr-0023-example-guided-composition, pdr-0036-real-a2a-agents-produce-a2ui]
-    knowledge: [proto-a2a-agent-card, genui-catalog-ids, genui-a2ui-messages, genui-data-model]
+  - task: "Ajouter un agent A2A ou faire évoluer le contrat du catalogue genesis (contracts/a2ui/genesis/v2, A2UI v1.0 ; v1 pour le rejeu v0.9)"
+    docs: [pdr-0098-a2ui-v1-0-wire-genesis-v2, p-ar-backend, p-ar-llm-composer, p-ar-agents-protocols, p-ar-app-channel-contract, p-fn-catalog, p-fn-dataset, p-ar-quality, pdr-0013-orchestrator-visible-agent-selection, pdr-0014-six-component-catalog, pdr-0023-example-guided-composition, pdr-0036-real-a2a-agents-produce-a2ui]
+    knowledge: [proto-a2a-agent-card, genui-catalog-ids, genui-a2ui-messages, genui-data-model, genui-a2ui-v09-to-v10]
   - task: "Valider l'A2UI côté client ou modifier la remise à vide (A2uiGate, GenesisMessageValidator, POST /canvas/reset)"
-    docs: [p-ar-frontend-screen, p-ar-agents-protocols, p-ar-app-channel-contract, p-ar-security, p-ar-backend, p-ar-stage-runtime, pdr-0053-client-side-a2ui-validation-from-007, pdr-0058-backend-canvas-registry-survives-voice-sessions, pdr-0063-007-stage-ui-details-assistant-decided, pdr-0064-008-act2-transform-details-assistant-decided, pdr-0065-009-act3-interact-details-assistant-decided, p-rm-open-questions]
+    docs: [p-ar-frontend-screen, p-ar-agents-protocols, p-ar-app-channel-contract, p-ar-security, p-ar-backend, p-ar-stage-runtime, pdr-0053-client-side-a2ui-validation-from-007, pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0058-backend-canvas-registry-survives-voice-sessions, pdr-0063-007-stage-ui-details-assistant-decided, pdr-0064-008-act2-transform-details-assistant-decided, pdr-0065-009-act3-interact-details-assistant-decided, p-rm-open-questions]
     knowledge: [genui-a2ui-security, genui-custom-catalog-item, genui-data-model]
   - task: "Écrire ou faire évoluer un scénario BDD"
     docs: [p-fn-feature-voice-screen-generation, p-fn-feature-barge-in, p-fn-feature-voice-interaction-011, p-fn-feature-silence-micro-correction-014, p-fn-feature-chevauchement-liaison-015, p-fn-feature-garde-fou-reprise-016, p-fn-feature-llm-composer-012, p-fn-feature-design-ergonomics-013, p-fn-feature-design-system-017, p-fn-requirements, p-ar-quality]
