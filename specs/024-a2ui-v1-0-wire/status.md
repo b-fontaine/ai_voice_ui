@@ -1,8 +1,8 @@
 # 024 — État
 
 - **Étape** : Gherkin
-- **Tentatives** : 0/3
-- **Tâche en cours** : —
+- **Tentatives** : 1/3
+- **Tâche en cours** : T01, T02
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/024-a2ui-v1-0-wire
 - **Backlog** : après le talk (pdr-0092)

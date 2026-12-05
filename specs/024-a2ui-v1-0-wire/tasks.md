@@ -3,13 +3,13 @@
 Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit échouer>`. `[P]` = indépendante des autres tâches ouvertes (Go et Flutter en parallèle seulement après T10). Fichiers partagés (`docker-compose.yaml`, `product/`, `specs/`, `contracts/`, `tools/demo/`, `docs/`) : session principale seulement. Choix C1 à C5 : `plan.md`. Amendées après la revue du plan (P1 à P8, `status.md`).
 
 ## Gherkin
-- [ ] T00 Docs (session principale) — `product-curate` : `product/functional/features/a2ui-v1-wire-024.feature` (W-01 à W-05 ci-dessous) ; E-01 de `a2ui-engine-022.feature` marqué remplacé par W-02, E-02 porté en v1.0 (C5), commentaire « le validateur Go ne refuse pas un champ inconnu dans `createSurface` » corrigé (P1) ; index de la zone.
+- [x] T00 Docs (session principale) — `product-curate` : `product/functional/features/a2ui-v1-wire-024.feature` (W-01 à W-04 ci-dessous) ; E-01 de `a2ui-engine-022.feature` réécrit (`v0.9` refusé en direct), E-02 porté en v1.0 (C5), commentaire « le validateur Go ne refuse pas un champ inconnu dans `createSurface` » corrigé (P1) ; index de la zone.
   - W-01 : pendant l'acte 1, le panneau du protocole affiche des messages de version `1.0` ;
-  - W-02 : un `createSurface` de version `v0.9` reçu en direct est refusé, code `bad_version` au panneau, aucune surface ;
-  - W-03 : le scénario embarqué `act1-replay-v09` (journal v0.9) affiche les quatre mêmes cellules que `act1-replay`, puis son rejeu (acte 4) aussi, sans aucun refus (P2) ;
-  - W-04 : un `createSurface` v1.0 dont le `catalogId` est celui de `genesis` v1 est refusé en direct, code `bad_catalog` ;
-  - W-05 : un `createSurface` v1.0 qui porte des `components` en ligne est refusé, code `bad_operation`, aucune surface (P1).
-- [ ] T01 Flutter — automatiser W-01 à W-05 et E-02 porté dans `apps/genesis_canvas/test/acceptance/` (nouveau `fil_a2ui_v1.feature`) · test d'abord : W-01 rouge (`v0.9` affiché), W-02 rouge (accepté), W-03 rouge (asset absent), W-04/W-05 rouges selon le cas.
+  - W-02 : le scénario embarqué `act1-replay-v09` (journal v0.9) affiche les quatre mêmes cellules que `act1-replay`, puis son rejeu (acte 4) aussi, sans aucun refus (P2) ;
+  - W-03 : un `createSurface` v1.0 dont le `catalogId` est celui de `genesis` v1 est refusé en direct, code `bad_catalog` ;
+  - W-04 : un `createSurface` v1.0 qui porte des `components` en ligne est refusé, code `bad_operation`, aucune surface (P1) ;
+  - E-01 (022) **réécrit** plutôt que retiré : un `createSurface` `v0.9` reçu en direct est refusé, `bad_version` (C5, aucun scénario retiré).
+- [ ] T01 Flutter — automatiser W-01 à W-04, E-01 réécrit et E-02 porté dans `apps/genesis_canvas/test/acceptance/` (nouveau `fil_a2ui_v1.feature`) · test d'abord : W-01 rouge (`v0.9` affiché), W-02 rouge (asset absent), W-03/W-04 rouges selon le cas, E-01 rouge (`v0.9` accepté), E-02 rouge (`1.0` refusé `bad_version` au lieu de `bad_operation`).
 - [ ] T02 Go — acceptation (build tag `acceptance`) : (a) agents : chaque message émis par Qualité, Voix du client, Livraison porte `"version":"1.0"` et lie `data` par `@path` ; (b) orchestrateur : un agent qui émet `"v0.9"` voit son message refusé `bad_version` avec compensation (`orchestrate_invalid_a2ui_test.go`) · test d'abord : rouge, `v0.9` reçu.
 
 ## TDD
