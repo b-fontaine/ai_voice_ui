@@ -1,13 +1,12 @@
 import 'package:entity_session/entity_session.dart';
 import 'package:test/test.dart';
-import 'package:testing_a2ui_messages/testing_a2ui_messages.dart';
 
-/// Fil A2UI des messages de test (A2UI 1.0, spec 024).
-const A2uiMessages _wire = A2uiMessages();
+/// Version A2UI des messages littéraux de test (A2UI 1.0, spec 024).
+const String _a2uiVersion = '1.0';
 
 void main() {
   final Map<String, Object?> raw = <String, Object?>{
-    'version': _wire.version,
+    'version': _a2uiVersion,
     'deleteSurface': <String, Object?>{'surfaceId': 's1'},
   };
 

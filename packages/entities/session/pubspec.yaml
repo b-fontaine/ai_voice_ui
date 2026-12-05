@@ -13,5 +13,3 @@ dependencies:
 dev_dependencies:
   flutter_lints: 6.0.0
   test: 1.32.0
-  testing_a2ui_messages:
-    path: ../../../testing/a2ui_messages

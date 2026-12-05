@@ -152,6 +152,38 @@ void main() {
     }
   });
 
+  test('shared/* ne dépend ni de entities/* ni de feature_*, même à travers '
+      'testing/*', () {
+    final shared = under('packages/shared/').toList();
+    expect(shared, isNotEmpty);
+    final entityNames = under('packages/entities/').map((p) => p.name).toSet();
+    final testingNames = under('testing/').map((p) => p.name).toSet();
+    for (final p in shared) {
+      // Fermeture des dépendances (deps + devDeps) à travers testing/*.
+      final reached = <String, List<String>>{};
+      final queue = <(String, List<String>)>[
+        for (final d in {...p.deps, ...p.devDeps}) (d, [p.name, d]),
+      ];
+      while (queue.isNotEmpty) {
+        final (d, chain) = queue.removeAt(0);
+        if (reached.containsKey(d)) continue;
+        reached[d] = chain;
+        final via = byName[d];
+        if (via == null || !testingNames.contains(d)) continue;
+        for (final next in {...via.deps, ...via.devDeps}) {
+          queue.add((next, [...chain, next]));
+        }
+      }
+      for (final e in reached.entries) {
+        expect(
+          entityNames.contains(e.key) || e.key.startsWith('feature_'),
+          isFalse,
+          reason: '${e.value.join(' → ')} (couche supérieure)',
+        );
+      }
+    }
+  });
+
   test('aucune feature_* ne dépend d\'une autre feature_*', () {
     final features = under('packages/features/').toList();
     expect(features, isNotEmpty);

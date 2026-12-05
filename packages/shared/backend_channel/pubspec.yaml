@@ -17,7 +17,5 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
-  testing_a2ui_messages:
-    path: ../../../testing/a2ui_messages
   testing_backend_fakes:
     path: ../../../testing/backend_fakes
