@@ -3,7 +3,7 @@ id: genui-overview
 title: Paquets Dart A2UI — a2ui_core, a2ui_flutter, a2ui_agent (statut déc. 2026)
 tags: [genui, a2ui, a2ui_core, a2ui_flutter, flutter, versions]
 status: verified
-updated: 2026-12-04
+updated: 2026-12-05
 sources: [https://pub.dev/api/packages/genui, https://pub.dev/api/packages/genui_a2a, https://pub.dev/api/packages/a2ui_core, https://pub.dev/api/packages/a2ui_flutter, https://pub.dev/api/packages/a2ui_agent, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://github.com/a2ui-project/a2ui/blob/main/dart/a2ui_flutter/CHANGELOG.md, https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md]
 links: [genui-architecture, genui-migration-to-a2ui-packages, genui-a2ui-overview, genui-migration-0-10, proto-a2ui-pointer, ma-package-versions]
 ---
@@ -20,6 +20,8 @@ links: [genui-architecture, genui-migration-to-a2ui-packages, genui-a2ui-overvie
 | `a2ui_agent` | 0.6.0 | 2026-12-01 | prompt d'un modèle et analyse de sa réponse (pour une app ou un serveur Dart qui appelle le modèle) | Dart ≥ 3.13.0, `a2ui_core ^0.10.0` |
 | `genui` | 0.10.4 | 2026-09-29 | **arrêté**, remplacé par `a2ui_flutter` | `a2ui_core ^0.1.0` |
 | `genui_a2a` | 0.10.1 | 2026-07-20 | **arrêté**, sans remplaçant déclaré | `genui ^0.10.0` |
+
+Première version d'`a2ui_flutter` : 0.1.0, publiée le 2026-11-04 (API pub.dev, champ `published`, relevé le 2026-12-05).
 
 - Rythme : `a2ui_core` est passé de 0.1.1 (août) à 0.10.0 (décembre) en neuf mineures, dont plusieurs cassantes ; `a2ui_flutter` monte à chaque fois avec lui.
 - Une app qui n'appelle aucun modèle n'a besoin que d'`a2ui_core` et `a2ui_flutter` ; `a2ui_agent` remplace `PromptBuilder`, `A2uiTransportAdapter` et `Conversation` côté prompt.

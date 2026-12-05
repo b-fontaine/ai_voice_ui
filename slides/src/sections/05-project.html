@@ -3,7 +3,9 @@
      Sources : product/ (pdr-*, Q-xx, architecture/, functional/, roadmap/),
      knowledge/ (ids entre crochets), specs/000 à 015, specs/progress.md, tools/loop/,
      product/sources/2026-10-31-repetition-micro.md.
-     État décrit : 10/11/2026 (fonctionnalités 000 à 019 livrées ; répétitions au micro du 31/10 au 11/11).
+     État décrit : versions et pile au 05/12/2026 (après 020 à 024, pdr-0092 à pdr-0098) ;
+     chiffres de p05-12 et 12 bis recomptés le 05/12/2026 (025, T45) ; coûts de p05-13 : mesure datée du 10/11 ;
+     mesures et répétitions datées (31/10 au 11/11, pile du talk : gpt-live-1, genui 0.10.4, A2UI v0.9).
      ================================================================ -->
 
 <!-- 00 · Titre de chapitre -->
@@ -103,8 +105,8 @@
     <text class="d-label" x="220" y="240">voice-session</text>
     <text class="d-sub" x="220" y="270">flutter_webrtc · micro unique</text>
     <rect class="d-node" x="40" y="330" width="360" height="80" rx="4" />
-    <text class="d-label" x="220" y="360">Rendu GenUI</text>
-    <text class="d-sub" x="220" y="390">catalogue genesis</text>
+    <text class="d-label" x="220" y="360">Rendu A2UI</text>
+    <text class="d-sub" x="220" y="390">a2ui_flutter · genesis/v2</text>
     <rect class="d-node" x="40" y="440" width="360" height="80" rx="4" />
     <text class="d-label" x="220" y="470">Journal + rejeu</text>
     <text class="d-sub" x="220" y="500">en mémoire · même gate A2UI</text>
@@ -131,8 +133,9 @@
 
     <!-- Externe -->
     <rect class="d-node d-node--amber" x="1130" y="110" width="290" height="110" rx="4" />
-    <text class="d-label" x="1275" y="150">OpenAI</text>
-    <text class="d-sub" x="1275" y="186">gpt-live-1</text>
+    <text class="d-label" x="1275" y="145">OpenAI</text>
+    <text class="d-sub" x="1275" y="178">gpt-live-1.1</text>
+    <text class="d-sub" x="1275" y="204">essai réel : Q-97</text>
     <rect class="d-node" x="1130" y="420" width="290" height="100" rx="4" />
     <text class="d-label" x="1275" y="456">LLM texte</text>
     <text class="d-sub" x="1275" y="490">gpt-6-luna · Responses</text>
@@ -156,7 +159,7 @@
     <circle class="d-packet" r="6"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#s05-c4-sdp" /></animateMotion></circle>
     <circle class="d-packet" r="6"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#s05-c4-app" /></animateMotion></circle>
   </svg>
-  <p class="refs">p-ar-overview · pdr-0028 · pdr-0029 · pdr-0041 · pdr-0036 · pdr-0045 · pdr-0060 · pdr-0074 · [adr-0002-orchestrator-backend] · [adr-0003-backend-go]</p>
+  <p class="refs">p-ar-overview · pdr-0028 · pdr-0029 · pdr-0041 · pdr-0036 · pdr-0045 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · [adr-0002-orchestrator-backend] · [adr-0003-backend-go]</p>
   <aside class="notes">
     L'app ne porte que l'audio, le rendu et la régie ; tout ce qui demande une clé vit dans le backend.
     Seuls GPT-Live et le LLM texte sortent de la machine. L'app tourne en debug, hors conteneur.
@@ -168,7 +171,7 @@
 
 <!-- 04 · Dans l'app et le backend -->
 <section id="p05-04" data-hud="low">
-  <p class="eyebrow">Architecture technique · versions épinglées (pdr-0010)</p>
+  <p class="eyebrow">Architecture technique · versions épinglées (pdr-0010) · au 05/12/2026</p>
   <h2>Architecture de l'app et du backend</h2>
   <div class="grid-2 stretch-items">
     <div class="hud-panel fragment rise-in">
@@ -179,7 +182,7 @@
         <li>Bloc uniquement, events et states <code>sealed</code></li>
         <li><code>get_it</code> + <code>injectable</code>, par constructeur</li>
         <li>Tokens DTCG, Widgetbook 4 (013)</li>
-        <li class="mono">genui 0.10.4 · flutter_webrtc 1.6.3</li>
+        <li class="mono">a2ui_core 0.10.0 · a2ui_flutter 0.6.0 · flutter_webrtc 1.7.0</li>
       </ul>
     </div>
     <div class="hud-panel hud-panel--amber fragment rise-in">
@@ -189,18 +192,19 @@
         <li>a2a-client · a2ui · app-channel · session-recorder</li>
         <li>Ports : LiveProvider, RemoteAgent, LlmText…</li>
         <li>Agents : serveurs A2A, jeu de données figé</li>
-        <li class="mono">Go 1.27.3 · openai-go/v3 v3.90.0 · a2a-go/v2 v2.7.0</li>
+        <li class="mono">Go 1.27.4 · openai-go/v4 v4.2.0 · a2a-go/v2 v2.9.0</li>
       </ul>
     </div>
   </div>
-  <p class="small mt-1 fragment glow-in"><span class="badge badge--accepted">pdr-0018 · A2UI v0.9 · genui 0.10.4</span> <span class="badge badge--accepted">pdr-0090 · Flutter 3.47.9</span> <span class="badge badge--accepted">pdr-0047 · Go 1.27.3</span></p>
-  <p class="refs">p-ar-frontend · p-ar-backend · p-ar-stack · pdr-0090 · pdr-0047 · pdr-0075 · [arch-clean-fsd-combo] · [di-no-service-locator] · [ma-backend-sdk-go]</p>
+  <p class="small mt-1 fragment glow-in"><span class="badge badge--accepted">pdr-0096 · pdr-0098 · A2UI v1.0 · a2ui_flutter 0.6.0</span> <span class="badge badge--accepted">pdr-0093 · Flutter 3.50.1</span> <span class="badge badge--accepted">pdr-0094 · Go 1.27.4</span></p>
+  <p class="refs">p-ar-frontend · p-ar-backend · p-ar-stack · pdr-0093 · pdr-0094 · pdr-0095 · pdr-0096 · pdr-0098 · pdr-0075 · [arch-clean-fsd-combo] · [di-no-service-locator] · [ma-backend-sdk-go] · [ma-openai-go-v4-migration]</p>
   <aside class="notes">
     Côté Flutter, les features ne s'importent pas entre elles : elles se coordonnent par les ports de entities/session.
     Dans le code : deux entités, catalog et session, et à peu près une feature par zone de l'écran.
     getIt n'est appelé que dans la page racine de composition (pdr-0057).
-    Côté Go, LiveProvider isole le package live d'openai-go, encore jeune ; LlmText isole le modèle de composition.
-    ⚠ Widgetbook 4 est en bêta, épinglée. A2UI v0.9 avec genui 0.10.4 était la seule combinaison possible.
+    Côté Go, LiveProvider isole le paquet live d'openai-go v4 ; LlmText isole le modèle de composition.
+    ⚠ Widgetbook 4 est encore en bêta (4.0.0-beta.15), épinglée.
+    Au talk : A2UI v0.9 avec genui 0.10.4, Flutter 3.47.9, Go 1.27.3 (pdr-0018, pdr-0090, pdr-0047, remplacées depuis par 021 à 024).
     → Reste la partie agentique : qui parle à qui, et qui produit l'écran.
   </aside>
 </section>
@@ -212,7 +216,7 @@
 <section id="p05-05" data-hud="low">
   <p class="eyebrow">Architecture agentique · pdr-0036</p>
   <h2>L'orchestrateur et les agents A2A</h2>
-  <svg class="diagram" viewBox="0 0 1440 500" width="1440" height="500" role="img" aria-label="Agent vocal, orchestrateur, agents A2A, rendu GenUI">
+  <svg class="diagram" viewBox="0 0 1440 500" width="1440" height="500" role="img" aria-label="Agent vocal, orchestrateur, agents A2A, rendu A2UI">
     <defs>
       <marker id="s05-ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path class="d-arrowhead" d="M0,0 L10,5 L0,10 z" />
@@ -225,8 +229,9 @@
     <text class="d-label" x="75" y="210">Speaker</text>
     <g class="fragment rise-in" data-fragment-index="1">
       <rect class="d-node d-node--amber" x="200" y="150" width="250" height="120" rx="4" />
-      <text class="d-label" x="325" y="190">Agent vocal</text>
-      <text class="d-sub" x="325" y="225">gpt-live-1 · voix brise</text>
+      <text class="d-label" x="325" y="185">Agent vocal</text>
+      <text class="d-sub" x="325" y="218">gpt-live-1.1 · brise</text>
+      <text class="d-sub" x="325" y="244">essai réel : Q-97</text>
       <path class="d-link d-link--amber" d="M150,210 L200,210" marker-end="url(#s05-ag-arrow-amber)" marker-start="url(#s05-ag-arrow-amber)" />
     </g>
     <g class="fragment rise-in" data-fragment-index="2">
@@ -255,12 +260,13 @@
       <path class="d-link" d="M890,250 L1000,352" marker-end="url(#s05-ag-arrow)" />
       <text class="d-link-label" x="945" y="198">A2A</text>
       <text class="d-label" x="1350" y="196">A2UI</text>
-      <text class="d-sub" x="1350" y="230">v0.9</text>
+      <text class="d-sub" x="1350" y="230">v1.0</text>
     </g>
     <g class="fragment rise-in" data-fragment-index="4">
       <rect class="d-node d-node--amber" x="600" y="380" width="290" height="100" rx="4" />
-      <text class="d-label" x="745" y="415">Rendu GenUI</text>
-      <text class="d-sub" x="745" y="450">catalogue fermé genesis</text>
+      <text class="d-label" x="745" y="410">Rendu A2UI</text>
+      <text class="d-sub" x="745" y="442">a2ui_flutter</text>
+      <text class="d-sub" x="745" y="466">catalogue fermé genesis</text>
       <path id="s05-ag-render" class="d-link d-link--amber" d="M720,280 L720,380" marker-end="url(#s05-ag-arrow-amber)" />
       <text class="d-link-label" x="650" y="335">A2UI validé</text>
       <path class="d-link" d="M770,380 L770,280" marker-end="url(#s05-ag-arrow)" />
@@ -271,7 +277,7 @@
     <circle class="d-packet" r="6"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#s05-ag-render" /></animateMotion></circle>
   </svg>
   <p class="small fragment glow-in" data-fragment-index="5">Catalogue : <span class="badge badge--neutral badge--plain">Indicateur clé</span> <span class="badge badge--neutral badge--plain">Courbe de tendance</span> <span class="badge badge--neutral badge--plain">Sentiment des avis</span> <span class="badge badge--neutral badge--plain">Checklist go/no-go</span> <span class="badge badge--neutral badge--plain">Barre d'actions</span> <span class="badge badge--neutral badge--plain">Liste des crashs</span></p>
-  <p class="refs">pdr-0036 · pdr-0013 · pdr-0014 · pdr-0023 · pdr-0037 · pdr-0050 · pdr-0060 · pdr-0074 · [ma-target-architecture] · [rt-gpt-live-delegation]</p>
+  <p class="refs">pdr-0036 · pdr-0013 · pdr-0014 · pdr-0023 · pdr-0037 · pdr-0050 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · [ma-target-architecture] · [rt-gpt-live-delegation]</p>
   <aside class="notes">
     L'agent vocal ne construit aucun écran : il délègue la demande à l'orchestrateur, en une seule fois.
     L'orchestrateur choisit les agents d'après les tags de leurs Agent Cards, puis les appelle en parallèle, en flux.
@@ -328,18 +334,18 @@
       <div class="seq-msg fragment" style="--from: 3; --to: 5"><span class="seq-label">plan → rail des agents</span></div>
       <div class="seq-msg is-back is-reply fragment" style="--from: 3; --to: 2"><span class="seq-label">commentary · accusé générique</span></div>
       <div class="seq-msg fragment" style="--from: 3; --to: 4"><span class="seq-label">tâches en parallèle</span></div>
-      <div class="seq-msg is-back is-reply fragment" style="--from: 4; --to: 3"><span class="seq-label">squelette anticipé, puis A2UI v0.9</span></div>
+      <div class="seq-msg is-back is-reply fragment" style="--from: 4; --to: 3"><span class="seq-label">squelette anticipé, puis A2UI v1.0</span></div>
       <div class="seq-note fragment">Qualité : plan du composeur LLM par la passerelle, repli déterministe · validation contre le catalogue genesis</div>
       <div class="seq-msg fragment" style="--from: 3; --to: 5"><span class="seq-label">squelette → updateComponents · updateDataModel</span></div>
     </div>
   </div>
-  <p class="refs">p-ar-agents-protocols · p-ar-llm-composer · pdr-0036 · pdr-0074 · pdr-0078 · [genui-a2ui-messages] · [rt-latency] · product/sources/2026-10-31-repetition-micro.md</p>
+  <p class="refs">p-ar-agents-protocols · p-ar-llm-composer · pdr-0036 · pdr-0074 · pdr-0078 · pdr-0098 · [genui-a2ui-messages] · [rt-latency] · [ma-openai-small-model-structured-latency] · product/sources/2026-10-31-repetition-micro.md</p>
   <aside class="notes">
     Le squelette part avant les chiffres pour que l'écran réagisse vite, même quand le modèle est lent.
-    L'appel au modèle prend à lui seul environ 1,8 s, trop pour NFR-02, d'où ce squelette anticipé.
+    L'appel au modèle prend à lui seul environ 1,8 s (mesure du 30/10), trop pour NFR-02, d'où ce squelette anticipé.
     L'accusé vocal reste générique : la voix n'annonce rien avant d'avoir le vrai résumé.
     L'A2UI ne passe jamais par le canal de la session voix, seulement par l'app-channel.
-    Sur sept répétitions, l'écran de l'acte 1 est complet 2,4 à 4,3 s après la délégation. Au-delà de 8 s au p90 : écrans fixes (pdr-0078).
+    Sur sept répétitions (31/10 au 11/11 ; gpt-live-1, genui 0.10.4), l'écran de l'acte 1 est complet 2,4 à 4,3 s après la délégation. Au-delà de 8 s au p90 : écrans fixes (pdr-0078).
     → C'était l'acte 1 ; à l'acte 3, le point de départ est un clic.
   </aside>
 </section>
@@ -373,6 +379,7 @@
     L'orchestrateur retient Livraison seul, par le tag action:block_release de sa carte.
     Seuls le nom de l'action et la surface sont envoyés ; aucune autre donnée du client n'atteint l'agent.
     La voix attend le résultat réel avant de confirmer, pour éviter le faux « status ok ».
+    0,65 s : mesure du 31/10, sur gpt-live-1 et genui 0.10.4.
     Elle parle hors délégation, puisque personne n'a rien dit. Pas de confirmation hors GenUI : décision du porteur.
     → En option, ↓ : le journal et le rejeu de l'acte 4. Sinon, → passe directement à la sécurité.
   </aside>
@@ -389,7 +396,7 @@
     <div class="seq-actor">Lecteur de rejeu</div>
     <div class="seq-body">
       <div class="seq-note">en direct</div>
-      <div class="seq-msg fragment" style="--from: 1; --to: 2"><span class="seq-label">message A2UI v0.9</span></div>
+      <div class="seq-msg fragment" style="--from: 1; --to: 2"><span class="seq-label">message A2UI v1.0</span></div>
       <div class="seq-msg fragment" style="--from: 2; --to: 3"><span class="seq-label">seq · t_ms · raw · agent</span></div>
       <div class="seq-note fragment">acte 4 · ni LLM, ni réseau, ni voix</div>
       <div class="seq-msg is-back is-reply fragment" style="--from: 4; --to: 3"><span class="seq-label">lecture dans l'ordre</span></div>
@@ -397,12 +404,13 @@
       <div class="seq-note fragment">0,25× → 2× · curseur = remise à vide puis réinjection · « Direct » remet à vide</div>
     </div>
   </div>
-  <p class="refs">p-ar-replay · pdr-0032 · pdr-0038 · pdr-0066 · pdr-0081 · [genui-a2ui-messages] · [genui-multiple-surfaces]</p>
+  <p class="refs">p-ar-replay · pdr-0032 · pdr-0038 · pdr-0066 · pdr-0081 · pdr-0098 · [genui-a2ui-messages] · [genui-multiple-surfaces]</p>
   <aside class="notes">
     Le rejeu montre la même chose que le direct parce qu'il passe par le même chemin de validation.
     Le journal ne garde que le flux A2UI, refus compris, et reste en mémoire : c'est du JSON produit par un LLM.
     Le numéro d'ordre est strict car A2UI impose l'ordre des messages ; les attentes sont plafonnées à 3 s.
     ⚠ Le rail garde les tuiles du dernier direct : ni le plan ni l'activité des agents ne sont rejoués (pdr-0081).
+    Depuis 024, le direct est en v1.0 ; un scénario enregistré en v0.9 se rejoue encore, avec le catalogue genesis/v1 (pdr-0098).
     → Retour au fil principal : la sécurité.
   </aside>
 </section>
@@ -418,12 +426,12 @@
       <tr class="fragment rise-in"><th>Fuite de la clé OpenAI</th><td class="hl yes">clé dans l'orchestrateur seul ; agents sans clé ni sortie réseau</td></tr>
       <tr class="fragment rise-in"><th>Quota brûlé via la route de relais</th><td class="hl yes">127.0.0.1, contrôle de <code>Host</code>, débit limité, budget de 20 €</td></tr>
       <tr class="fragment rise-in"><th>UI injectée par un agent</th><td class="hl yes">catalogue fermé, validé deux fois</td></tr>
-      <tr class="fragment rise-in"><th>Style imposé par l'IA</th><td class="hl yes">thème de scène, <code>theme</code> de l'agent ignoré</td></tr>
+      <tr class="fragment rise-in"><th>Style imposé par l'IA</th><td class="hl yes">thème de scène ; A2UI v1.0 n'a plus de <code>theme</code>, toute clé hors liste est refusée</td></tr>
       <tr class="fragment rise-in"><th>Action exécutée par le client</th><td class="hl yes">événement typé, traité par l'orchestrateur</td></tr>
       <tr class="fragment rise-in"><th>Injection via les avis</th><td class="hl yes">sorties d'agents traitées comme données</td></tr>
     </tbody>
   </table>
-  <p class="refs">p-ar-security · pdr-0041 · pdr-0030 · pdr-0007 · pdr-0053 · pdr-0074 · [genui-a2ui-security] · [ma-prompt-injection-tools]</p>
+  <p class="refs">p-ar-security · pdr-0041 · pdr-0030 · pdr-0007 · pdr-0053 · pdr-0074 · pdr-0098 · [genui-a2ui-security] · [genui-a2ui-v09-to-v10] · [ma-prompt-injection-tools]</p>
   <aside class="notes">
     Ici le risque principal est financier et réputationnel : un quota brûlé ou un contenu inattendu à l'écran.
     Les données sont toutes fictives. Aucune clé ne vit dans l'app, et un test le vérifie.
@@ -439,6 +447,7 @@
 <section data-start-indexv="0">
 <!-- 12 · Méthode -->
 <section id="p05-12">
+  <!-- source: specs/025-post-talk-docs-and-slides/t45-count.sh 3e926ac (recompte du 05/12/2026 ; règles calibrées sur d040b23, qui redonne les chiffres du 10/11) ; gate --full : .omc/state/loop/gates.tsv, dernier passage vert (70 contrôles) ; fonctionnalités : specs/progress.md -->
   <p class="eyebrow">Méthode · éléments réutilisables</p>
   <h2>Docs vivantes et boucle autonome</h2>
   <div class="grid-2-1">
@@ -446,13 +455,13 @@
       <div class="card fragment rise-in">
         <span class="card-icon">KB</span>
         <h3>knowledge/</h3>
-        <p class="small">272 notes datées, index YAML, ADR réutilisables</p>
+        <p class="small">281 notes datées, index YAML, ADR réutilisables</p>
         <p class="small mono accent">kb-lookup<br>kb-curate</p>
       </div>
       <div class="card card--amber fragment rise-in">
         <span class="card-icon">PR</span>
         <h3>product/</h3>
-        <p class="small">91 PDR (88 en vigueur, 3 remplacées), 94 questions dont 4 ouvertes, exigences FR / NFR</p>
+        <p class="small">98 PDR (92 en vigueur, 6 remplacées), 99 questions dont 8 ouvertes, exigences FR / NFR</p>
         <p class="small mono amber">product-lookup<br>product-decide</p>
       </div>
     </div>
@@ -467,7 +476,7 @@
         <li>Refactorisation</li>
         <li>Vérification, clôture</li>
       </ol>
-      <p class="small mb-0">20 fonctionnalités publiées (000 à 019) · <code>gate --full</code> : 67 contrôles</p>
+      <p class="small mb-0">25 fonctionnalités publiées (000 à 024) · <code>gate --full</code> : 70 contrôles</p>
     </div>
   </div>
   <p class="refs">AGENTS.md · tools/loop/README.md · .claude/skills · .claude/agents · pdr-0043 · pdr-0062 · specs/progress.md</p>
@@ -476,23 +485,24 @@
     L'assistant recommande et je tranche ; il décide seul quand les faits ne laissent qu'une réponse, et le signale.
     La boucle tourne dans un worktree séparé et ne publie sur main que par un script.
     Garde-fous : quota, trois tentatives par étape, tests désactivés refusés, budget OpenAI.
-    Les fonctionnalités 016 à 019 viennent de la répétition et du design system. Chiffres recomptés le 10 novembre.
+    Les fonctionnalités 016 à 019 viennent de la répétition et du design system ; 020 à 024, de la mise à jour après le talk. Chiffres recomptés le 5 décembre.
     → ↓ en option : ce que le dépôt met à disposition. Sinon → le coût de cette méthode.
   </aside>
 </section>
 
 <!-- 12 bis · Ce que vous pouvez réutiliser -->
 <section data-hud="low">
+  <!-- source: specs/025-post-talk-docs-and-slides/t45-count.sh 3e926ac (recompte du 05/12/2026 ; règles calibrées sur d040b23, qui redonne les chiffres du 10/11) ; gate --full : .omc/state/loop/gates.tsv, dernier passage vert (70 contrôles) ; fonctionnalités : specs/progress.md -->
   <h2>Ce que vous pouvez réutiliser</h2>
   <div class="reuse-split">
     <div class="grid-2 stretch-items">
       <div class="card fragment rise-in">
         <h3>knowledge/</h3>
-        <p class="small mb-0">Base de connaissances zettelkasten : <strong class="accent">272</strong> notes datées et sourcées, sur <strong class="accent">12</strong> domaines ; <strong class="accent">8</strong> ADR.</p>
+        <p class="small mb-0">Base de connaissances zettelkasten : <strong class="accent">281</strong> notes datées et sourcées, sur <strong class="accent">12</strong> domaines ; <strong class="accent">8</strong> ADR.</p>
       </div>
       <div class="card fragment rise-in">
         <h3>product/</h3>
-        <p class="small mb-0">Doc produit : <strong class="accent">19</strong> FR, <strong class="accent">11</strong> NFR, <strong class="accent">29</strong> règles (RG) en vigueur, <strong class="accent">91</strong> décisions (PDR), <strong class="accent">94</strong> questions tracées.</p>
+        <p class="small mb-0">Doc produit : <strong class="accent">19</strong> FR, <strong class="accent">11</strong> NFR, <strong class="accent">29</strong> règles (RG) en vigueur, <strong class="accent">98</strong> décisions (PDR), <strong class="accent">99</strong> questions tracées.</p>
       </div>
       <div class="card card--amber fragment rise-in">
         <h3>.claude/</h3>
@@ -513,9 +523,9 @@
   <aside class="notes">
     Le dépôt est public : ces briques peuvent se reprendre sur d'autres projets.
     La base existe parce que ces API évoluent plus vite que les données d'entraînement des modèles.
-    Sur les 272 notes, 220 sont vérifiées sur la doc officielle, 19 viennent d'une source secondaire, 33 sont des opinions.
+    Sur les 281 notes, 228 sont vérifiées sur la doc officielle, 19 viennent d'une source secondaire, 34 sont des opinions.
     Les 4 agents (product-steward, feature-developer, architect-reviewer, refactorer) lisent la base avant d'agir.
-    Chiffres recomptés le 10 novembre sur la branche principale du dépôt.
+    Chiffres recomptés le 5 décembre ; le 10 novembre : 272 notes, 91 PDR, 94 questions.
     → Retour au fil principal : ce que tout cela coûte.
   </aside>
 </section>
@@ -529,7 +539,7 @@
     <div class="hud-panel">
       <p class="panel-title">En production</p>
       <div class="kpi-row kpi-row--compact">
-        <div class="kpi"><span class="kpi-value">0,05<small>$/min</small></span><span class="kpi-label">voix gpt-live-1, à la seconde</span></div>
+        <div class="kpi"><span class="kpi-value">0,05<small>$/min</small></span><span class="kpi-label">voix GPT-Live, à la seconde</span></div>
         <div class="kpi kpi--amber"><span class="kpi-value">15<small>s</small></span><span class="kpi-label">minimum par session</span></div>
       </div>
       <p class="mono small mt-1">coût ≈ sessions × minutes × 0,05 $<br />+ tokens des agents texte + hébergement</p>
@@ -556,6 +566,7 @@
   <p class="refs">[rt-gpt-live-overview] · [rt-gpt-live-sideband] · [pdr-0030-llm-budget-20-eur] · pdr-0067 · pdr-0074 · tools/loop/README.md · specs/openai-spend.tsv · journaux de session Claude Code</p>
   <aside class="notes">
     En production, la voix domine : environ 3 $ par heure de conversation.
+    Même tarif pour gpt-live-1 et gpt-live-1.1 (relevé du 04/12) ; 0,02 $/min en standby.
     Les 15 s minimum sont facturées dès l'ouverture en WebRTC, même pour une session très courte.
     Une session dont le sideband n'a pas pu s'attacher reste facturée jusqu'au Hangup.
     Les 0,58 € d'OpenAI : 0,26 pour le spike SP-02, 0,19 pour les essais réels, 0,13 pour mesurer les modèles de 012.
@@ -608,43 +619,47 @@
     Pour conclure : l'idée centrale en une phrase, puis six points que je retiendrais de ce projet.
     La voix et A2UI évoluent vite, d'où les versions épinglées exactement et une base de notes datées.
     Sécurité : en plus du catalogue fermé, les retours d'agents sont traités comme des données non fiables.
-    Sept répétitions au micro relevées dans le journal, du 31/10 au 11/11. Chiffres du dépôt recomptés le 10/11.
-    → Avant les questions : une information tombée cette semaine, puis mes contacts.
+    Sept répétitions au micro relevées dans le journal, du 31/10 au 11/11. Chiffres du dépôt recomptés le 05/12.
+    → Avant les questions : ce qui a changé dans le dépôt depuis le talk, puis mes contacts.
   </aside>
 </section>
 
-<!-- 15 · Dernière minute (genui remplacé), puis contacts et dépôt.
-     Deux temps, au clic (data-autoplay="off") : l'info occupe la slide, puis
+<!-- 15 · Depuis le talk (état des lieux du dépôt au 05/12/2026), puis contacts et dépôt.
+     Premier temps : ce qui a été migré après le talk du 12/11, fonctionnalité par
+     fonctionnalité (020 à 025, pdr-0092), et ce qui reste (Q-97, Q-99).
+     Deux temps, au clic (data-autoplay="off") : l'état des lieux occupe la slide, puis
      se réduit à un bandeau quand les deux panneaux apparaissent. -->
 <section id="p05-15" data-autoplay="off">
-  <p class="eyebrow">Pour finir · relevé sur pub.dev le 11/11/2026</p>
-  <h2>Dernière minute, puis vos questions</h2>
+  <p class="eyebrow">Pour finir · état du dépôt relevé le 05/12/2026</p>
+  <h2>Depuis le talk, puis vos questions</h2>
   <div class="outro">
     <div class="hud-panel hud-panel--amber outro-news fragment" data-fragment-index="0">
       <div class="outro-head">
-        <p class="panel-title">Dernière minute</p>
-        <p class="outro-headline"><code>genui</code> est remplacé par <code>a2ui_core</code> + <code>a2ui_flutter</code></p>
+        <p class="panel-title">Depuis le talk</p>
+        <p class="outro-headline">Le dépôt est passé à Flutter 3.50, A2UI v1.0 et <code>a2ui_flutter</code></p>
       </div>
       <div class="outro-detail">
-        <div class="grid-2">
+        <div class="grid-2-1">
           <div>
-            <h4>Ce qui ne change pas</h4>
-            <ul class="compact">
-              <li>le protocole A2UI v0.9 et ses quatre messages</li>
-              <li>le catalogue fermé et les schémas des composants</li>
-              <li>cette démo, ce soir : <code>genui</code> 0.10.4 figé <span class="badge badge--accepted">pdr-0018</span>, migration après le talk</li>
+            <h4>Migré, par fonctionnalité</h4>
+            <ul class="compact" style="font-size: 26px">
+              <li><span class="mono amber">020</span> base de connaissances revérifiée à la source</li>
+              <li><span class="mono amber">021</span> Flutter 3.50.1, Go 1.27.4 et dépendances</li>
+              <li><span class="mono amber">022</span> <code>genui</code> remplacé par <code>a2ui_core</code> 0.10.0 + <code>a2ui_flutter</code> 0.6.0</li>
+              <li><span class="mono amber">023</span> <code>gpt-live-1.1</code> <span class="badge badge--open">Q-97</span> et <code>openai-go</code> v4</li>
+              <li><span class="mono amber">024</span> fil A2UI v1.0, catalogue <code>genesis/v2</code>, rejeu v0.9 conservé</li>
+              <li><span class="mono amber">025</span> slides et documentation</li>
             </ul>
           </div>
           <div>
-            <h4>Ce qui change</h4>
-            <ul class="compact">
-              <li>trois paquets : <code>a2ui_core</code> (moteur), <code>a2ui_flutter</code> (widgets), <code>a2ui_agent</code> (prompts)</li>
-              <li>les noms : <code>SurfaceController</code> → <code>MessageProcessor</code>, <code>Surface</code> → <code>A2uiSurface</code></li>
-              <li>un décodage plus strict des messages</li>
+            <h4>Ce qui reste</h4>
+            <ul class="compact" style="font-size: 26px">
+              <li>essai réel de <code>gpt-live-1.1</code> <span class="badge badge--open">Q-97 ouverte</span></li>
+              <li>réglages de chevauchement à rejuger sur 1.1 <span class="badge badge--open">Q-99 ouverte</span></li>
             </ul>
           </div>
         </div>
-        <p class="outro-dates mb-0"><code>a2ui_flutter</code> 0.1.0 le 4 novembre, 0.3.0 le 11 novembre · migration de ce dépôt proposée par l'équipe A2UI <span class="badge badge--proposed">PR #9 proposée</span></p>
+        <p class="outro-dates mb-0">Version jouée le 12/11 : Flutter 3.47.9, <code>genui</code> 0.10.4 (A2UI v0.9), <code>gpt-live-1</code></p>
       </div>
     </div>
     <div class="outro-panels">
@@ -671,18 +686,17 @@
         <p class="panel-title">Dépôt GitHub</p>
         <img src="github-qr.svg" alt="QR code vers github.com/b-fontaine/ai_voice_ui" />
         <a class="mono small" href="https://github.com/b-fontaine/ai_voice_ui">github.com/<br />b&#8209;fontaine/ai_voice_ui</a>
-        <p class="outro-pr mb-0">PR #9 en cours : migration vers <code>a2ui_flutter</code>, proposée par l'équipe A2UI</p>
+        <p class="outro-pr mb-0">Spec, plan et journal de chaque migration : <code>specs/020</code> à <code>025</code></p>
       </div>
     </div>
   </div>
-  <p class="refs">pub.dev/packages/genui · pub.dev/packages/a2ui_flutter · github.com/b-fontaine/ai_voice_ui/pull/9 · [genui-overview] · [pdr-0018-a2ui-v09-genui-0-10-4]</p>
+  <p class="refs">pdr-0092 · pdr-0093 · pdr-0094 · pdr-0095 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · Q-99 · [genui-migration-to-a2ui-packages] · [genui-a2ui-v09-to-v10] · specs/progress.md</p>
   <aside class="notes">
-    Premier temps : pub.dev affiche genui comme arrêté, remplacé par a2ui_flutter. Même éditeur, labs.flutter.dev.
-    Ce que j'ai montré reste valable : le protocole, les messages et le catalogue ne changent pas.
-    Ce qui change, ce sont les paquets et les noms des types. Le moteur refuse aussi des messages que genui tolérait.
-    La démo de ce soir tourne sur genui 0.10.4, figé. La migration est proposée dans une PR ; je la regarderai après ce talk.
-    Les nouveaux paquets ont une semaine : trois versions d'a2ui_flutter entre le 4 et le 11 novembre.
-    Un appui : l'info se réduit en bandeau, mes contacts et le QR code du dépôt apparaissent.
+    Premier temps : ce qui a changé dans le dépôt depuis le talk, relevé le 05/12.
+    020 à 025 : une fonctionnalité par étape, dans l'ordre fixé par pdr-0092.
+    022 change les paquets et les noms des types ; 024 passe le fil en v1.0, avec le catalogue genesis/v2.
+    Reste : l'essai réel de gpt-live-1.1 (Q-97), puis les réglages de chevauchement (Q-99). Repli possible : gpt-live-1.
+    Un appui : l'état des lieux se réduit en bandeau, mes contacts et le QR code du dépôt apparaissent.
     → Le dépôt est public. Merci, place aux questions.
   </aside>
 </section>

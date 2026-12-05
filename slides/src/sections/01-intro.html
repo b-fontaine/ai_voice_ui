@@ -55,14 +55,14 @@
     <div class="kpi"><span class="kpi-value">&lt; 1,5<small>s</small></span><span class="kpi-label">squelette · NFR-02</span></div>
     <div class="kpi kpi--amber"><span class="kpi-value">&lt; 8<small>s</small></span><span class="kpi-label">acte 1 complet · NFR-03</span></div>
   </div>
-  <p class="small mt-1 fragment glow-in">Sept répétitions au micro, du 31/10 au 11/11 : squelette ≈ 0,1 s après l'accusé vocal, écran de l'acte 1 complet 2,4 à 4,3 s après la délégation</p>
+  <p class="small mt-1 fragment glow-in">Sept répétitions au micro, du 31/10 au 11/11 (<span class="mono">gpt-live-1</span>, <span class="mono">genui</span> 0.10.4) : squelette ≈ 0,1 s après l'accusé vocal, écran de l'acte 1 complet 2,4 à 4,3 s après la délégation</p>
   <p class="refs">pdr-0004 · pdr-0020 · pdr-0024 · pdr-0059 · pdr-0061 · pdr-0016 · pdr-0032 · pdr-0066 · pdr-0081 · product/sources/2026-10-31-repetition-micro.md</p>
   <aside class="notes">
     Ce que vous venez de voir tient en trois actes et un rejeu ; le scénario est court pour tenir en direct.
     Acte 1 : une phrase, quatre surfaces. Acte 2 : tout passe sur Android et aucune surface n'est retirée.
     Acte 3 : un clic, et la voix confirme le vrai résultat. Acte 4 : le même flux A2UI rejoué, sans réseau ni modèle.
     Les trois chiffres sont des exigences de la fiche, mesurées sur l'horloge de l'app.
-    Mesures : sept sessions du 31/10 au 11/11, lues dans le journal du backend ; NFR-01 se mesure, lui, sur l'horloge de l'app.
+    Mesures : sept sessions du 31/10 au 11/11, sur la pile du talk, lues dans le journal du backend ; NFR-01 se mesure, lui, sur l'horloge de l'app.
     → Voici le chemin complet d'une de ces demandes, de la voix jusqu'à l'écran.
   </aside>
 </section>
@@ -73,22 +73,22 @@
   <div class="flow mt-2">
     <div class="node node--round fragment glow-in">Voix<small>speaker</small></div>
     <div class="arrow fragment glow-in"><span class="arrow-label">WebRTC</span></div>
-    <div class="node fragment glow-in">Agent vocal<small>gpt-live-1</small></div>
+    <div class="node fragment glow-in">Agent vocal<small>gpt-live-1.1</small></div>
     <div class="arrow fragment glow-in"><span class="arrow-label">délégation</span></div>
     <div class="node fragment glow-in">Orchestrateur<small>backend Go</small></div>
     <div class="arrow fragment glow-in"><span class="arrow-label">A2A</span></div>
     <div class="node node--amber fragment glow-in">Agents<small>3 serveurs A2A</small></div>
     <div class="arrow arrow--amber fragment glow-in"><span class="arrow-label">A2UI</span><span class="arrow-label arrow-label--below" style="top: 62px">JSON validé et relayé par l'orchestrateur</span></div>
-    <div class="node fragment glow-in">GenUI<small>widgets Flutter</small></div>
+    <div class="node fragment glow-in">Rendu A2UI<small>a2ui_flutter</small></div>
   </div>
   <blockquote class="mt-2 fragment scan-in">
     <p>L'agent produit une description d'interface en JSON ; le rendu s'appuie sur le catalogue de widgets défini par le développeur Flutter.</p>
     <cite>D'après la fiche produit Genesis Canvas</cite>
   </blockquote>
-  <p class="small muted fragment rise-in">En local, par <span class="mono">docker compose</span> : orchestrateur Go, un conteneur par agent A2A, passerelle LLM interne pour le compositeur. Seuls GPT-Live et le LLM texte sortent de la machine.</p>
-  <p class="refs">[ma-target-architecture] · [pdr-0036-real-a2a-agents-produce-a2ui] · [genui-a2ui-security] · [p-fn-vision] · [p-ar-overview] · [pdr-0074-012-llm-composer-gateway-crashlist-details]</p>
+  <p class="small muted fragment rise-in">En local, par <span class="mono">docker compose</span> : orchestrateur Go, un conteneur par agent A2A, passerelle LLM interne pour le compositeur. Seuls GPT-Live et le LLM texte sortent de la machine. Modèle voix : <span class="mono">gpt-live-1.1</span> <span class="badge badge--open">Q-97 : essai réel à faire</span></p>
+  <p class="refs">[ma-target-architecture] · [pdr-0036-real-a2a-agents-produce-a2ui] · [genui-a2ui-security] · [p-fn-vision] · [p-ar-overview] · [pdr-0074-012-llm-composer-gateway-crashlist-details] · [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6] · [pdr-0097-voice-model-gpt-live-1-1-default] · Q-97</p>
   <aside class="notes">
-    Ce schéma résume le parcours qu'on va suivre ce soir, de gauche à droite.
+    Ce schéma résume le parcours qu'on va suivre, de gauche à droite.
     L'agent vocal reste mon seul interlocuteur ; il délègue en un seul point à l'orchestrateur.
     Le catalogue est fermé : l'agent ne demande que des composants déclarés, et son JSON n'est jamais exécuté.
     Pour l'agent Qualité, gpt-6-luna choisit les composants ; les chiffres viennent du jeu de données, repli déterministe.
@@ -135,7 +135,8 @@
   <aside class="notes">
     Genesis Canvas sert de fil rouge aux trois questions, dans cet ordre.
     L'app tourne sous Linux. C'est une démo de conférence, ce qui autorise des briques expérimentales à versions figées.
-    Choix retenus : A2UI v0.9 pour l'interface, OpenAI gpt-live-1 pour la voix ; le backend crée la session voix.
+    Choix retenus : A2UI pour l'interface (v1.0 depuis 024, rendu par a2ui_flutter), OpenAI GPT-Live pour la voix ; le backend crée la session voix.
+    Modèle voix : gpt-live-1.1 depuis le 05/12, essai réel à faire (Q-97). Au talk : A2UI v0.9, genui 0.10.4, gpt-live-1.
     Au 31 octobre, les quatre actes sont livrés (créer, transformer, interagir, rejouer), avec l'interruption à la voix.
     Vérifié en répétition, du 31/10 au 11/11 : coupure audio sous Linux, délais, correction en vol.
     → Les agents ont besoin d'un métier et de données : voici le cas d'usage retenu.

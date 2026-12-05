@@ -12,7 +12,7 @@ Ces fixtures sont le **contrat exécutable** entre les agents A2A, l'orchestrate
 
 ## Remplacement de `${CATALOG_ID}`
 
-Le texte `${CATALOG_ID}` est un placeholder (l'identifiant réel est provisoire, Q-44, et vient de la configuration `A2UI_CATALOG_ID`). Tout consommateur le remplace, **textuellement et partout**, par l'identifiant configuré avant de lire une ligne ou d'attendre une égalité.
+Le texte `${CATALOG_ID}` est un placeholder : l'identifiant réel vient de la configuration (`A2UI_CATALOG_ID` côté backend, `GENESIS_CATALOG_ID` côté app), dont le défaut est `https://genesis-canvas.example/a2ui/catalogs/genesis/v2` (pdr-0055, pdr-0098). Tout consommateur le remplace, **textuellement et partout**, par l'identifiant configuré avant de lire une ligne ou d'attendre une égalité.
 
 Les fixtures ne doivent jamais contenir d'identifiant réel.
 

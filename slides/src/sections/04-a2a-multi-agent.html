@@ -39,7 +39,7 @@
     <!-- Nœuds -->
     <rect class="d-node" x="50" y="230" width="280" height="120" rx="4" />
     <text class="d-label" x="190" y="272">Client Flutter</text>
-    <text class="d-sub" x="190" y="310">micro · rendu genui</text>
+    <text class="d-sub" x="190" y="310">micro · rendu a2ui_flutter</text>
 
     <rect class="d-node d-node--amber" x="540" y="30" width="320" height="110" rx="4" />
     <text class="d-label" x="700" y="72">Modèle voix</text>
@@ -95,8 +95,8 @@
   <aside class="notes">
     Ces protocoles se complètent : chacun couvre une frontière du système, et aucun ne remplace les autres.
     MCP (Model Context Protocol) : sa spec courante, la 2026-07-28, est devenue sans état.
-    AG-UI, absent du schéma, relie un agent à l'app par des événements typés ; encore pré-1.0, il peut porter de l'A2UI.
-    Dans la démo, A2A ne circule qu'entre l'orchestrateur et ses trois agents ; l'A2UI voyage dedans jusqu'au backend.
+    AG-UI, absent du schéma, relie un agent à l'app par des événements typés ; en 1.0 depuis le 17/09/2026, il peut porter de l'A2UI.
+    Dans la démo, A2A ne circule qu'entre l'orchestrateur et ses trois agents ; l'A2UI voyage dedans jusqu'au backend, puis par l'app-channel jusqu'à l'app (pdr-0045).
     ⚠ Confusion fréquente : A2A pour appeler un simple outil, ou MCP pour coordonner des agents autonomes.
     → A2A est le moins connu des quatre : on commence par sa pièce de base, la carte que chaque agent publie.
   </aside>
@@ -106,29 +106,31 @@
 <section data-hud="low">
   <h2>A2A : l'Agent Card</h2>
   <div class="row mt-0">
-    <span class="badge badge--verified">A2A v1.0.0</span>
+    <span class="badge badge--verified">A2A v1.0.1</span>
     <span class="badge badge--neutral badge--plain">Linux Foundation · entrée à l'AAIF annoncée (2026)</span>
     <span class="badge badge--neutral badge--plain">SDK : Python · JS · Java · .NET · Go · Rust</span>
     <span class="badge badge--open badge--plain">pas de SDK Dart officiel</span>
   </div>
-  <div class="grid-2 mt-1">
-    <pre data-title="/.well-known/agent-card.json · agent Qualité, abrégé"><code class="language-json" data-trim data-line-numbers>
+  <div class="grid-2-1 mt-1">
+    <!-- source: backend/agents/internal/quality/profile.json:1-10 + backend/agents/internal/kit/server.go:26-26 + backend/agents/internal/kit/server.go:88-91 @ ee11c95 -->
+    <pre data-title="quality/profile.json + kit/server.go · abrégé" style="tab-size: 2"><code class="language-go" data-trim data-line-numbers>
 {
   "name": "Qualité",
-  "description": "Agent Qualité de Genesis Canvas : …",
-  "supportedInterfaces": [{
-    "url": "http://agent-quality:8090",
-    "protocolBinding": "JSONRPC",
-    "protocolVersion": "1.0" }],
-  "capabilities": {
-    "streaming": true,
-    "extensions": [{ "uri": "…/a2ui/v0.9" }] },
-  "skills": [{ "id": "quality-kpi",
-    "tags": ["release", "crash", "android", "…"],
-    "examples": ["Prépare la release 3.4", "…"] }]
-}
+  …
+  "skill": {
+    "id": "quality-kpi",
+    …
+    "examples": [
+      "Prépare la release 3.4",
+…
+	a2uiExtensionURI = "https://a2ui.org/a2a-extension/a2ui/v1.0"
+// …
+		Capabilities: a2a.AgentCapabilities{
+			Streaming: true,
+			Extensions: []a2a.AgentExtension{{
+				URI:         a2uiExtensionURI,
     </code></pre>
-    <ul class="compact">
+    <ul class="compact small">
       <li class="fragment rise-in">Découverte : une URL <span class="mono accent">well-known</span></li>
       <li class="fragment rise-in"><code>supportedInterfaces</code> : un binding par entrée, la 1<sup>re</sup> préférée</li>
       <li class="fragment rise-in"><code>capabilities</code> : streaming, push, carte étendue</li>
@@ -140,9 +142,10 @@
   <p class="refs">[proto-a2a-overview] · [proto-a2a-agent-card] · [proto-a2a-dart-sdk] · [p-ar-backend]</p>
   <aside class="notes">
     Un agent A2A est un serveur HTTP qui se décrit lui-même dans un fichier JSON, à une adresse connue d'avance.
-    Lignes 2 et 3 : l'identité. Lignes 4 à 7 : où le joindre, en quel binding. Lignes 8 à 10 : streaming et extension A2UI.
-    Lignes 11 à 13 : le skill. Ses tags (ligne 12) sont ce que l'orchestrateur compare à la demande pour choisir.
-    C'est la vraie carte de notre agent Qualité, en Go avec a2a-go v2 ; chacun des trois agents tourne dans son conteneur.
+    Lignes 1 à 8 : le profil de notre agent Qualité, son nom et son skill, avec des exemples de demandes.
+    Lignes 10 à 15 : le kit Go commun aux trois agents construit la carte : streaming et extension A2UI v1.0 (binding JSON-RPC 1.0, non montré).
+    Le skill porte aussi des tags, non montrés ici : c'est ce que l'orchestrateur compare à la demande pour choisir.
+    Le kit est écrit avec a2a-go 2.9.0 (pdr-0094) ; chacun des trois agents tourne dans son conteneur.
     L'orchestrateur relit les cartes à chaque délégation : le choix des agents se fait en code, sans appel LLM.
     ⚠ Pas de securitySchemes ici : la démo tourne en local sans authentification (pdr-0041), donc rien à cacher.
   </aside>
@@ -238,6 +241,7 @@
         <span class="badge badge--neutral badge--plain fragment hl-amber">data · A2UI</span>
       </div>
     </div>
+    <!-- illustration : d'après [proto-a2a-message-parts-artifacts] -->
     <pre data-title="Message A2A v1.0"><code class="language-json" data-trim data-line-numbers>
 {
   "role": "ROLE_USER",
@@ -254,8 +258,9 @@
   <aside class="notes">
     C'est ici que A2A et A2UI se rejoignent : A2A est l'enveloppe, et l'A2UI voyage dans une Part data.
     Lignes 2 et 3 : qui parle, et l'id du message. Ligne 5 : une Part texte. Lignes 6 et 7 : une Part data, du JSON libre.
-    Nos agents mettent chaque message A2UI v0.9 dans une Part data d'un statut WORKING, et le résumé dans un Artifact texte.
-    Raison : au spike, genui_a2a (A2A v0.3) lisait l'A2UI dans les statuts et ignorait les artifact-update.
+    Nos agents mettent chaque message A2UI v1.0 dans une Part data d'un statut WORKING, et le résumé dans un Artifact texte.
+    Un message par Part : le tableau typé application/a2ui+json que prévoit l'extension v1.0 n'est pas adopté (pdr-0098).
+    Raison, héritée du spike du 29/10 : genui_a2a (A2A v0.3, arrêté depuis) lisait l'A2UI dans les statuts et ignorait les artifact-update.
     ⚠ La spec conseille de ranger les résultats dans les Artifacts ; l'A2UI en statut WORKING est un choix du projet, issu du spike.
     → ↓ comment ces statuts arrivent à l'orchestrateur, un par un. (→ : chapitre suivant)
   </aside>
@@ -321,7 +326,7 @@
       </ul>
     </div>
     <div class="hud-panel hud-panel--alert fragment rise-in">
-      <p class="panel-title">Vécu en spike (SP-03)</p>
+      <p class="panel-title">Vécu en spike (SP-03, 29/10/2026)</p>
       <ul class="compact small">
         <li><code>genui_a2a</code> parle v0.3</li>
         <li>Handler natif <code>a2a-go</code> v2 → <span class="mono alert">-32601</span> / <span class="mono alert">-32009</span></li>
@@ -362,12 +367,14 @@
     </ul>
   </div>
   <p class="small mt-1 fragment glow-in"><span class="badge badge--verified">SP-03 vérifié</span> <span class="badge badge--accepted">pdr-0045 : WSS maison, genui_a2a hors de l'app</span></p>
+  <p class="small muted mt-0">Depuis : <span class="mono">genui_a2a</span> arrêté sur pub.dev, sans remplaçant (relevé du 04/12/2026)</p>
   <p class="refs">specs/001-sp-03-a2a-go-genui · p-rm-spikes · pdr-0045 · [proto-a2a-go-v03-compat] · [genui-a2a-connector] · [genui-test-a2a-roundtrip]</p>
   <aside class="notes">
     Ce spike devait dire si un agent Go peut streamer de l'A2UI vers le client Flutter genui_a2a. Réponse : oui.
     genui_a2a parle A2A v0.3 : le handler v1.0 répond -32601, il faut monter le handler de compatibilité.
     Portée : test widget contre l'agent Go réel, mais avec un tap simulé et un client jetable, hors de l'app.
-    Le même jour, j'ai retenu un WebSocket maison ; ce spike reste la preuve qu'un client A2A Flutter fonctionnerait.
+    Le même jour, j'ai retenu un WebSocket maison ; ce spike a montré qu'un client A2A Flutter fonctionnait, en v0.3.
+    Depuis, genui_a2a est arrêté sans remplaçant, et ce chemin v0.3 n'a pas été rejoué avec a2a-go 2.9.0.
     → ↓ l'authentification entre agents. (→ : chapitre suivant)
   </aside>
 </section>
@@ -576,6 +583,7 @@
   <h2>Observabilité et évaluation</h2>
   <div class="grid-2">
     <div>
+      <!-- illustration : d'après [ma-otel-genai-spans] -->
       <pre data-title="une trace par session vocale"><code class="language-plaintext" data-trim>
 session  gen_ai.conversation.id
 └─ invoke_agent orchestrator

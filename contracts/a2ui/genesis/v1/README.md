@@ -1,5 +1,7 @@
 # Contrat du catalogue `genesis` (v1)
 
+> **Catalogue A2UI v0.9, conservé pour le rejeu.** Depuis la spec 024 (2026-12-05, [pdr-0098](../../../../product/decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md)), les agents, l'orchestrateur et l'app parlent A2UI v1.0 contre le catalogue [`../v2/`](../v2/README.md). Ce dossier n'est plus que le contrat des journaux enregistrés en v0.9, que l'app rejoue encore. Le texte ci-dessous décrit son état d'origine et n'est pas mis à jour ; l'identifiant `…/genesis/v1` a été fixé par pdr-0055 (Q-44 tranchée).
+
 Ces fixtures sont le **contrat exécutable** entre les agents A2A, l'orchestrateur et le client Flutter (spec 006, amendement A3). Les exemples d'écrans de l'acte 1 servent aussi d'exemples guidés au sens de pdr-0023.
 
 - `catalog.json` : les 6 composants validés (`components`, dans cet ordre, est la valeur de `A2UI_COMPONENTS`), propriétés admises (`id`, `component`, `data`), liaison `data = {"path": "/<surface>"}` et forme du data model de chaque surface. Les codes de statut sont fermés (`ok|risk|blocking`) et accompagnés d'un libellé séparé ; aucune couleur ne dépend d'un libellé français (RG-09).
