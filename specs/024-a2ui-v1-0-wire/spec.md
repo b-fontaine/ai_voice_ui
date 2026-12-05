@@ -25,7 +25,7 @@
 - **Protocole app ↔ backend** : `product/architecture/app-channel-contract.md` si l'enveloppe du canal cite la version.
 
 ## Règles
-1. **Bascule nette, pas de double émission.** Le backend émet une seule version, choisie par configuration (`A2UI_PROTOCOL_VERSION`, défaut `1.0` à la fin de la fonctionnalité) ; `v0.9` reste sélectionnable le temps de la migration, puis le code d'émission v0.9 est retiré dans la même fonctionnalité s'il n'est plus testé.
+1. **Bascule nette, pas de double émission.** Le backend émet une seule version, `1.0`. *Amendé à Définir (choix C2 de `plan.md`, revue du plan P7, 2026-12-05) : pas de variable `A2UI_PROTOCOL_VERSION` ; la bascule se fait dans la branche, Go et Flutter ensemble ; la version est une constante par pile, reliée par un test au `protocolVersion` du contrat v2 ; aucun code d'émission v0.9 ne reste.*
 2. **L'app accepte exactement** `"1.0"` en direct. En rejeu, elle accepte aussi `"v0.9"` pour les journaux enregistrés avant la bascule (pdr-0066 : le rejeu passe par le même gate) ; un journal ne mélange pas les versions.
 3. **Validation deux fois** (orchestrateur puis client, pdr-0053) contre le catalogue v2 ; les cas `invalid/` sont portés en v1.0.
 4. **Composition par LLM** : les exemples d'écrans attendus et le schéma de sortie structurée sont en v1.0 ; le repli sans LLM aussi. Les clés préfixées `@` doivent passer le mode strict de l'API Responses ([ma-openai-responses-structured-request]) : à vérifier d'abord, car c'est le risque principal ; si le mode strict refuse ces clés, le plan structuré reste dans un format interne et le kit Go écrit l'A2UI.
@@ -41,7 +41,7 @@ Les scénarios existants des quatre actes restent verts sans changer de texte.
 
 ## Critères d'acceptation
 - [ ] `contracts/a2ui/genesis/v2/` validé par les tests de contrat Go et Dart ; `v1/` inchangé
-- [ ] Défaut du backend : v1.0 ; `grep` : plus de `"v0.9"` dans le code d'émission Go
+- [ ] Le backend émet v1.0 (constante reliée au contrat, C2) ; `grep` : plus de `"v0.9"` dans le code Go
 - [ ] Suites d'acceptation Go et Flutter vertes, scénarios nouveaux compris, aucun scénario retiré
 - [ ] Captures `app-smoke.sh` des actes 1 et 2 en direct v1.0 identiques à celles de 022 ; rejeu d'un journal v0.9 identique
 - [ ] Essai réel **non requis** (aucun changement voix) ; un essai du compositeur LLM en v1.0 seulement si `openai-budget.sh check` répond OK, coût consigné
