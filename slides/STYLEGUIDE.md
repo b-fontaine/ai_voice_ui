@@ -12,7 +12,7 @@ Planche de démonstration vivante : `npm start`, puis ouvrir `/styleguide.html` 
 - Les slides sont en `text-align: left` par défaut. Ajouter `class="center"` à la `<section>` pour centrer.
 - Notes orateur : `<aside class="notes">…</aside>` (touche **S**).
 - Hors ligne : aucune ressource distante. Une image se met dans `public/` (ou `src/assets/`) et se référence en relatif.
-- **Sources** : chaque fait technique cite son origine (`knowledge/` ou `product/`) avec `.refs`. Une PDR « proposée » porte `.badge--proposed`, une question ouverte `.badge--open` : jamais présentées comme acquises.
+- **Sources** : chaque fait technique cite son origine (`knowledge/` ou `product/`) avec `.refs`. Une PDR « proposée » porte `.badge--proposed`, une question ouverte `.badge--open` : jamais présentées comme acquises. Un choix accepté mais pas encore validé en réel porte aussi `.badge--open` (ex. `gpt-live-1.1`, Q-97). Une PDR remplacée n'apparaît qu'en contexte historique. Une mesure ou un relevé garde sa date et nomme la pile mesurée.
 
 ## Intensité du fond animé
 
@@ -106,7 +106,7 @@ Toutes les `ul`/`ol` sont stylées : losange cyan, tiret au 2ᵉ niveau, numéro
 | `.badge--open` | question ouverte `Q-xx` |
 | `.badge--verified` | fait vérifié |
 | `.badge--opinion` | recommandation interne (`status: opinion`) |
-| `.badge--neutral` | étiquette neutre (`alpha`, `pré-1.0`…) |
+| `.badge--neutral` | étiquette neutre (`alpha`, `bêta`…) |
 | `.badge--plain` | à combiner : retire le point lumineux |
 
 ```html
@@ -222,7 +222,7 @@ Note : `<animateMotion>` (SMIL) ne respecte pas `prefers-reduced-motion` ; les t
 
 ## 12. Bloc de code
 
-Coloration highlight.js (thème cyan/ambre). `data-title` sur `<pre>` = barre de titre. `data-trim` retire l'indentation. `data-line-numbers="1|3-5"` affiche les numéros et met en évidence des lignes, étape par étape. Taille 22 px, hauteur max 560 px. Pour du HTML dans le code, l'échapper ou entourer de `<script type="text/template">`.
+Coloration highlight.js (thème cyan/ambre). Un extrait du projet est copié du dépôt : la ligne qui précède le `<pre>` porte `<!-- source: <chemin>:<début>-<fin> @ <sha> -->` (formes admises : `specs/025-post-talk-docs-and-slides/plan.md` § Contrats) ; un exemple générique porte `<!-- illustration : d'après [id] -->`. `data-title` sur `<pre>` = barre de titre. `data-trim` retire l'indentation. `data-line-numbers="1|3-5"` affiche les numéros et met en évidence des lignes, étape par étape. Taille 22 px, hauteur max 560 px. Pour du HTML dans le code, l'échapper ou entourer de `<script type="text/template">`.
 
 ```html
 <pre data-title="main.dart"><code class="language-dart" data-trim data-line-numbers="1|3-4">
