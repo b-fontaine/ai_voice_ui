@@ -13,13 +13,19 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/openai/openai-go/v3/live"
-	"github.com/openai/openai-go/v3/packages/param"
+	"github.com/openai/openai-go/v4/live"
+	"github.com/openai/openai-go/v4/packages/param"
 
 	"github.com/b-fontaine/ai_voice_ui/backend/orchestrator/internal/port"
 )
 
 const eventBuffer = 64
+
+// Bornes du journal des types sideband inconnus (revue P6 de 023).
+const (
+	maxUnknownTypes    = 32 // types distincts journalisés par session, au plus
+	maxLoggedTypeBytes = 64 // longueur maximale d'un type journalisé
+)
 
 // sideband traduit les événements du fournisseur en port.LiveEvent.
 type sideband struct {
@@ -36,6 +42,10 @@ type sideband struct {
 
 	closeOnce sync.Once
 	closeErr  error
+
+	// unknownSeen : types inconnus déjà journalisés ; lu et écrit par la seule
+	// boucle de lecture (run), donc sans verrou.
+	unknownSeen map[string]struct{}
 }
 
 var _ port.Sideband = (*sideband)(nil)
@@ -61,7 +71,8 @@ func newSideband(conn *live.SidebandConnection, p *Provider) *sideband {
 		done:   make(chan struct{}),
 		cancel: cancel,
 
-		pending: make(map[string]pendingAck),
+		pending:     make(map[string]pendingAck),
+		unknownSeen: make(map[string]struct{}),
 	}
 	go s.run(loopCtx)
 	return s
@@ -85,8 +96,16 @@ func (s *sideband) run(ctx context.Context) {
 			s.emit(ctx, port.LiveEvent{Type: port.EventClosed, Reason: port.ReasonConnectionLost})
 			return
 		}
-		s.route(raw)
-		ev, ok, closed := translate(raw, s.p.log)
+		var f frame
+		if json.Unmarshal(raw, &f) != nil {
+			// Trame illisible : ignorée, jamais recopiée dans le journal.
+			continue
+		}
+		s.route(f)
+		ev, ok, closed := translate(f, s.p.log)
+		if !ok && !closed {
+			s.noteUnknown(f.Type)
+		}
 		if closed {
 			s.emit(ctx, ev)
 			return
@@ -98,18 +117,20 @@ func (s *sideband) run(ctx context.Context) {
 }
 
 // route livre les acquittements et erreurs de commandes aux appelants en attente.
-func (s *sideband) route(raw []byte) {
-	var f frame
-	if json.Unmarshal(raw, &f) != nil || f.ClientEventID == "" {
-		return
-	}
+// Une erreur rattachée à aucune commande en attente (sans client_event_id, ou
+// arrivée après le délai d'acquittement) laisse une ligne Warn avec son code et
+// son type tronqués, jamais son message (revue R2 de 023).
+func (s *sideband) route(f frame) {
 	switch f.Type {
 	case ackCommentary, ackInstructions:
 		s.resolve(f.ClientEventID, f.Type, nil)
 	case "error":
 		msg := strings.ReplaceAll(f.Error.Message, s.p.secret, "[masquée]")
-		s.resolve(f.ClientEventID, "", fmt.Errorf("%w (code %q, type %q) : %s",
-			port.ErrVoiceRefused, f.Error.Code, f.Error.Type, msg))
+		if !s.resolve(f.ClientEventID, "", fmt.Errorf("%w (code %q, type %q) : %s",
+			port.ErrVoiceRefused, f.Error.Code, f.Error.Type, msg)) {
+			s.p.log.Warn("erreur sideband non rattachée à une commande",
+				"code", truncateLogValue(f.Error.Code), "type", truncateLogValue(f.Error.Type))
+		}
 	}
 }
 
@@ -250,10 +271,11 @@ func (s *sideband) appendCommand(ctx context.Context, prefix, ackType, text stri
 
 // resolve livre l'acquittement (err nil) ou l'erreur d'une commande en attente.
 // ackType est le type de l'événement d'acquittement (vide pour une erreur, qui
-// résout toute commande).
-func (s *sideband) resolve(clientEventID, ackType string, err error) {
+// résout toute commande). Renvoie vrai si une commande en attente portant
+// clientEventID a été trouvée.
+func (s *sideband) resolve(clientEventID, ackType string, err error) bool {
 	if clientEventID == "" {
-		return
+		return false
 	}
 	s.mu.Lock()
 	p, ok := s.pending[clientEventID]
@@ -264,6 +286,7 @@ func (s *sideband) resolve(clientEventID, ackType string, err error) {
 		default:
 		}
 	}
+	return ok
 }
 
 type frame struct {
@@ -290,13 +313,60 @@ type frame struct {
 	} `json:"context_window"`
 }
 
-// translate décode une trame. ok=false : trame ignorée (inconnue). closed=true : session.closed,
-// ev est alors l'EventClosed portant la raison du fournisseur.
-func translate(raw []byte, log *slog.Logger) (ev port.LiveEvent, ok, closed bool) {
-	var f frame
-	if err := json.Unmarshal(raw, &f); err != nil {
-		return ev, false, false
+// knownFrameTypes : types de trame traités par translate ou route, ou
+// volontairement ignorés. Une trame de type connu écartée par translate
+// (contenu invalide, acquittement sans commande) n'est pas signalée comme
+// inconnue.
+var knownFrameTypes = map[string]struct{}{
+	// Traduits par translate.
+	"session.input_transcript.delta":  {},
+	"session.output_transcript.delta": {},
+	"session.output_audio.delta":      {},
+	"session.usage.updated":           {},
+	"session.delegation.created":      {},
+	"session.closed":                  {},
+	// Traités par route (acquittements et erreurs des commandes).
+	ackCommentary:   {},
+	ackInstructions: {},
+	"error":         {},
+	// Volontairement ignoré : copie de l'audio du micro, inutile à
+	// l'orchestrateur [rt-gpt-live-sideband].
+	"session.input_audio.append": {},
+}
+
+// noteUnknown journalise en Info (niveau du journal de production, revue R1
+// de 023) le seul type d'une trame inconnue, une fois par type et par session,
+// jamais sa charge utile (audio, transcription ou message d'erreur pourraient
+// s'y trouver). Le type est tronqué et le nombre de types retenus borné, pour
+// qu'un flux anormal ne gonfle ni la mémoire ni le journal.
+func (s *sideband) noteUnknown(typ string) {
+	if _, known := knownFrameTypes[typ]; known {
+		return
 	}
+	typ = truncateLogValue(typ)
+	if _, seen := s.unknownSeen[typ]; seen || len(s.unknownSeen) >= maxUnknownTypes {
+		return
+	}
+	s.unknownSeen[typ] = struct{}{}
+	s.p.log.Info("événement sideband inconnu ignoré", "type", typ)
+}
+
+// truncateLogValue coupe v à maxLoggedTypeBytes octets sans couper une rune.
+func truncateLogValue(v string) string {
+	if len(v) <= maxLoggedTypeBytes {
+		return v
+	}
+	cut := maxLoggedTypeBytes
+	for cut > 0 && !utf8.RuneStart(v[cut]) {
+		cut--
+	}
+	return v[:cut]
+}
+
+// translate traduit une trame décodée. ok=false : trame ignorée (inconnue ou
+// contenu invalide). closed=true : session.closed, ev est alors l'EventClosed
+// portant la raison du fournisseur.
+func translate(f frame, log *slog.Logger) (ev port.LiveEvent, ok, closed bool) {
 	switch f.Type {
 	case "session.input_transcript.delta":
 		return port.LiveEvent{Type: port.EventInputTranscriptDelta, Text: f.Delta, StartMs: f.StartMs, EndMs: f.EndMs}, true, false

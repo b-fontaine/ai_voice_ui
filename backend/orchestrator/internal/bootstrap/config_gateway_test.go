@@ -86,12 +86,33 @@ func TestConfigGateway_DisabledModelNeedsNoComposerSettings(t *testing.T) {
 	}
 }
 
+func TestConfigGateway_PlainHTTPBaseOnlyOnLoopback(t *testing.T) {
+	for _, base := range []string{
+		"http://127.0.0.1:9999/v1",
+		"http://localhost:9999/v1",
+		"http://LocalHost:9999/v1",
+		"http://[::1]:9999/v1",
+		"https://api.example.com/v1",
+	} {
+		env := gatewayEnv()
+		env["OPENAI_BASE_URL"] = base
+		cfg, err := load(env)
+		if err != nil {
+			t.Fatalf("OPENAI_BASE_URL=%q refusé : %v", base, err)
+		}
+		if cfg.Composer.BaseURL != base {
+			t.Fatalf("BaseURL = %q, attendu %q", cfg.Composer.BaseURL, base)
+		}
+	}
+}
+
 func TestConfigGateway_InvalidValuesNameVariableNotValue(t *testing.T) {
 	const secret = "VALEUR-SECRETE-9"
 	cases := []struct{ name, variable, value string }{
 		{"base non http", "OPENAI_BASE_URL", "ftp://" + secret},
 		{"base sans hôte", "OPENAI_BASE_URL", "http://"},
 		{"base avec identifiants", "OPENAI_BASE_URL", "http://user:" + secret + "@host/v1"},
+		{"base http distante", "OPENAI_BASE_URL", "http://api.example.com/v1"},
 		{"délai négatif", "COMPOSER_TIMEOUT", "-1s"},
 		{"délai illisible", "COMPOSER_TIMEOUT", secret},
 		{"délai trop long", "COMPOSER_TIMEOUT", "5m"},

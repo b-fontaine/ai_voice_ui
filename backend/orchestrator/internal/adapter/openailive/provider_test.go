@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -23,7 +24,7 @@ import (
 const testKey = "sk-test-factice-0000"
 
 func testOptions(baseURL string) openailive.Options {
-	return openailive.Options{
+	return openailive.AllowLoopbackHTTPForTest(openailive.Options{
 		APIKey:         testKey,
 		BaseURL:        baseURL,
 		Model:          "model-test",
@@ -32,7 +33,7 @@ func testOptions(baseURL string) openailive.Options {
 		Instructions:   "consignes de test",
 
 		AppendAckTimeout: 2 * time.Second,
-	}
+	})
 }
 
 func ctxT(t *testing.T) context.Context {
@@ -49,6 +50,8 @@ type sidebandServer struct {
 	received []string
 	path     string
 	auth     string
+	method   string
+	hits     int // nombre de requêtes HTTP reçues (poignées de main)
 }
 
 func (s *sidebandServer) commands() []string {
@@ -65,7 +68,8 @@ func newSidebandServer(t *testing.T, frames []string, closeAfter, replyToClose b
 	s := &sidebandServer{}
 	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
-		s.path, s.auth = r.URL.Path, r.Header.Get("Authorization")
+		s.path, s.auth, s.method = r.URL.Path, r.Header.Get("Authorization"), r.Method
+		s.hits++
 		s.mu.Unlock()
 		c, err := websocket.Accept(w, r, nil)
 		if err != nil {
@@ -196,7 +200,9 @@ func TestCreateSessionUsesConfiguredDelegation(t *testing.T) {
 }
 
 func TestCreateSessionErrorHidesKey(t *testing.T) {
+	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
 		_, _ = w.Write([]byte(`{"error":{"message":"Incorrect API key provided: ` + testKey + `"}}`))
@@ -218,6 +224,10 @@ func TestCreateSessionErrorHidesKey(t *testing.T) {
 		if strings.Contains(s, testKey) {
 			t.Fatalf("la clé fuit dans l'affichage : %s", s)
 		}
+	}
+	// Le serveur fautif doit avoir été atteint : sinon le test ne prouve rien.
+	if n := calls.Load(); n != 1 {
+		t.Fatalf("%d appel(s) au serveur, 1 attendu", n)
 	}
 }
 
@@ -451,7 +461,9 @@ func TestHangup(t *testing.T) {
 }
 
 func TestHangupErrorDoesNotLeakKey(t *testing.T) {
+	var calls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
 		// Un serveur fautif qui renvoie la clé reçue dans son message d'erreur.
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
@@ -465,6 +477,10 @@ func TestHangupErrorDoesNotLeakKey(t *testing.T) {
 	}
 	if strings.Contains(err.Error(), testKey) {
 		t.Fatalf("l'erreur révèle la clé : %v", err)
+	}
+	// Le serveur fautif doit avoir été atteint : sinon le test ne prouve rien.
+	if n := calls.Load(); n != 1 {
+		t.Fatalf("%d appel(s) au serveur, 1 attendu", n)
 	}
 }
 
@@ -757,21 +773,10 @@ func TestOptionsValidateAppendAckTimeout(t *testing.T) {
 // createSessionBody renvoie le corps JSON envoyé à la création de session.
 func createSessionBody(t *testing.T, o openailive.Options) map[string]any {
 	t.Helper()
+	req, _ := createSessionRequest(t, o, minimalCreateResponse)
 	var body map[string]any
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		raw, _ := io.ReadAll(r.Body)
-		_ = json.Unmarshal(raw, &body)
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"session":{"id":"live_abc"},"transport":{"type":"webrtc","sdp":"v=0 answer"}}`))
-	}))
-	defer srv.Close()
-	o.BaseURL = srv.URL
-	p, err := openailive.New(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := p.CreateSession(ctxT(t), "v=0 offer"); err != nil {
-		t.Fatal(err)
+	if err := json.Unmarshal(req.body, &body); err != nil {
+		t.Fatalf("corps JSON invalide : %v", err)
 	}
 	return body
 }

@@ -3,9 +3,9 @@ id: pdr-0092-post-talk-update-scope-and-order
 title: "PDR-0092 — Mise à jour du dépôt après le talk : périmètre et ordre (020 à 025)"
 area: decisions
 status: validated
-updated: 2026-12-04
+updated: 2026-12-05
 sources: [specs/020-post-talk-knowledge-refresh/research.md, specs/progress.md, knowledge:genui-overview, knowledge:ma-package-versions, knowledge:genui-a2ui-v1-rc]
-links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
+links: [pdr-0097-voice-model-gpt-live-1-1-default, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
 tags: [pdr, decision, versions, migration, a2ui, flutter, slides, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -79,5 +79,6 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 | 2026-12-04 | Consignée en PDR ; fonctionnalités 020 à 025 inscrites | Assistant (mise en forme) |
 | 2026-12-04 | Ordre d'exécution corrigé : **021 avant 020**, le reste inchangé (021 → 020 → 022 → 023 → 024 → 025). Fait constaté : seul Flutter 3.50.1 est installé sur la machine et le dépôt exige 3.47.9, donc la porte de qualité ne tourne pas avant la montée de 021. Correction contrainte par ce fait ; les quatre choix du porteur ne changent pas | Assistant (correction contrainte, signalée au porteur) |
 | 2026-12-04 | Hypothèse de résolution (beta.15, paquets plafonnés) établie par 021 ; versions figées par [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md) et [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md), décision inchangée | Assistant (constat de 021) |
+| 2026-12-05 | 023 : modèle voix par défaut `gpt-live-1.1` consigné par [pdr-0097](pdr-0097-voice-model-gpt-live-1-1-default.md) (décision contrainte) ; `openai-go` v4.2.0 à l'historique de [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md). L'hypothèse sur le comportement de `gpt-live-1.1` reste ouverte : l'essai réel (décision 4) attend Q-97. Décision inchangée | Assistant (constat de 023) |
 
 Pas d'archive brute.

@@ -3,9 +3,9 @@ id: pdr-0012-voice-provider-openai
 title: "PDR-0012 — Fournisseur voix de la démo : OpenAI gpt-live-1"
 area: decisions
 status: validated
-updated: 2026-10-29
+updated: 2026-12-05
 sources: [product/sources/product-description.pdf#p7, knowledge:rt-gpt-live-overview, knowledge:rt-provider-abstraction, knowledge:rt-ephemeral-keys, knowledge:rt-gemini-live-models, knowledge:rt-gemini-firebase-ai-dart, knowledge:adr-0003-backend-go]
-links: [p-fn-nfr, p-ar-frontend, p-ar-backend, p-ar-security, p-ar-stack, p-rm-spikes, p-rm-open-questions, pdr-0002-desktop-platform, pdr-0009-french-only, pdr-0011-adopt-knowledge-adrs, rt-gpt-live-overview, rt-gpt-live-delegation, rt-gpt-live-sideband, rt-provider-abstraction, rt-ephemeral-keys, rt-gemini-live-models, rt-gemini-firebase-ai-dart, rt-gemini-ephemeral-tokens, rt-barge-in, adr-0002-orchestrator-backend, adr-0003-backend-go]
+links: [pdr-0097-voice-model-gpt-live-1-1-default, p-fn-nfr, p-ar-frontend, p-ar-backend, p-ar-security, p-ar-stack, p-rm-spikes, p-rm-open-questions, pdr-0002-desktop-platform, pdr-0009-french-only, pdr-0011-adopt-knowledge-adrs, rt-gpt-live-overview, rt-gpt-live-delegation, rt-gpt-live-sideband, rt-provider-abstraction, rt-ephemeral-keys, rt-gemini-live-models, rt-gemini-firebase-ai-dart, rt-gemini-ephemeral-tokens, rt-barge-in, adr-0002-orchestrator-backend, adr-0003-backend-go]
 tags: [pdr, decision, voice, openai, gpt-live, gemini]
 decision_status: acceptée
 decided_on: 2026-10-29
@@ -68,5 +68,6 @@ Aucune option n'est écartée tant que le porteur n'a pas décidé. Points faibl
 |---|---|---|
 | 2026-10-28 | Proposée, d'après NFR-09/NFR-11 et la base knowledge | Assistant |
 | 2026-10-29 | Acceptée, Q-11 : « Je confirme » (conversation) | Benoît FONTAINE (porteur) |
+| 2026-12-05 | Fournisseur OpenAI GPT-Live reconfirmé (contenu de la décision inchangé). Le choix du modèle est précisé par [pdr-0097](pdr-0097-voice-model-gpt-live-1-1-default.md) : `gpt-live-1` est déprécié depuis le 2026-12-01 (arrêt le 2027-06-01), le défaut de `VOICE_MODEL` devient `gpt-live-1.1`, `gpt-live-1` reste un repli de configuration [rt-gpt-live-overview] | Assistant (décision contrainte, pdr-0097), sur délégation du porteur du 2026-10-29 |
 
 Pas d'archive brute.

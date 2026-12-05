@@ -242,15 +242,27 @@ var overlapVars = []string{
 	"VOICE_OVERLAP_IGNORE_WORDS",
 }
 
-var composeVarRe = regexp.MustCompile(`^\s+(VOICE_OVERLAP_[A-Z_]+):\s*\$\{[A-Z_]+:-(.*)\}\s*$`)
+// composeVarRe reconnaît une ligne `NOM: ${NOM:-défaut}` du docker-compose.yaml.
+var composeVarRe = regexp.MustCompile(`^\s+([A-Z][A-Z0-9_]*):\s*\$\{[A-Z_]+:-(.*)\}\s*$`)
+
+// parseComposeDefaults extrait tous les défauts `${NOM:-défaut}` d'un contenu de compose.
+func parseComposeDefaults(content string) map[string]string {
+	env := map[string]string{}
+	for _, line := range strings.Split(content, "\n") {
+		if m := composeVarRe.FindStringSubmatch(line); m != nil {
+			env[m[1]] = m[2]
+		}
+	}
+	return env
+}
 
 // parseComposeOverlap extrait les sept défauts VOICE_OVERLAP_* d'un contenu de compose ;
 // une variable absente ou à valeur vide est une erreur.
 func parseComposeOverlap(content string) (map[string]string, error) {
 	env := map[string]string{}
-	for _, line := range strings.Split(content, "\n") {
-		if m := composeVarRe.FindStringSubmatch(line); m != nil {
-			env[m[1]] = m[2]
+	for k, v := range parseComposeDefaults(content) {
+		if strings.HasPrefix(k, "VOICE_OVERLAP_") {
+			env[k] = v
 		}
 	}
 	for _, k := range overlapVars {
@@ -261,15 +273,33 @@ func parseComposeOverlap(content string) (map[string]string, error) {
 	return env, nil
 }
 
-// composeOverlapEnv renvoie les défauts VOICE_OVERLAP_* de docker-compose.yaml ; il
-// échoue si le fichier est illisible ou si une variable manque.
-func composeOverlapEnv(t testing.TB) map[string]string {
+// readCompose renvoie le contenu de docker-compose.yaml à la racine du dépôt ; il échoue
+// si le fichier est illisible.
+func readCompose(t testing.TB) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("..", "..", "..", "docker-compose.yaml"))
 	if err != nil {
 		t.Fatalf("docker-compose.yaml illisible : %v", err)
 	}
-	env, err := parseComposeOverlap(string(data))
+	return string(data)
+}
+
+// composeDefault renvoie le défaut `${NOM:-valeur}` de la variable name dans
+// docker-compose.yaml ; il échoue si la variable est absente ou sans défaut.
+func composeDefault(t testing.TB, name string) string {
+	t.Helper()
+	v, ok := parseComposeDefaults(readCompose(t))[name]
+	if !ok || v == "" {
+		t.Fatalf("docker-compose.yaml : %s absente ou sans défaut", name)
+	}
+	return v
+}
+
+// composeOverlapEnv renvoie les défauts VOICE_OVERLAP_* de docker-compose.yaml ; il
+// échoue si le fichier est illisible ou si une variable manque.
+func composeOverlapEnv(t testing.TB) map[string]string {
+	t.Helper()
+	env, err := parseComposeOverlap(readCompose(t))
 	if err != nil {
 		t.Fatalf("docker-compose.yaml : %v", err)
 	}
