@@ -5,7 +5,7 @@ area: decisions
 status: validated
 updated: 2026-12-05
 sources: [specs/023-voice-gpt-live-1-1-openai-go-v4/spec.md, specs/023-voice-gpt-live-1-1-openai-go-v4/plan.md, specs/023-voice-gpt-live-1-1-openai-go-v4/status.md, docker-compose.yaml, https://developers.openai.com/api/docs/deprecations, knowledge:rt-gpt-live-overview, knowledge:ma-target-architecture, knowledge:ma-openai-go-v4-migration]
-links: [pdr-0012-voice-provider-openai, pdr-0092-post-talk-update-scope-and-order, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0037-voice-brise-delegated-instructions, pdr-0050-gpt-live-client-delegation-recommended, p-ar-stack, p-ar-backend, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-rm-open-questions, rt-gpt-live-overview, rt-gpt-live-standby, rt-gpt-live-decisions, rt-gpt-live-delegation, ma-target-architecture, ma-openai-go-v4-migration, adr-0003-backend-go]
+links: [pdr-0099-voice-instructions-gpt-live-1-1-template, pdr-0012-voice-provider-openai, pdr-0092-post-talk-update-scope-and-order, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0037-voice-brise-delegated-instructions, pdr-0050-gpt-live-client-delegation-recommended, p-ar-stack, p-ar-backend, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-rm-open-questions, rt-gpt-live-overview, rt-gpt-live-standby, rt-gpt-live-decisions, rt-gpt-live-delegation, ma-target-architecture, ma-openai-go-v4-migration, adr-0003-backend-go]
 tags: [pdr, decision, voice, openai, gpt-live, gpt-live-1.1, configuration, decision-contrainte, 023, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-05
@@ -17,7 +17,7 @@ superseded_by: null
 ---
 # PDR-0097 — Modèle voix par défaut : `gpt-live-1.1`
 
-> **En bref.** OpenAI a déprécié `gpt-live-1` le 2026-12-01 (arrêt le 2027-06-01) au profit de `gpt-live-1.1`. Le défaut de `VOICE_MODEL` passe donc à `gpt-live-1.1` (fonctionnalité 023). Le fournisseur reste OpenAI GPT-Live ([pdr-0012](pdr-0012-voice-provider-openai.md), qui reste acceptée). Le modèle reste injecté par configuration : `VOICE_MODEL=gpt-live-1` sert de repli. **Ce défaut n'est pas encore validé en réel** : l'essai payant attend [Q-97](../roadmap/open-questions.md).
+> **En bref.** OpenAI a déprécié `gpt-live-1` le 2026-12-01 (arrêt le 2027-06-01) au profit de `gpt-live-1.1`. Le défaut de `VOICE_MODEL` passe donc à `gpt-live-1.1` (fonctionnalité 023). Le fournisseur reste OpenAI GPT-Live ([pdr-0012](pdr-0012-voice-provider-openai.md), qui reste acceptée). Le modèle reste injecté par configuration : `VOICE_MODEL=gpt-live-1` sert de repli. **Ce défaut n'est pas encore validé en réel** : l'essai payant attendait [Q-97](../roadmap/open-questions.md), tranchée le 2026-12-05 ([pdr-0099](pdr-0099-voice-instructions-gpt-live-1-1-template.md)) ; il suit la restructuration des instructions vocales.
 
 Part de l'assistant : décision contrainte (product-decide § 0 bis), prise sur délégation du porteur du 2026-10-29 et contestable par lui. L'assistant n'a tranché ni le texte des instructions vocales (Q-97) ni l'adoption des nouveautés de l'API Live.
 
@@ -66,5 +66,6 @@ Part de l'assistant : décision contrainte (product-decide § 0 bis), prise sur 
 | Date | Événement | Qui |
 |---|---|---|
 | 2026-12-05 | Défaut `VOICE_MODEL` passé à `gpt-live-1.1` par 023 (T01 rouge puis vert avec T12) ; acceptée comme décision contrainte et signalée au porteur ; essai réel en attente de Q-97 | Assistant (décision contrainte), sur délégation du porteur du 2026-10-29 |
+| 2026-12-05 | [Q-97](../roadmap/open-questions.md) tranchée par le porteur (option 2) → [pdr-0099](pdr-0099-voice-instructions-gpt-live-1-1-template.md) : instructions vocales restructurées selon le gabarit de `gpt-live-1.1` sans changer les règles, puis l'essai réel unique de 023, puis la publication de 025. **Essai réel débloqué** (après la restructuration). [Q-99](../roadmap/open-questions.md) reste ouverte : réglage par le porteur à sa prochaine répétition. Décision inchangée ; défaut toujours non validé en réel jusqu'à l'essai | Benoît FONTAINE (porteur), conversation ; mise en forme : Assistant |
 
 Pas d'archive brute (relevés : `specs/020-post-talk-knowledge-refresh/research.md` § 3, `specs/023-voice-gpt-live-1-1-openai-go-v4/status.md`).

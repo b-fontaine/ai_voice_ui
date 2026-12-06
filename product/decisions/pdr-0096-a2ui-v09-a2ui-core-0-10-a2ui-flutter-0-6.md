@@ -5,7 +5,7 @@ area: decisions
 status: validated
 updated: 2026-12-05
 sources: [knowledge:genui-migration-to-a2ui-packages, knowledge:ma-best-practices-review-2026-12, knowledge:genui-overview, specs/022-genui-to-a2ui-packages/spec.md, specs/022-genui-to-a2ui-packages/plan.md, specs/022-genui-to-a2ui-packages/status.md]
-links: [pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-frontend-screen, p-ar-replay, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-ar-quality, p-ar-stage-runtime, p-ar-design-system, p-fn-nfr, p-fn-catalog, p-fn-glossary, p-readme, p-rm-backlog, p-rm-roadmap, p-rm-beyond, p-rm-backend-production-plan, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
+links: [pdr-0101-026-validators-refuse-update-without-root, pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade, pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0092-post-talk-update-scope-and-order, pdr-0010-pinned-experimental-versions, pdr-0053-client-side-a2ui-validation-from-007, pdr-0056-failed-agent-partial-surfaces-removed, pdr-0057-getit-composition-root-exception, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, pdr-0066-010-act4-replay-details-assistant-decided, p-fn-feature-a2ui-engine-022, p-ar-stack, p-ar-frontend, p-ar-frontend-screen, p-ar-replay, p-ar-overview, p-ar-security, p-ar-agents-protocols, p-ar-quality, p-ar-stage-runtime, p-ar-design-system, p-fn-nfr, p-fn-catalog, p-fn-glossary, p-readme, p-rm-backlog, p-rm-roadmap, p-rm-beyond, p-rm-backend-production-plan, p-rm-open-questions, genui-migration-to-a2ui-packages, ma-best-practices-review-2026-12, genui-overview]
 tags: [pdr, decision, a2ui, a2ui_core, a2ui_flutter, genui, versions, migration, apres-talk]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -68,11 +68,11 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 ## Conséquences
 - [p-ar-stack](../architecture/stack.md), [p-ar-frontend](../architecture/frontend.md), [p-ar-frontend-screen](../architecture/frontend-screen.md), [p-ar-replay](../architecture/replay.md), [p-ar-overview](../architecture/overview.md), [p-ar-security](../architecture/security.md), ainsi que [p-ar-agents-protocols](../architecture/agents-protocols.md), [p-ar-quality](../architecture/quality.md), [p-ar-stage-runtime](../architecture/stage-runtime.md), [p-ar-design-system](../architecture/design-system.md) : mis à jour à la clôture de 022 (T92, 2026-12-04).
 - NFR-10 : versions figées, `genui` remplacé par `a2ui_core` et `a2ui_flutter` ([p-fn-nfr](../functional/nfr.md), [p-rm-backlog](../roadmap/backlog.md), mis à jour à la clôture). Glossaire, catalogue, roadmap ([p-rm-beyond](../roadmap/beyond.md) : 022 livrée, 024 à faire) également.
-- [Q-95](../roadmap/open-questions.md) : objet disparu avec 022 (`FallbackWidget` de `genui`), à clore ou à reformuler par le porteur.
+- [Q-95](../roadmap/open-questions.md) : objet disparu avec 022 (`FallbackWidget` de `genui`) ; close par le porteur le 2026-12-05 (sans objet → pdr-0096).
 - 024 remplacera D1 et D6 par sa propre PDR pour le protocole (pdr-0092, décision 6).
 
 ## Réexaminer si
-- Une version d'`a2ui_flutter` qui exige `material_ui` est publiée : voir [Q-96](../roadmap/open-questions.md).
+- Une version d'`a2ui_flutter` qui exige `material_ui` est publiée : acceptée à la prochaine montée ([Q-96](../roadmap/open-questions.md) tranchée → [pdr-0100](pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade.md)).
 - `a2ui_core` change le comportement de `processMessagesWithErrors`, de la validation `strict` ou du refus des champs inconnus.
 - 024 commence (passage du fil à v1.0).
 
@@ -82,7 +82,8 @@ Part de l'assistant : il a mis en forme D1 et D2, qui viennent du porteur par pd
 | 2026-12-04 | Décision 1 de pdr-0092 : « A2UI en deux temps », d'abord `genui` → `a2ui_core` + `a2ui_flutter` avec le fil v0.9 | Benoît FONTAINE (porteur) |
 | 2026-12-04 | PDR écrite à la revue du plan de 022 (T03), avant la montée des paquets ; D3 à D6 tranchés par l'assistant (pdr-0062) | Assistant |
 | 2026-12-04 | Clôture de 022 (T92) : D1 à D6 inchangés ; D6 confirmé en `strict` (T11), cas D5 réel constaté (T14), remise à vide dans le flux du gate (R1), copie profonde retirée (T15) ; documentation produit mise à jour | Assistant |
-
 | 2026-12-05 | Réexamen prévu (« 024 commence ») : **D1 et D6 remplacés par pdr-0098** (fil A2UI v1.0, catalogue `genesis` v2, `strict` reconfirmé avec deux catalogues) ; D2 à D5 reconfirmés (paquets figés, ordre décodage → validateur → moteur, refus du décodeur = `bad_operation` après les règles sans état, refus du moteur seul sans compensation) | Assistant (décision contrainte) |
+| 2026-12-05 | **D3, D4 et D5 reconfirmés par le porteur.** Parole du porteur, conversation avec l'assistant de sa session principale, en réponse à onze points recommandés (« pdr-0096 : D3, D4 et D5 confirmés ») : « ok pour toutes tes recommandations, enregistre et relance la boucle ». En plus, le cas réel de T14 (un `updateComponents` sans composant `root` passe le validateur du client, le moteur `strict` le refuse, le panneau montre « accepté ») est à corriger : refus par les validateurs du client et du Go, fonctionnalité **026** « À faire », après la publication de 025 ([pdr-0101](pdr-0101-026-validators-refuse-update-without-root.md)) ; D5 reste la règle pour tout autre refus du moteur seul | Benoît FONTAINE (porteur), conversation |
+| 2026-12-05 | Condition « Réexaminer si » sur `material_ui` traitée : [Q-96](../roadmap/open-questions.md) tranchée → [pdr-0100](pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade.md) (une version d'`a2ui_flutter` qui exige `material_ui` est acceptée à la prochaine montée ; D2 inchangé d'ici là). [Q-95](../roadmap/open-questions.md) close, sans objet depuis 022 | Benoît FONTAINE (porteur), conversation ; mise en forme : Assistant |
 
 Pas d'archive brute.

@@ -3,9 +3,9 @@ id: p-ar-voice-recovery
 title: Consigne de silence et reprise d'une demande mal comprise après un chevauchement (016)
 area: architecture
 status: draft
-updated: 2026-10-31
+updated: 2026-12-05
 sources: [specs/016-voice-guard-resume/spec.md, specs/016-voice-guard-resume/plan.md, specs/016-voice-guard-resume/status.md, product/sources/2026-10-31-repetition-micro.md, knowledge:rt-gpt-live-lifecycle, knowledge:rt-gpt-live-delegation]
-links: [p-ar-voice-overlap, p-ar-voice-interruption, p-fn-feature-garde-fou-reprise-016, p-fn-feature-chevauchement-liaison-015, p-rm-open-questions, p-rm-backlog, pdr-0082-016-voice-guard-and-repeat-request, pdr-0081-rail-in-replay-and-ignore-stray-speech, pdr-0037-voice-brise-delegated-instructions, pdr-0080-015-overlap-interrupt-delegation-link-assistant-decided, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, rt-gpt-live-lifecycle, rt-gpt-live-delegation]
+links: [pdr-0099-voice-instructions-gpt-live-1-1-template, p-ar-voice-overlap, p-ar-voice-interruption, p-fn-feature-garde-fou-reprise-016, p-fn-feature-chevauchement-liaison-015, p-rm-open-questions, p-rm-backlog, pdr-0082-016-voice-guard-and-repeat-request, pdr-0081-rail-in-replay-and-ignore-stray-speech, pdr-0037-voice-brise-delegated-instructions, pdr-0080-015-overlap-interrupt-delegation-link-assistant-decided, pdr-0062-standing-rule-sheet-wins-assistant-decides-ui-details, rt-gpt-live-lifecycle, rt-gpt-live-delegation]
 tags: [voix, bruit-parasite, reprise, chevauchement, instructions, 016]
 ---
 # Consigne de silence et reprise après un chevauchement (016)

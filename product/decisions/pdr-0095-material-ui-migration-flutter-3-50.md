@@ -3,9 +3,9 @@ id: pdr-0095-material-ui-migration-flutter-3-50
 title: "PDR-0095 — Migration de package:flutter/material.dart vers material_ui 1.12.0 avec Flutter 3.50.1"
 area: decisions
 status: validated
-updated: 2026-12-04
+updated: 2026-12-05
 sources: [specs/021-flutter-3-50-dependency-bump/spec.md, specs/021-flutter-3-50-dependency-bump/plan.md, specs/021-flutter-3-50-dependency-bump/research.md, specs/021-flutter-3-50-dependency-bump/status.md, knowledge:ds-material-ui-decoupling, knowledge:adr-0004-ds-visual-base-m3]
-links: [pdr-0093-flutter-3-50-1-pinned, pdr-0092-post-talk-update-scope-and-order, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0031-github-actions-ci-linux, p-ar-stack, p-ar-frontend, p-ar-design-system, p-ar-quality, p-rm-open-questions, ds-material-ui-decoupling, adr-0004-ds-visual-base-m3, adr-0008-ds-widgetbook-4-beta, ds-widgetbook-4-spike]
+links: [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade, pdr-0093-flutter-3-50-1-pinned, pdr-0092-post-talk-update-scope-and-order, pdr-0094-go-1-27-4-and-tool-versions-pinned, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0031-github-actions-ci-linux, p-ar-stack, p-ar-frontend, p-ar-design-system, p-ar-quality, p-rm-open-questions, ds-material-ui-decoupling, adr-0004-ds-visual-base-m3, adr-0008-ds-widgetbook-4-beta, ds-widgetbook-4-spike]
 tags: [pdr, decision, material-ui, design-system, flutter, 021]
 decision_status: acceptée
 decided_on: 2026-12-04
@@ -64,5 +64,6 @@ Part de l'assistant : décision contrainte prise par la boucle (fonctionnalité 
 |---|---|---|
 | 2026-12-04 | Prise par la boucle (021, revue du plan P2, T10b), livrée (`gate --full` vert) | Assistant (décision contrainte, contestable) |
 | 2026-12-04 | Consignée en PDR à la clôture de 021 | Assistant (mise en forme) |
+| 2026-12-05 | [Q-95](../roadmap/open-questions.md) close : sans objet depuis 022 (`genui` et son `FallbackWidget` retirés, [pdr-0096](pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md)). Parole du porteur, conversation avec l'assistant de sa session principale, en réponse à onze points recommandés (« Q-95 : close, son objet a disparu avec 022 ») : « ok pour toutes tes recommandations, enregistre et relance la boucle ». [Q-96](../roadmap/open-questions.md) tranchée → [pdr-0100](pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade.md). Décision inchangée | Benoît FONTAINE (porteur), conversation |
 
 Pas d'archive brute.

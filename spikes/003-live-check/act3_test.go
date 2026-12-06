@@ -27,7 +27,7 @@ func act2Msgs() []received {
 		amsg("agent.activity", 10100, "Livraison", "t2-L", map[string]any{"agent": "Livraison", "task": "t2-L", "state": "working", "label": "L"}),
 	}
 	for i, id := range []string{"kpi", "trend", "reviews", "checklist"} {
-		ms = append(ms, amsg("a2ui", 10500+int64(i), "Qualité", "t2-Q", map[string]any{"version": "v0.9",
+		ms = append(ms, amsg("a2ui", 10500+int64(i), "Qualité", "t2-Q", map[string]any{"version": "1.0",
 			"updateDataModel": map[string]any{"surfaceId": id, "path": "/" + id, "value": 1}}))
 	}
 	ms = append(ms, surf("Livraison", 11000, "actions", "ActionBar")...)
@@ -43,7 +43,7 @@ func clickMsgs(completedAt int64, voiceAt ...int64) []received {
 	ms := []received{
 		plan3(20050, []string{"Livraison"}, []string{"Qualité", "Voix du client"}),
 		amsg("agent.activity", 20100, "Livraison", "t3-L", map[string]any{"agent": "Livraison", "task": "t3-L", "state": "working", "label": "Bloquer"}),
-		amsg("a2ui", 20500, "Livraison", "t3-L", map[string]any{"version": "v0.9",
+		amsg("a2ui", 20500, "Livraison", "t3-L", map[string]any{"version": "1.0",
 			"updateDataModel": map[string]any{"surfaceId": "checklist", "path": "/checklist/decisionStatus", "value": "Bloquée"}}),
 		amsg("agent.activity", completedAt, "Livraison", "t3-L", map[string]any{"agent": "Livraison", "task": "t3-L", "state": "completed", "label": "Bloquer"}),
 	}
@@ -177,7 +177,7 @@ func TestAct3PlanWithOtherAgentFails(t *testing.T) {
 
 func TestAct3WrongStatusValueFails(t *testing.T) {
 	ms := clickMsgs(20600, 21200)
-	ms[2] = amsg("a2ui", 20500, "Livraison", "t3-L", map[string]any{"version": "v0.9",
+	ms[2] = amsg("a2ui", 20500, "Livraison", "t3-L", map[string]any{"version": "1.0",
 		"updateDataModel": map[string]any{"surfaceId": "checklist", "path": "/checklist/decisionStatus", "value": "Validée"}})
 	s := summarizeAct3(act3Obs(ms, 202))
 	if c, ok := criterion3(s, "Bloquée reçue"); !ok || c.OK {

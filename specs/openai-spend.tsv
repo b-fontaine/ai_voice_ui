@@ -13,3 +13,4 @@
 2026-10-30T23:54:01+01:00	0.05	012 mesure T51 : gpt-6.1-terra, 25 appels texte, estimé par excès
 2026-10-30T23:56:35+01:00	0.03	012 mesure T51 : gpt-6-luna, essais d'effort de raisonnement (minimal refusé, low et none : 10 appels chacun), estimé par excès
 2026-10-31T14:30:04+01:00	0.04	016 essai réel silence/bruit (Papa Papa) : 28 s de session, 2 phrases TTS, estimé par excès
+2026-12-06T10:39:51+01:00	0.04	023 essai réel gpt-live-1.1 (act1) : 28 s de session + 1 phrase TTS (q1.ogg, générée par la session principale), estimé par excès
