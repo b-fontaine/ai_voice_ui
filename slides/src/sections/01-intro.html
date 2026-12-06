@@ -85,8 +85,8 @@
     <p>L'agent produit une description d'interface en JSON ; le rendu s'appuie sur le catalogue de widgets défini par le développeur Flutter.</p>
     <cite>D'après la fiche produit Genesis Canvas</cite>
   </blockquote>
-  <p class="small muted fragment rise-in">En local, par <span class="mono">docker compose</span> : orchestrateur Go, un conteneur par agent A2A, passerelle LLM interne pour le compositeur. Seuls GPT-Live et le LLM texte sortent de la machine. Modèle voix : <span class="mono">gpt-live-1.1</span> <span class="badge badge--open">Q-97 : essai réel à faire</span></p>
-  <p class="refs">[ma-target-architecture] · [pdr-0036-real-a2a-agents-produce-a2ui] · [genui-a2ui-security] · [p-fn-vision] · [p-ar-overview] · [pdr-0074-012-llm-composer-gateway-crashlist-details] · [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6] · [pdr-0097-voice-model-gpt-live-1-1-default] · Q-97</p>
+  <p class="small muted fragment rise-in">En local, par <span class="mono">docker compose</span> : orchestrateur Go, un conteneur par agent A2A, passerelle LLM interne pour le compositeur. Seuls GPT-Live et le LLM texte sortent de la machine. Modèle voix : <span class="mono">gpt-live-1.1</span> <span class="badge badge--accepted">essayé en réel le 06/12, hors app</span></p>
+  <p class="refs">[ma-target-architecture] · [pdr-0036-real-a2a-agents-produce-a2ui] · [genui-a2ui-security] · [p-fn-vision] · [p-ar-overview] · [pdr-0074-012-llm-composer-gateway-crashlist-details] · [pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6] · [pdr-0097-voice-model-gpt-live-1-1-default]</p>
   <aside class="notes">
     Ce schéma résume le parcours qu'on va suivre, de gauche à droite.
     L'agent vocal reste mon seul interlocuteur ; il délègue en un seul point à l'orchestrateur.
@@ -136,7 +136,7 @@
     Genesis Canvas sert de fil rouge aux trois questions, dans cet ordre.
     L'app tourne sous Linux. C'est une démo de conférence, ce qui autorise des briques expérimentales à versions figées.
     Choix retenus : A2UI pour l'interface (v1.0 depuis 024, rendu par a2ui_flutter), OpenAI GPT-Live pour la voix ; le backend crée la session voix.
-    Modèle voix : gpt-live-1.1 depuis le 05/12, essai réel à faire (Q-97). Au talk : A2UI v0.9, genui 0.10.4, gpt-live-1.
+    Modèle voix : gpt-live-1.1 depuis le 05/12, essayé en réel le 06/12 avec un client de test (pas encore avec l'app). Au talk : A2UI v0.9, genui 0.10.4, gpt-live-1.
     Au 31 octobre, les quatre actes sont livrés (créer, transformer, interagir, rejouer), avec l'interruption à la voix.
     Vérifié en répétition, du 31/10 au 11/11 : coupure audio sous Linux, délais, correction en vol.
     → Les agents ont besoin d'un métier et de données : voici le cas d'usage retenu.

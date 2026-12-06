@@ -135,7 +135,7 @@
     <rect class="d-node d-node--amber" x="1130" y="110" width="290" height="110" rx="4" />
     <text class="d-label" x="1275" y="145">OpenAI</text>
     <text class="d-sub" x="1275" y="178">gpt-live-1.1</text>
-    <text class="d-sub" x="1275" y="204">essai réel : Q-97</text>
+    <text class="d-sub" x="1275" y="204">essayé en réel le 06/12</text>
     <rect class="d-node" x="1130" y="420" width="290" height="100" rx="4" />
     <text class="d-label" x="1275" y="456">LLM texte</text>
     <text class="d-sub" x="1275" y="490">gpt-6-luna · Responses</text>
@@ -159,7 +159,7 @@
     <circle class="d-packet" r="6"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#s05-c4-sdp" /></animateMotion></circle>
     <circle class="d-packet" r="6"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#s05-c4-app" /></animateMotion></circle>
   </svg>
-  <p class="refs">p-ar-overview · pdr-0028 · pdr-0029 · pdr-0041 · pdr-0036 · pdr-0045 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · [adr-0002-orchestrator-backend] · [adr-0003-backend-go]</p>
+  <p class="refs">p-ar-overview · pdr-0028 · pdr-0029 · pdr-0041 · pdr-0036 · pdr-0045 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · [adr-0002-orchestrator-backend] · [adr-0003-backend-go]</p>
   <aside class="notes">
     L'app ne porte que l'audio, le rendu et la régie ; tout ce qui demande une clé vit dans le backend.
     Seuls GPT-Live et le LLM texte sortent de la machine. L'app tourne en debug, hors conteneur.
@@ -231,7 +231,7 @@
       <rect class="d-node d-node--amber" x="200" y="150" width="250" height="120" rx="4" />
       <text class="d-label" x="325" y="185">Agent vocal</text>
       <text class="d-sub" x="325" y="218">gpt-live-1.1 · brise</text>
-      <text class="d-sub" x="325" y="244">essai réel : Q-97</text>
+      <text class="d-sub" x="325" y="244">essayé en réel le 06/12</text>
       <path class="d-link d-link--amber" d="M150,210 L200,210" marker-end="url(#s05-ag-arrow-amber)" marker-start="url(#s05-ag-arrow-amber)" />
     </g>
     <g class="fragment rise-in" data-fragment-index="2">
@@ -277,7 +277,7 @@
     <circle class="d-packet" r="6"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#s05-ag-render" /></animateMotion></circle>
   </svg>
   <p class="small fragment glow-in" data-fragment-index="5">Catalogue : <span class="badge badge--neutral badge--plain">Indicateur clé</span> <span class="badge badge--neutral badge--plain">Courbe de tendance</span> <span class="badge badge--neutral badge--plain">Sentiment des avis</span> <span class="badge badge--neutral badge--plain">Checklist go/no-go</span> <span class="badge badge--neutral badge--plain">Barre d'actions</span> <span class="badge badge--neutral badge--plain">Liste des crashs</span></p>
-  <p class="refs">pdr-0036 · pdr-0013 · pdr-0014 · pdr-0023 · pdr-0037 · pdr-0050 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · [ma-target-architecture] · [rt-gpt-live-delegation]</p>
+  <p class="refs">pdr-0036 · pdr-0013 · pdr-0014 · pdr-0023 · pdr-0037 · pdr-0050 · pdr-0060 · pdr-0074 · pdr-0096 · pdr-0097 · pdr-0098 · [ma-target-architecture] · [rt-gpt-live-delegation]</p>
   <aside class="notes">
     L'agent vocal ne construit aucun écran : il délègue la demande à l'orchestrateur, en une seule fois.
     L'orchestrateur choisit les agents d'après les tags de leurs Agent Cards, puis les appelle en parallèle, en flux.
@@ -624,13 +624,13 @@
   </aside>
 </section>
 
-<!-- 15 · Depuis le talk (état des lieux du dépôt au 05/12/2026), puis contacts et dépôt.
+<!-- 15 · Depuis le talk (état des lieux du dépôt au 06/12/2026), puis contacts et dépôt.
      Premier temps : ce qui a été migré après le talk du 12/11, fonctionnalité par
-     fonctionnalité (020 à 025, pdr-0092), et ce qui reste (Q-97, Q-99).
+     fonctionnalité (020 à 025, pdr-0092), et ce qui reste (app Flutter avec gpt-live-1.1, Q-99).
      Deux temps, au clic (data-autoplay="off") : l'état des lieux occupe la slide, puis
      se réduit à un bandeau quand les deux panneaux apparaissent. -->
 <section id="p05-15" data-autoplay="off">
-  <p class="eyebrow">Pour finir · état du dépôt relevé le 05/12/2026</p>
+  <p class="eyebrow">Pour finir · état du dépôt relevé le 06/12/2026</p>
   <h2>Depuis le talk, puis vos questions</h2>
   <div class="outro">
     <div class="hud-panel hud-panel--amber outro-news fragment" data-fragment-index="0">
@@ -646,7 +646,7 @@
               <li><span class="mono amber">020</span> base de connaissances revérifiée à la source</li>
               <li><span class="mono amber">021</span> Flutter 3.50.1, Go 1.27.4 et dépendances</li>
               <li><span class="mono amber">022</span> <code>genui</code> remplacé par <code>a2ui_core</code> 0.10.0 + <code>a2ui_flutter</code> 0.6.0</li>
-              <li><span class="mono amber">023</span> <code>gpt-live-1.1</code> <span class="badge badge--open">Q-97</span> et <code>openai-go</code> v4</li>
+              <li><span class="mono amber">023</span> <code>gpt-live-1.1</code>, essayé en réel le 06/12, et <code>openai-go</code> v4</li>
               <li><span class="mono amber">024</span> fil A2UI v1.0, catalogue <code>genesis/v2</code>, rejeu v0.9 conservé</li>
               <li><span class="mono amber">025</span> slides et documentation</li>
             </ul>
@@ -654,7 +654,7 @@
           <div>
             <h4>Ce qui reste</h4>
             <ul class="compact" style="font-size: 26px">
-              <li>essai réel de <code>gpt-live-1.1</code> <span class="badge badge--open">Q-97 ouverte</span></li>
+              <li><code>gpt-live-1.1</code> à essayer dans l'app Flutter, avec arrêt et coupure de parole</li>
               <li>réglages de chevauchement à rejuger sur 1.1 <span class="badge badge--open">Q-99 ouverte</span></li>
             </ul>
           </div>
@@ -690,12 +690,12 @@
       </div>
     </div>
   </div>
-  <p class="refs">pdr-0092 · pdr-0093 · pdr-0094 · pdr-0095 · pdr-0096 · pdr-0097 · pdr-0098 · Q-97 · Q-99 · [genui-migration-to-a2ui-packages] · [genui-a2ui-v09-to-v10] · specs/progress.md</p>
+  <p class="refs">pdr-0092 · pdr-0093 · pdr-0094 · pdr-0095 · pdr-0096 · pdr-0097 · pdr-0098 · Q-99 · [genui-migration-to-a2ui-packages] · [genui-a2ui-v09-to-v10] · specs/progress.md</p>
   <aside class="notes">
-    Premier temps : ce qui a changé dans le dépôt depuis le talk, relevé le 05/12.
+    Premier temps : ce qui a changé dans le dépôt depuis le talk, relevé le 06/12.
     020 à 025 : une fonctionnalité par étape, dans l'ordre fixé par pdr-0092.
     022 change les paquets et les noms des types ; 024 passe le fil en v1.0, avec le catalogue genesis/v2.
-    Reste : l'essai réel de gpt-live-1.1 (Q-97), puis les réglages de chevauchement (Q-99). Repli possible : gpt-live-1.
+    Le 06/12, un essai réel avec un client de test en Go a validé gpt-live-1.1 : session, délégation, quatre surfaces, voix fidèle aux chiffres. Reste : l'app Flutter, l'arrêt et la coupure de parole, puis les réglages de chevauchement (Q-99). Repli possible : gpt-live-1.
     Un appui : l'état des lieux se réduit en bandeau, mes contacts et le QR code du dépôt apparaissent.
     → Le dépôt est public. Merci, place aux questions.
   </aside>

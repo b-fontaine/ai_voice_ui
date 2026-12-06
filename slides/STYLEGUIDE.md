@@ -12,7 +12,7 @@ Planche de démonstration vivante : `npm start`, puis ouvrir `/styleguide.html` 
 - Les slides sont en `text-align: left` par défaut. Ajouter `class="center"` à la `<section>` pour centrer.
 - Notes orateur : `<aside class="notes">…</aside>` (touche **S**).
 - Hors ligne : aucune ressource distante. Une image se met dans `public/` (ou `src/assets/`) et se référence en relatif.
-- **Sources** : chaque fait technique cite son origine (`knowledge/` ou `product/`) avec `.refs`. Une PDR « proposée » porte `.badge--proposed`, une question ouverte `.badge--open` : jamais présentées comme acquises. Un choix accepté mais pas encore validé en réel porte aussi `.badge--open` (ex. `gpt-live-1.1`, Q-97). Une PDR remplacée n'apparaît qu'en contexte historique. Une mesure ou un relevé garde sa date et nomme la pile mesurée.
+- **Sources** : chaque fait technique cite son origine (`knowledge/` ou `product/`) avec `.refs`. Une PDR « proposée » porte `.badge--proposed`, une question ouverte `.badge--open` : jamais présentées comme acquises. Un choix accepté mais pas encore validé en réel porte aussi `.badge--open` (ex. `gpt-live-1.1` avant l'essai réel du 06/12 ; il porte désormais une mention datée « essayé en réel le 06/12, hors app », car l'app Flutter n'a pas été essayée). Une PDR remplacée n'apparaît qu'en contexte historique. Une mesure ou un relevé garde sa date et nomme la pile mesurée.
 
 ## Intensité du fond animé
 
