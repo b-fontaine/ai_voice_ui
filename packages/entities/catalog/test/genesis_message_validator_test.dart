@@ -549,26 +549,102 @@ void main() {
 
     test('plafond de 200 composants par surface (component_cap)', () {
       open('a');
+      // Chaque lot porte `root` (pdr-0102) ; `root` ne compte qu'une fois.
       for (var b = 0; b < 2; b++) {
         expect(
           v
               .check(
                 _components('a', [
-                  for (var i = 0; i < 100; i++) _kpi('c$b-$i'),
+                  _kpi('root'),
+                  for (var i = 0; i < 99; i++) _kpi('c$b-$i'),
                 ]),
               )
               .verdict,
           const ValidationAccepted(),
         );
       }
+      // 199 composants : un de plus atteint exactement 200, accepté.
+      expect(
+        v.check(_components('a', [_kpi('root'), _kpi('c2')])).verdict,
+        const ValidationAccepted(),
+      );
       // Mise à jour d'ids existants : pas de croissance.
       expect(
-        v.check(_components('a', [_kpi('c0-0')])).verdict,
+        v.check(_components('a', [_kpi('root'), _kpi('c0-0')])).verdict,
         const ValidationAccepted(),
       );
       expect(
-        _code(v.check(_components('a', [_kpi('nouveau')]))),
+        _code(v.check(_components('a', [_kpi('root'), _kpi('nouveau')]))),
         'component_cap',
+      );
+    });
+
+    group('root obligatoire dans chaque updateComponents (pdr-0102)', () {
+      test('sans root : refusé missing_root', () {
+        open('a');
+        expect(_code(v.check(_components('a', [_kpi('x')]))), 'missing_root');
+      });
+
+      test('avec root parmi d\'autres : accepté', () {
+        open('a');
+        expect(
+          v.check(_components('a', [_kpi('x'), _kpi('root')])).verdict,
+          const ValidationAccepted(),
+        );
+      });
+
+      test('composant hors catalogue sans root : component_not_allowed', () {
+        open('a');
+        expect(
+          _code(
+            v.check(
+              _components('a', [
+                {'id': 'x', 'component': 'Text'},
+              ]),
+            ),
+          ),
+          'component_not_allowed',
+        );
+      });
+
+      test('surface inconnue sans root : missing_root, sans compensation', () {
+        final e = v.check(_components('ghost', [_kpi('x')]));
+        expect(_code(e), 'missing_root');
+        expect(e.compensations, isEmpty);
+        expect(v.activeSurfaces, isEmpty);
+        expect(v.blockedSurfaces, isEmpty);
+      });
+
+      test('refus du décodeur : missing_root prime sur bad_operation', () {
+        open('a');
+        final e = v.check(_components('a', [_kpi('x')]), decodable: false);
+        expect(_code(e), 'missing_root');
+      });
+
+      test('surface active sans root : compensation (retrait, blocage)', () {
+        open('a');
+        final e = v.check(_components('a', [_kpi('x')]));
+        expect(_code(e), 'missing_root');
+        expect(e.compensations, ['a']);
+        expect(v.activeSurfaces, isEmpty);
+        expect(v.blockedSurfaces, {'a'});
+      });
+
+      test(
+        'plafond atteint sans root : missing_root prime sur component_cap',
+        () {
+          open('a');
+          for (var b = 0; b < 2; b++) {
+            v.check(
+              _components('a', [
+                _kpi('root'),
+                for (var i = 0; i < 99; i++) _kpi('c$b-$i'),
+              ]),
+            );
+          }
+          v.check(_components('a', [_kpi('root'), _kpi('c2')]));
+          expect(_code(v.check(_components('a', [_kpi('n')]))), 'missing_root');
+        },
       );
     });
 

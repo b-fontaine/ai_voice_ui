@@ -89,15 +89,21 @@ final String _valid = _jsonl(<Map<String, Object?>>[
 ]);
 
 // Accepté par le validateur du client, refusé par le moteur A2UI (pdr-0096
-// D5) : aucun composant `root`. Le validateur (portage du Go) ne contrôle pas
-// la racine du graphe ; `a2ui_core` en `strict` la refuse.
-final String _withoutRoot = _jsonl(<Map<String, Object?>>[
+// D5) : un composant orphelin, non atteignable depuis `root`. Le validateur
+// (portage du Go) ne contrôle pas l'accessibilité depuis la racine ; `a2ui_core`
+// en `strict` le refuse (« not reachable from 'root' »).
+final String _withOrphan = _jsonl(<Map<String, Object?>>[
   _wire.createSurface('kpi'),
   _wire.updateComponents(
     'kpi',
     components: <Map<String, Object?>>[
       <String, Object?>{
-        'id': 'main',
+        'id': 'root',
+        'component': 'KeyIndicator',
+        'data': _wire.binding('/kpi'),
+      },
+      <String, Object?>{
+        'id': 'orphelin',
         'component': 'KeyIndicator',
         'data': _wire.binding('/kpi'),
       },
@@ -219,9 +225,10 @@ void main() {
     expect(errors.toString(), contains('Erreur du moteur A2UI'));
   });
 
-  testWidgets('accepté par le validateur, refusé par le moteur, en capture : '
+  testWidgets('composant orphelin accepté par le validateur, refusé par le '
+      'moteur, en capture : '
       'une ligne d\'erreur du moteur, aucun refus, sortie 1', (tester) async {
-    await launch(tester, _withoutRoot);
+    await launch(tester, _withOrphan);
 
     expect(exitCodes, <int>[1]);
     final List<String> lines = errors
