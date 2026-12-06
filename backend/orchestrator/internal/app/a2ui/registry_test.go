@@ -28,13 +28,7 @@ func del(id string) a2ui.Operation {
 }
 
 func update(id string, ids []string, children map[string][]string) a2ui.Operation {
-	root := false
-	for _, i := range ids {
-		if i == "root" {
-			root = true
-		}
-	}
-	return a2ui.Operation{Kind: a2ui.UpdateComponents, SurfaceID: id, ComponentIDs: ids, Children: children, RootPresent: root, ComponentCount: len(ids)}
+	return a2ui.Operation{Kind: a2ui.UpdateComponents, SurfaceID: id, ComponentIDs: ids, Children: children, ComponentCount: len(ids)}
 }
 
 func data(id string) a2ui.Operation {

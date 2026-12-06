@@ -11,5 +11,6 @@
   "subpath-wrong-type.jsonl": "path_not_allowed",
   "surface_limit.jsonl": "surface_limit",
   "too_large.jsonl": "too_large",
-  "unknown_surface.jsonl": "unknown_surface"
+  "unknown_surface.jsonl": "unknown_surface",
+  "update_without_root.jsonl": "missing_root"
 }

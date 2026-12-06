@@ -46,6 +46,7 @@ void main() {
       'too_large',
       'bad_pointer',
       'path_not_allowed',
+      'missing_root',
     };
     for (final name in files()) {
       final lines = File.fromUri(invalid.uri.resolve(name))
