@@ -1,6 +1,6 @@
 # 026 — État
 
-- **Étape** : Vérification
+- **Étape** : Clôture
 - **Tentatives** : 0/3
 - **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
@@ -11,6 +11,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-06 | Vérification | `gate --full` vert sur arbre propre (70 contrôles, code identique à HEAD, seuls des fichiers `specs/` ont changé depuis) ; `app-smoke.sh` code 0, capture de l'acte 1 ouverte : quatre surfaces (KeyIndicator, TrendChart, ReviewSentiment, ReleaseChecklist), « Flux A2UI · LIVE 12 messages », aucun refus ni erreur, conforme à la spec (aucune régression : tous les `updateComponents` du rejeu portent `root`) | `.omc/state/loop/gates/20261206-113513-full.log` ; `.omc/state/loop/snapshots/20261206-114006-act1-replay.png` |
 | 2026-12-06 | Refactorisation | R1, R2, R4 à R8 appliquées en deux lots (Go `267c777` : test sans objet supprimé, table de priorité, parenthèses ; Flutter `db1dea4` : contrôle générique des cellules, raison « not reachable from 'root' » fixée, retrait prouvé et `rejectionCode`, table de priorité Dart à 7 cas — `bad_children` inatteignable côté Dart, `bad_property` le devance —, doc des codes). R3 (docs) reportée à la Clôture. `gate --full` : 70 contrôles, vert. | `.omc/state/loop/gates/20261206-113513-full.log` (unit go : `20261206-113042-unit-go.log` ; unit flutter : `20261206-113342-unit-flutter.log`) |
 | 2026-12-06 | Revue | `architect-reviewer` (Opus, mode CODE) : À REFACTORISER (R1 à R8, voir ci-dessous) ; prochaine : Refactorisation en deux lots (Go : R2, R6, R8 ; Flutter : R1, R4, R5, R6, R7), R3 en clôture | rapport collé ci-dessous |
 | 2026-12-06 | TDD | T10 (fixtures `update_without_root` v1 et v2, `expected.json`, `known` de backend_fakes), T11 (Go : `CodeMissingRoot`, `RootPresent` retiré, 5 tests unitaires), T12 (Dart : `ValidationCodes.missingRoot`, contrôle sans état avant `decodable`/`unknown_surface`/`component_cap`, 7 tests, plafond réécrit), T13 (aucun exemple, journal ni composeur refusé : suites existantes vertes), T14 (2 tests de page réécrits sur un composant orphelin + cas sans `root` : `[accepté, refusé]`, aucune ligne du moteur, surface retirée). Rouges observés avant le code : parité Go `obtenu <nil>`, parité Dart v1/v2 `Expected rejected(missing_root), Actual accepted`, 5 unitaires Go `*ValidationError attendue, obtenu <nil>`, 7 unitaires Dart. T14 : caractérisation (verte d'emblée grâce à T12). RT-01 et `TestB3quater` verts. `gate --full` : 70 contrôles, vert. Commits `f6598dd`, `ef86580`. | `.omc/state/loop/gates/20261206-111926-full.log` (unit go : `20261206-111336-unit-go.log` ; unit flutter : `20261206-111737-unit-flutter.log`) |
