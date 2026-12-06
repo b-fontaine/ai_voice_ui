@@ -58,5 +58,6 @@ Part de l'assistant : il a tranché ces détails techniques que ni la fiche ni p
 | Date | Événement | Qui |
 |---|---|---|
 | 2026-12-06 | Acceptée : détails de pdr-0101 tranchés à l'étape Définir de 026 (règle permanente pdr-0062). Contestable par le porteur | Assistant (délégation du porteur, pdr-0062) |
+| 2026-12-06 | Livrée par 026 le 2026-12-06 (`gate --full` vert, 70 contrôles ; `ValidationCodes.missingRoot` côté Dart, `CodeMissingRoot` côté Go ; aucune décision nouvelle) | Assistant (mise en forme) |
 
 Pas d'archive brute.

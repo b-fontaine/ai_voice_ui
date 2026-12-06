@@ -22,7 +22,7 @@ zones:
   - name: roadmap
     prefix: p-rm-
     index: roadmap/index.yaml
-    description: "Trajectoire : jalons J0-J9 jusqu'au talk, mise à jour du dépôt après le talk (020 à 025, pdr-0092 ; 026 ajoutée le 2026-12-05, pdr-0101), backlog par epics, spikes, registre des questions ouvertes Q-xx, pistes après le talk"
+    description: "Trajectoire : jalons J0-J9 jusqu'au talk, mise à jour du dépôt après le talk (020 à 025, pdr-0092 ; 026 ajoutée le 2026-12-05, pdr-0101, livrée le 2026-12-06), backlog par epics, spikes, registre des questions ouvertes Q-xx, pistes après le talk"
     keywords: [roadmap, jalon, milestone, planification, backlog, epic, couverture, spike, question ouverte, Q-, hypothèse, échéance, après le talk, au-delà, évolution]
   - name: decisions
     prefix: pdr-

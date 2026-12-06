@@ -19,13 +19,13 @@
 - Côté Go : tests d'acceptation (build tag `acceptance`) de l'orchestrateur : un agent qui émet un `updateComponents` sans `root` voit son message refusé `missing_root` et ses surfaces compensées.
 
 ## Critères d'acceptation
-- [ ] RT-01 et RT-02 automatisés (Flutter) et verts ; test Go d'acceptation vert
-- [ ] Fixture négative `update_without_root.jsonl` dans `contracts/a2ui/genesis/v2/invalid/` (parité Go et Dart, et `testing/backend_fakes`) et `v1/invalid/` (Dart seul, fil hérité), entrées `expected.json` → `missing_root`
-- [ ] Tests unitaires du validateur Go et du validateur Dart : refus sans `root`, accepté avec `root`, priorité des autres codes
-- [ ] Aucun journal de rejeu ni exemple du contrat n'est refusé (tests existants verts, sauf trois tests qui encodaient l'ancien comportement et sont réécrits : T12, T14)
-- [ ] `tools/loop/gate.sh --full` vert
-- [ ] Revue d'architecte : CONFORME (ou refactorisations appliquées)
-- [ ] `product/architecture/` (agents-protocols, frontend-screen, quality) à jour à la clôture
+- [x] RT-01 et RT-02 automatisés (Flutter) et verts ; test Go d'acceptation vert
+- [x] Fixture négative `update_without_root.jsonl` dans `contracts/a2ui/genesis/v2/invalid/` (parité Go et Dart, et `testing/backend_fakes`) et `v1/invalid/` (Dart seul, fil hérité), entrées `expected.json` → `missing_root`
+- [x] Tests unitaires du validateur Go et du validateur Dart : refus sans `root`, accepté avec `root`, priorité des autres codes
+- [x] Aucun journal de rejeu ni exemple du contrat n'est refusé (tests existants verts, sauf trois tests qui encodaient l'ancien comportement et sont réécrits : T12, T14)
+- [x] `tools/loop/gate.sh --full` vert
+- [x] Revue d'architecte : CONFORME (ou refactorisations appliquées)
+- [x] `product/architecture/` (agents-protocols, frontend-screen, quality) à jour à la clôture
 
 ## Questions ouvertes
 Aucune. Détails tranchés par l'assistant (pdr-0062) : condition « chaque message » et code `missing_root` ; à signaler au porteur dans `progress.md`.
