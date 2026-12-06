@@ -20,9 +20,9 @@
 
 ## Critères d'acceptation
 - [ ] RT-01 et RT-02 automatisés (Flutter) et verts ; test Go d'acceptation vert
-- [ ] Fixture négative partagée `update_without_root.jsonl` dans `contracts/a2ui/genesis/v2/invalid/` et `v1/invalid/`, entrée `expected.json` → `missing_root`, vérifiée par les deux piles (parité)
+- [ ] Fixture négative `update_without_root.jsonl` dans `contracts/a2ui/genesis/v2/invalid/` (parité Go et Dart, et `testing/backend_fakes`) et `v1/invalid/` (Dart seul, fil hérité), entrées `expected.json` → `missing_root`
 - [ ] Tests unitaires du validateur Go et du validateur Dart : refus sans `root`, accepté avec `root`, priorité des autres codes
-- [ ] Aucun journal de rejeu ni exemple du contrat n'est refusé (tests existants verts)
+- [ ] Aucun journal de rejeu ni exemple du contrat n'est refusé (tests existants verts, sauf trois tests qui encodaient l'ancien comportement et sont réécrits : T12, T14)
 - [ ] `tools/loop/gate.sh --full` vert
 - [ ] Revue d'architecte : CONFORME (ou refactorisations appliquées)
 - [ ] `product/architecture/` (agents-protocols, frontend-screen, quality) à jour à la clôture
