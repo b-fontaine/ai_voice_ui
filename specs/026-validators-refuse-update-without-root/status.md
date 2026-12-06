@@ -1,8 +1,8 @@
 # 026 — État
 
 - **Étape** : Gherkin
-- **Tentatives** : 0/3
-- **Tâche en cours** : —
+- **Tentatives** : 1/3
+- **Tâche en cours** : T01, T02
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/026-validators-refuse-update-without-root
 - **Backlog** : après le talk (pdr-0101)
