@@ -3,9 +3,9 @@
 Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit échouer>`.
 
 ## Gherkin
-- [ ] T00 Docs — PDR-0102, `a2ui-validator-root-026.feature`, index, `agents-protocols.md` (fait par `product-steward` à Définir)
-- [ ] T01 Flutter — automatiser RT-01 et RT-02 dans `apps/genesis_canvas/test/acceptance/` (nouveau `validateur_root.feature`, steps sur le modèle de `le_serveur_emet_un_createsurface_v10_avec_le_champ_inconnu.dart` : `ClientA2uiMessages.emitInFreshSession` et `A2uiMessages.updateComponents`, surface `crashes` / `CrashList` dans les deux scénarios) · test d'abord : RT-01 rouge (le panneau montre « accepté », ou code absent) ; RT-02 vert d'emblée (caractérisation)
-- [ ] T02 Go — acceptation (tag `acceptance`) dans `backend/orchestrator/acceptance`, modèle `TestB3ter_V09AfterV10SurfaceIsCompensated` (suite exacte et journal : voir plan) · test d'abord : le message est accepté (aucun refus, pas de `deleteSurface`)
+- [x] T00 Docs — PDR-0102, `a2ui-validator-root-026.feature`, index, `agents-protocols.md` (fait par `product-steward` à Définir)
+- [x] T01 Flutter — automatiser RT-01 et RT-02 dans `apps/genesis_canvas/test/acceptance/` (nouveau `validateur_root.feature`, steps sur le modèle de `le_serveur_emet_un_createsurface_v10_avec_le_champ_inconnu.dart` : `ClientA2uiMessages.emitInFreshSession` et `A2uiMessages.updateComponents`, surface `crashes` / `CrashList` dans les deux scénarios) · test d'abord : RT-01 rouge (le panneau montre « accepté », ou code absent) ; RT-02 vert d'emblée (caractérisation)
+- [x] T02 Go — acceptation (tag `acceptance`) dans `backend/orchestrator/acceptance`, modèle `TestB3ter_V09AfterV10SurfaceIsCompensated` (suite exacte et journal : voir plan) · test d'abord : le message est accepté (aucun refus, pas de `deleteSurface`)
 
 ## TDD
 - [ ] T10 Contrat — fixture `update_without_root.jsonl` (v2 et v1, contenu : voir plan) + `expected.json` (`missing_root`) ; `'missing_root'` ajouté à `known` de `testing/backend_fakes/test/contract_invalid_fixtures_test.dart` · test d'abord : parité Go v2 (`invalid_fixtures_test.go`) et Dart v2 et v1 (`parity_invalid_fixtures_test.dart`) rouges (aucun refus obtenu)

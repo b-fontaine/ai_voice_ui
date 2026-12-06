@@ -1,8 +1,8 @@
 # 026 — État
 
-- **Étape** : Gherkin
-- **Tentatives** : 1/3
-- **Tâche en cours** : T01, T02
+- **Étape** : TDD
+- **Tentatives** : 0/3
+- **Tâche en cours** : —
 - **Fichiers touchés** (tâche en cours) : —
 - **Branche** : feat/026-validators-refuse-update-without-root
 - **Backlog** : après le talk (pdr-0101)
@@ -11,6 +11,7 @@
 ## Journal
 | Date | Étape | Fait | Preuve (journal gate.sh, capture) |
 |---|---|---|---|
+| 2026-12-06 | Gherkin | T01 (Flutter, `apps/genesis_canvas/test/acceptance/validateur_root.feature`, 2 scénarios) : RT-01 rouge pour la bonne raison — `Délai de 10000 ms dépassé : le panneau protocole doit marquer un message « refusé »` (le validateur accepte, le moteur refuse : `Erreur du moteur A2UI … Missing root component`) ; RT-02 vert d'emblée (caractérisation). T02 (Go, `TestB3quater_UpdateWithoutRootIsRefusedAndCompensated`) rouge : `troisième message a2ui = map[updateComponents…], attendu un deleteSurface "1.0" (l'updateComponents sans root a été accepté)`. Le panneau n'a pas de marque « accepté » : le step `le panneau protocole affiche un message {'accepté'}` lit `ProtocolEntry.accepted` (aucun changement d'UI). | `.omc/state/loop/gates/20261206-110752-unit-go.log`, `.omc/state/loop/gates/20261206-110934-unit-flutter.log` |
 | 2026-12-06 | Revue du plan | `architect-reviewer` (Opus, mode PLAN) : À AMENDER (P1 à P8), amendements intégrés ; prochaine : Gherkin | rapport collé ci-dessous |
 | 2026-12-06 | Définir | `spec.md`, `plan.md`, `tasks.md` écrits ; PDR-0102 (condition « chaque `updateComponents` », code `missing_root`, tranché par l'assistant, pdr-0062), feature `a2ui-validator-root-026.feature` et index confiés à `product-steward` | — |
 
