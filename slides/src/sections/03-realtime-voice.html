@@ -5,7 +5,7 @@
      product/ (pdr-0012, pdr-0037, pdr-0038, pdr-0041, pdr-0045, pdr-0050,
      pdr-0052, pdr-0069, pdr-0076, pdr-0077, pdr-0080, pdr-0081, pdr-0097,
      NFR-01, NFR-02, NFR-09, FR-12, FR-13, FR-17, FR-19, FR-20, Q-79, Q-80,
-     Q-87, Q-97, Q-99 ;
+     Q-87, Q-99 ;
      architecture/voice-interruption.md, architecture/voice-overlap.md,
      sources/2026-10-31-repetition-micro.md). État au 2026-12-05 ; mesures
      et répétitions datées d'octobre et novembre, sur gpt-live-1.
@@ -82,8 +82,8 @@
       <tr><th>Auth client</th><td class="hl">relais SDP backend</td><td>relais ou client_secrets</td><td>jeton éphémère</td></tr>
     </tbody>
   </table>
-  <p class="mt-1">Genesis Canvas : <span class="mono">gpt-live-1.1</span> <span class="badge badge--accepted">pdr-0097 acceptée</span> <span class="badge badge--open">Q-97 : essai réel à faire</span> voix <span class="mono">brise</span> <span class="badge badge--accepted">pdr-0037 acceptée</span></p>
-  <p class="refs">[rt-openai-realtime-vs-live] · [rt-gpt-live-overview] · [rt-gemini-live-models] · [rt-gemini-function-calling] · pdr-0012 · pdr-0097 · pdr-0037 · Q-97</p>
+  <p class="mt-1">Genesis Canvas : <span class="mono">gpt-live-1.1</span> <span class="badge badge--accepted">pdr-0097 acceptée</span> <span class="badge badge--accepted">essai réel du 06/12</span> voix <span class="mono">brise</span> <span class="badge badge--accepted">pdr-0037 acceptée</span></p>
+  <p class="refs">[rt-openai-realtime-vs-live] · [rt-gpt-live-overview] · [rt-gemini-live-models] · [rt-gemini-function-calling] · pdr-0012 · pdr-0097 · pdr-0037</p>
   <aside class="notes">
     Chez OpenAI, Realtime et GPT-Live sont deux API distinctes, qu'on confond facilement.
     gpt-live-1.1 n'est pas un modèle Realtime : l'URL /v1/realtime?model=gpt-live-1.1 ne fonctionne pas.
@@ -91,7 +91,7 @@
     Prix : 0,05 $ la minute, à la durée réelle ; en WebRTC, 15 s sont facturées dès l'ouverture, puis créditées.
     gemini-4-live, stable depuis le 02/12, succède à 3.8 Live dans l'API Gemini directe ; Firebase AI Logic ne propose ni l'un ni l'autre.
     ⚠ Le spike SP-02 du 29/10, sur gpt-live-1, n'a validé le fournisseur que partiellement : une machine, un seul essai de barge-in.
-    gpt-live-1.1 est le défaut depuis le 05/12 (pdr-0097), mais n'a pas encore été essayé en réel : Q-97.
+    gpt-live-1.1 est le défaut depuis le 05/12 (pdr-0097). Un essai réel le 06/12, avec un client de test en Go, a validé la session, la délégation et la voix ; l'app Flutter, l'arrêt et la coupure de parole restent à essayer.
     → Les fournisseurs divergent dès le transport : WebRTC chez OpenAI, WebSocket chez Gemini.
   </aside>
 </section>

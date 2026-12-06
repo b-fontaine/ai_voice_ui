@@ -3,7 +3,7 @@ id: rt-gpt-live-overview
 title: GPT-Live (gpt-live-1.1) — fiche modèle
 tags: [openai, gpt-live, voice-to-voice, pricing, models, deprecation, migration]
 status: verified
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [https://developers.openai.com/api/docs/models/gpt-live-1.1, https://developers.openai.com/api/docs/models/gpt-live-1, https://developers.openai.com/api/docs/deprecations, https://developers.openai.com/api/docs/changelog, https://developers.openai.com/api/docs/guides/live, https://developers.openai.com/api/docs/guides/live-prompting]
 links: [rt-gpt-live-webrtc-session, rt-gpt-live-delegation, rt-openai-realtime-vs-live, rt-gpt-live-session-config, rt-gpt-live-standby, rt-gpt-live-decisions, rt-gpt-live-delegation-latency, rt-gpt-live-output-level, ma-openai-go-v4-migration]
 ---
@@ -29,6 +29,7 @@ Relevé le 2026-12-04 (page modèle, changelog, guides) :
 - Voix : le guide n'en distingue pas par modèle ([[rt-gpt-live-session-config]]). Standby : annoncé pour les deux modèles en WebRTC ([[rt-gpt-live-standby]]).
 - SDK Go : constantes `gpt-live-1` et `gpt-live-1.1` dans `openai-go` v4 ([[ma-openai-go-v4-migration]]).
 - Latence de délégation, niveaux audio et comportement au barge-in de 1.1 : non vérifié le 2026-12-04 ; les mesures existantes portent sur `gpt-live-1` ([[rt-gpt-live-delegation-latency]], [[rt-gpt-live-output-level]]).
+- **Essai réel du 2026-12-06** (`gpt-live-1.1`, WebRTC créé par un backend avec sideband, un client Go jetable, 28 s facturées, une question parlée) : session `active` 1,6 s après la création ; le modèle délègue sur une demande de préparation de release avec des instructions au gabarit ci-dessus (écrites en français) ; l'audio du modèle arrive ; son commentaire reprend fidèlement les chiffres reçus du backend ; fermeture `close_requested` ; une trame `session.started` est la seule sans traitement dans l'adaptateur. Non essayé : barge-in, niveaux audio, délégation d'une demande hors sujet, client Flutter.
 
 ## Historique : `gpt-live-1`
 - Relevé le 2026-10-26 : seul modèle GPT-Live ; 0,05 $/min ; sessions concurrentes 50 (Build), 300 (Launch), 500 (Grow), pas de free tier ; knowledge cutoff 2025-07-31.

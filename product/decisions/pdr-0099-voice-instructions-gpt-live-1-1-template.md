@@ -3,7 +3,7 @@ id: pdr-0099-voice-instructions-gpt-live-1-1-template
 title: "PDR-0099 — Instructions vocales restructurées selon le gabarit à sections de gpt-live-1.1, règles inchangées, avant l'unique essai réel de 023"
 area: decisions
 status: validated
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [product/roadmap/open-questions.md, specs/023-voice-gpt-live-1-1-openai-go-v4/status.md, specs/020-post-talk-knowledge-refresh/status.md, backend/orchestrator/config/voice-instructions.fr.md, backend/orchestrator/internal/bootstrap/voice_instructions_test.go, knowledge:rt-gpt-live-delegation, knowledge:rt-gpt-live-overview, knowledge:ma-best-practices-review-2026-12]
 links: [pdr-0097-voice-model-gpt-live-1-1-default, pdr-0037-voice-brise-delegated-instructions, pdr-0081-rail-in-replay-and-ignore-stray-speech, pdr-0082-016-voice-guard-and-repeat-request, pdr-0092-post-talk-update-scope-and-order, pdr-0012-voice-provider-openai, p-rm-open-questions, p-rm-roadmap, p-rm-backlog, p-ar-backend, p-ar-voice-recovery, p-fn-requirements, rt-gpt-live-delegation, rt-gpt-live-overview, ma-best-practices-review-2026-12, ma-openai-go-v4-migration]
 tags: [pdr, decision, voice, gpt-live, gpt-live-1.1, instructions, prompt, "023", apres-talk]
@@ -27,7 +27,7 @@ Part de l'assistant : recommandation (option 2 de Q-97) et mise en forme. Le cho
 
 ## Hypothèses
 - ✅ Le gabarit à sections est celui du guide officiel de `gpt-live-1.1` [rt-gpt-live-delegation].
-- ⚠️ Hypothèse non confirmée (reprise de pdr-0092 et pdr-0097) : `gpt-live-1.1` se comporte comme `gpt-live-1` pour la démo. L'essai réel de 023 le dira.
+- ⚠️ Hypothèse non confirmée (reprise de pdr-0092 et pdr-0097) : `gpt-live-1.1` se comporte comme `gpt-live-1` pour la démo. L'essai réel de 023 (2026-12-06, client Go) la confirme pour la délégation, les surfaces et la fidélité des chiffres ; elle reste ouverte pour l'app Flutter, le barge-in et la demande hors catalogue.
 
 ## Options
 1. Garder le texte et laisser l'essai réel juger.
@@ -61,5 +61,6 @@ Part de l'assistant : recommandation (option 2 de Q-97) et mise en forme. Le cho
 |---|---|---|
 | 2026-12-05 | Acceptée. Parole du porteur, conversation avec l'assistant de sa session principale, en réponse à onze points recommandés (dont « Q-97 : option 2 ») : « ok pour toutes tes recommandations, enregistre et relance la boucle » | Benoît FONTAINE (porteur), conversation |
 | 2026-12-05 | Consignée en PDR ; Q-97 passe à « tranchée → pdr-0099 » | Assistant (mise en forme) |
+| 2026-12-06 | Instructions éprouvées au gabarit lors de l'essai réel unique de 023 (VERDICT OK, `gpt-live-1.1`, client Go `act1` : délégation, 4 surfaces, commentaire fidèle aux vrais chiffres, sans mot parasite). Non couvert : « Stop » depuis l'interface, barge-in, silence face au bruit, demande hors catalogue. Décision inchangée | Assistant (constat de 023, T91 de 025) |
 
 Pas d'archive brute.

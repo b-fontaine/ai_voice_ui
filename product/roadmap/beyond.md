@@ -3,14 +3,14 @@ id: p-rm-beyond
 title: Au-delà du talk
 area: roadmap
 status: draft
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [specs/024-a2ui-v1-0-wire/plan.md, specs/022-genui-to-a2ui-packages/status.md, specs/020-post-talk-knowledge-refresh/status.md, product/sources/product-description.pdf#p2-p3, product/sources/product-description.pdf#p12, product/roadmap/backend-production-plan.md, knowledge:proto-a2a-overview]
 links: [pdr-0098-a2ui-v1-0-wire-genesis-v2, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, p-rm-roadmap, p-rm-open-questions, p-fn-scope, p-ar-overview, pdr-0001-conference-demo-deliverable, pdr-0004-mvp-three-acts, pdr-0009-french-only, p-rm-backend-production-plan, ma-target-architecture, proto-a2a-overview, proto-a2a-agent-card, proto-mcp-overview, genui-a2ui-v1-rc, genui-a2ui-v09-to-v10, pdr-0092-post-talk-update-scope-and-order, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0028-linux-demo-machine, pdr-0029-local-docker-compose-hosting, pdr-0035-no-third-party-agent, p-fn-catalog, pdr-0065-009-act3-interact-details-assistant-decided, pdr-0007-closed-catalog-stage-theme, pdr-0014-six-component-catalog, p-ar-security]
 tags: [au-dela, hors-perimetre, evolutions, roadmap]
 ---
 # Au-delà du talk : pistes hors périmètre MVP
 
-**En bref.** Pistes d'évolution après J9. **Toutes sont hors périmètre du MVP** ([pdr-0001](../decisions/pdr-0001-conference-demo-deliverable.md), [pdr-0004](../decisions/pdr-0004-mvp-three-acts.md)) : aucune ne doit consommer d'effort avant le talk sans décision explicite du porteur. Chaque piste retenue fera l'objet d'un PDR via le skill `product-decide`. Après le talk, le porteur a engagé la mise à jour du dépôt ([pdr-0092](../decisions/pdr-0092-post-talk-update-scope-and-order.md), fonctionnalités 020 à 025, suivies dans [roadmap.md](roadmap.md) § « Après le talk ») ; parmi les pistes ci-dessous, seul le passage à A2UI v1.0 en relevait (fait par 022 et 024). Les montées de Flutter (021) et du modèle voix (023) n'y figuraient pas.
+**En bref.** Pistes d'évolution après J9. **Toutes sont hors périmètre du MVP** ([pdr-0001](../decisions/pdr-0001-conference-demo-deliverable.md), [pdr-0004](../decisions/pdr-0004-mvp-three-acts.md)) : aucune ne doit consommer d'effort avant le talk sans décision explicite du porteur. Chaque piste retenue fera l'objet d'un PDR via le skill `product-decide`. Après le talk, le porteur a engagé la mise à jour du dépôt ([pdr-0092](../decisions/pdr-0092-post-talk-update-scope-and-order.md), fonctionnalités 020 à 025, suivies dans [roadmap.md](roadmap.md) § « Après le talk ») ; parmi les pistes ci-dessous, seul le passage à A2UI v1.0 en relevait (fait par 022 et 024). Les montées de Flutter (021) et du modèle voix (023, essai réel fait le 2026-12-06) n'y figuraient pas.
 
 | Piste | Ce que ça apporte | Ce que ça demande | Source / lien | Statut |
 |---|---|---|---|---|

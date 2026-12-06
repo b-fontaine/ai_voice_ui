@@ -12,7 +12,7 @@ Démo de conférence Flutter desktop : la **voix** du speaker déclenche un **or
   - Flutter 3.50.1 / Dart 3.14.0 ([pdr-0093](product/decisions/pdr-0093-flutter-3-50-1-pinned.md)), `material_ui` 1.12.0 ([pdr-0095](product/decisions/pdr-0095-material-ui-migration-flutter-3-50.md)) ;
   - rendu A2UI par `a2ui_core` 0.10.0 et `a2ui_flutter` 0.6.0 ([pdr-0096](product/decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md)) ; fil A2UI v1.0, catalogue `genesis` v2 ([pdr-0098](product/decisions/pdr-0098-a2ui-v1-0-wire-genesis-v2.md)) ;
   - backend Go 1.27.4, `a2a-go` 2.9.0 ([pdr-0094](product/decisions/pdr-0094-go-1-27-4-and-tool-versions-pinned.md)) ;
-  - voix : `gpt-live-1.1` par défaut via `openai-go` v4.2.0 ([pdr-0097](product/decisions/pdr-0097-voice-model-gpt-live-1-1-default.md)) ; ce défaut n'est pas encore validé par un essai réel ([Q-97](product/roadmap/open-questions.md)).
+  - voix : `gpt-live-1.1` par défaut via `openai-go` v4.2.0 ([pdr-0097](product/decisions/pdr-0097-voice-model-gpt-live-1-1-default.md)) ; ce défaut a été essayé en réel le 2026-12-06 avec un client de test en Go (session, délégation, surfaces, voix) ; l'app Flutter, l'arrêt et la coupure de parole restent à essayer en répétition ([Q-99](product/roadmap/open-questions.md) pour les réglages).
 - Plusieurs points restent ouverts, dont des écarts entre la fiche produit et les maquettes : voir le [registre des questions ouvertes](product/roadmap/open-questions.md).
 
 ## Carte du dépôt

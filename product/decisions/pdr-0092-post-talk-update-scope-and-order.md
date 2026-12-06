@@ -3,7 +3,7 @@ id: pdr-0092-post-talk-update-scope-and-order
 title: "PDR-0092 — Mise à jour du dépôt après le talk : périmètre et ordre (020 à 025)"
 area: decisions
 status: validated
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [specs/020-post-talk-knowledge-refresh/research.md, specs/progress.md, knowledge:genui-overview, knowledge:ma-package-versions, knowledge:genui-a2ui-v1-rc]
 links: [pdr-0099-voice-instructions-gpt-live-1-1-template, pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade, pdr-0101-026-validators-refuse-update-without-root, pdr-0097-voice-model-gpt-live-1-1-default, pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6, pdr-0010-pinned-experimental-versions, pdr-0018-a2ui-v09-genui-0-10-4, pdr-0090-flutter-3-47-9-pinned, pdr-0047-go-and-tool-versions-pinned, pdr-0001-conference-demo-deliverable, p-rm-beyond, p-ar-stack, genui-overview, ma-package-versions, genui-a2ui-v1-rc, adr-0008-ds-widgetbook-4-beta]
 tags: [pdr, decision, versions, migration, a2ui, flutter, slides, apres-talk]
@@ -28,7 +28,7 @@ Part de l'assistant : relevé des versions à la source, recommandation sur chaq
 
 ## Hypothèses
 - ✅ `a2ui_flutter` 0.6.0 se résout sous Flutter 3.47.9 comme sous 3.50.1 (contrainte `flutter: >=3.47.0`, pub.dev, 2026-12-04).
-- ⚠️ Hypothèse non confirmée : `gpt-live-1.1` se comporte comme `gpt-live-1` pour la démo (délégation, « Stop », chevauchement). Seul l'essai réel de 023 le dira.
+- ⚠️ Hypothèse non confirmée : `gpt-live-1.1` se comporte comme `gpt-live-1` pour la démo (délégation, « Stop », chevauchement). L'essai réel de 023 (2026-12-06, client Go `act1`, VERDICT OK) la confirme pour la délégation, les surfaces et la fidélité des chiffres ; **elle reste ouverte** pour l'app Flutter, le « Stop » depuis l'interface, le barge-in et la demande hors catalogue (non couverts).
 - ~~⚠️ Hypothèse non confirmée : Widgetbook 4.0.0-beta.15 et les paquets plafonnés (`build_runner`, `bloc_test`) se résolvent sous Flutter 3.50.1. À établir par 021.~~ Établi par 021 (2026-12-04) : beta.15 et `bloc_test` 10.0.1 se résolvent ; `build_runner` reste plafonné à 2.16.1 (`build` 5 bloqué). Voir [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md).
 
 ## Options
@@ -69,7 +69,7 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 
 ## Réexaminer si
 - 021 montre qu'un paquet nécessaire ne se résout pas sous Flutter 3.50.1 ;
-- l'essai réel de 023 montre une régression de `gpt-live-1.1` sur la démo ;
+- la répétition (app Flutter, barge-in, demande hors catalogue) montre une régression de `gpt-live-1.1` sur la démo (l'essai réel de 023 du 2026-12-06 n'en montre pas sur la délégation) ;
 - une version d'`a2ui_flutter` cassante (`material_ui`) sort pendant 022 ou 024 : la version figée au début de la fonctionnalité est gardée, la montée fait l'objet d'une nouvelle fonctionnalité.
 
 ## Historique
@@ -81,5 +81,6 @@ Posées au porteur le 2026-12-04, option retenue en gras.
 | 2026-12-04 | Hypothèse de résolution (beta.15, paquets plafonnés) établie par 021 ; versions figées par [pdr-0093](pdr-0093-flutter-3-50-1-pinned.md) et [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md), décision inchangée | Assistant (constat de 021) |
 | 2026-12-05 | 023 : modèle voix par défaut `gpt-live-1.1` consigné par [pdr-0097](pdr-0097-voice-model-gpt-live-1-1-default.md) (décision contrainte) ; `openai-go` v4.2.0 à l'historique de [pdr-0094](pdr-0094-go-1-27-4-and-tool-versions-pinned.md). L'hypothèse sur le comportement de `gpt-live-1.1` reste ouverte : l'essai réel (décision 4) attend Q-97. Décision inchangée | Assistant (constat de 023) |
 | 2026-12-05 | Décisions du porteur sur les questions ouvertes par 020 à 024 (« ok pour toutes tes recommandations, enregistre et relance la boucle », conversation) : Q-97 → [pdr-0099](pdr-0099-voice-instructions-gpt-live-1-1-template.md) (instructions restructurées, puis l'essai réel de la décision 4, puis la publication de 025) ; Q-96 → [pdr-0100](pdr-0100-a2ui-flutter-material-ui-accepted-next-upgrade.md) ; fonctionnalité **026** ajoutée après 025, hors des six fonctionnalités de cette PDR ([pdr-0101](pdr-0101-026-validators-refuse-update-without-root.md)). Décision inchangée | Benoît FONTAINE (porteur), conversation ; mise en forme : Assistant |
+| 2026-12-06 | Essai réel de la décision 4 **fait** (023, VERDICT OK, 28 s, 0,04 €, total 0,62 € / 12 €) : client Go `act1`, pas l'app Flutter. Hypothèse ⚠️ sur `gpt-live-1.1` : confirmée pour la délégation, les surfaces A2UI 1.0 et la fidélité des chiffres ; **reste ouverte** pour l'app Flutter, le « Stop » depuis l'interface, le barge-in et la demande hors catalogue (RG-08). Détail dans [pdr-0097](pdr-0097-voice-model-gpt-live-1-1-default.md). Décision inchangée | Assistant (constat de 023, T91 de 025) |
 
 Pas d'archive brute.
