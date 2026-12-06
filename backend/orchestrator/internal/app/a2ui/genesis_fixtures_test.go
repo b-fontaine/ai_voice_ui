@@ -164,7 +164,7 @@ func TestGenesisFixtures_ExamplesPassTheValidator(t *testing.T) {
 				if op.Kind != wantKinds[i] || op.SurfaceID != ex.surface {
 					t.Fatalf("message %d : %s/%s, attendu %s/%s", i+1, op.Kind, op.SurfaceID, wantKinds[i], ex.surface)
 				}
-				if op.Kind == a2ui.UpdateComponents && (!reflect.DeepEqual(op.ComponentIDs, []string{"root"})) {
+				if op.Kind == a2ui.UpdateComponents && !reflect.DeepEqual(op.ComponentIDs, []string{"root"}) {
 					t.Fatalf("updateComponents : un seul composant root attendu, obtenu %+v", op)
 				}
 				if err := reg.Apply("agent", "task-1", op); err != nil {
