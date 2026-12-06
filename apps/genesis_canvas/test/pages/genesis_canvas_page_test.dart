@@ -238,6 +238,7 @@ void main() {
         .toList();
     expect(lines, hasLength(1));
     expect(lines.single, startsWith('Erreur du moteur A2UI : '));
+    expect(lines.single, contains("not reachable from 'root'"));
   });
 
   testWidgets('message refusé pendant le rejeu : code fermé seul et sortie 1', (

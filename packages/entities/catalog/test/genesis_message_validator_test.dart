@@ -585,6 +585,50 @@ void main() {
         expect(_code(v.check(_components('a', [_kpi('x')]))), 'missing_root');
       });
 
+      test(
+        'sans root, les autres codes prioritaires priment (pdr-0102 D3)',
+        () {
+          // `bad_children` n'est pas atteignable côté Dart : `child`/`children`
+          // ne sont pas des propriétés admises, `bad_property` les devance.
+          final cases = <String, (List<Object?>, String)>{
+            'liste vide': (<Object?>[], 'bad_component_count'),
+            'trop longue': (
+              [for (var i = 0; i < 101; i++) _kpi('c$i')],
+              'bad_component_count',
+            ),
+            'élément non objet': (<Object?>['x'], 'bad_component'),
+            'id manquant': (
+              <Object?>[
+                <String, Object?>{'component': 'KeyIndicator'},
+              ],
+              'bad_component',
+            ),
+            'id dupliqué': ([_kpi('x'), _kpi('x')], 'duplicate_component_id'),
+            'composant hors liste': (
+              <Object?>[
+                {'id': 'x', 'component': 'Text'},
+              ],
+              'component_not_allowed',
+            ),
+            'propriété hors liste blanche': (
+              <Object?>[
+                {..._kpi('x'), 'style': 1},
+              ],
+              'bad_property',
+            ),
+          };
+          for (final entry in cases.entries) {
+            final fresh = GenesisMessageValidator(wire: GenesisWire.v10);
+            fresh.check(_create('a'));
+            expect(
+              _code(fresh.check(_components('a', entry.value.$1))),
+              entry.value.$2,
+              reason: entry.key,
+            );
+          }
+        },
+      );
+
       test('avec root parmi d\'autres : accepté', () {
         open('a');
         expect(

@@ -100,6 +100,7 @@ void main() {
         .toList();
     expect(lines, hasLength(1));
     expect(lines.single, startsWith('Erreur du moteur A2UI : '));
+    expect(lines.single, contains("not reachable from 'root'"));
 
     // Le canevas ne change pas : la cellule reste au squelette, jamais vide.
     final canvas = rig.context.read<CanvasBloc>().state;
@@ -116,11 +117,13 @@ void main() {
 
     rig.receive(create('kpi'));
     await pumpMessages(tester);
+    expect(find.byKey(const Key('skeleton-kpi')), findsOneWidget);
     rig.receive(componentsWithoutRoot('kpi'));
     await pumpMessages(tester);
 
     final feed = rig.context.read<ProtocolFeedBloc>().state;
     expect(feed.entries.map((e) => e.accepted), <bool>[true, false]);
+    expect(feed.entries.last.rejectionCode, 'missing_root');
 
     // Aucune ligne du moteur : le message refusé ne lui est pas transmis.
     expect(rig.errors.toString(), isNot(contains('Erreur du moteur A2UI')));

@@ -1,6 +1,7 @@
 /// Codes de refus fermés du validateur (mêmes noms que le validateur Go,
 /// `backend/orchestrator/internal/app/a2ui`). Aucun texte du fournisseur n'y
-/// figure. Ensemble fermé, commun au Go et au Dart (parité des fixtures).
+/// figure. Sous-ensemble fermé des codes Go, sans les règles purement serveur
+/// (`foreign_surface`, `message_cap`, `incomplete_surface`).
 abstract final class ValidationCodes {
   static const String badVersion = 'bad_version';
   static const String badOperation = 'bad_operation';
