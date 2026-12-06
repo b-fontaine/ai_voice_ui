@@ -3,7 +3,7 @@ id: genui-migration-to-a2ui-packages
 title: Migrer de genui 0.10 vers a2ui_core / a2ui_flutter — correspondances et pièges
 tags: [genui, a2ui, a2ui_core, a2ui_flutter, migration, versions]
 status: verified
-updated: 2026-12-04
+updated: 2026-12-06
 sources: [https://github.com/a2ui-project/a2ui/blob/main/.agents/skills/a2ui-migration/references/dart_genui_to_1_0.md, https://pub.dev/packages/a2ui_core/versions/0.10.0, https://pub.dev/packages/a2ui_flutter/versions/0.6.0, https://pub.dev/api/packages/genui, https://github.com/a2ui-project/a2ui/blob/main/specification/v0_9/json/server_to_client.json]
 links: [genui-overview, genui-architecture, genui-a2ui-v09-to-v10, genui-migration-0-10, genui-catalog-ids, genui-custom-catalog-item, genui-data-model, genui-error-reporting, genui-multiple-surfaces]
 ---
@@ -48,6 +48,6 @@ Imports v0.9 : `package:a2ui_core/a2ui_core.dart`, `package:a2ui_flutter/a2ui_fl
 ## Constaté pendant une migration réelle (2026-12-04, `a2ui_core` 0.10.0 / `a2ui_flutter` 0.6.0)
 - **Copie défensive inutile.** `fromJson` accepte une `Map` non modifiable, et le moteur ne modifie jamais un message décodé. On peut donc décoder tel quel un brut gelé (journal de rejeu). Ce n'était pas le cas avec `genui`, qui modifiait en place.
 - **`MessageProcessor.dispose()` existe.** Il libère le modèle puis le RPC : on l'appelle plutôt que `model.dispose()` seul.
-- **`ValidationConfig.strict` refuse un graphe sans `root`** (« Missing root component »), même quand un validateur métier l'a laissé passer. Avec des `updateComponents` complets, `strict` convient aussi en production.
+- **`ValidationConfig.strict` exige un `root` et refuse les orphelins** (`checkComponentsUpdate`, `component_model.dart` ; `checkComponentGraph`, `component_graph.dart`). Le contrôle porte sur le modèle **après fusion du lot** avec les composants déjà présents : un lot sans `root` passe si `root` existe déjà, et échoue sinon (« Missing root component »). Un composant non atteignable depuis `root` est refusé (« Component '<id>' is not reachable from 'root' », `allowOrphanComponents: false`). Un validateur métier qui veut un graphe complet à chaque message doit donc l'exiger lui-même : le moteur ne le fait pas. Avec des `updateComponents` complets, `strict` convient aussi en production.
 - **`A2uiSurface` rend `SizedBox.shrink`** tant que la racine n'est pas arrivée. Un squelette ou un état d'attente reste donc à la charge de l'app.
 - **Remise à vide, puis recréation d'une surface de même id.** Le second `createSurface` donne `INTEGRITY_ERROR` si un message encore en attente passe après la suppression. La remise à vide doit circuler **dans le même flux ordonné** que les messages, et non par un autre canal concurrent.

@@ -1,6 +1,7 @@
 /// Codes de refus fermés du validateur (mêmes noms que le validateur Go,
 /// `backend/orchestrator/internal/app/a2ui`). Aucun texte du fournisseur n'y
-/// figure.
+/// figure. Sous-ensemble fermé des codes Go, sans les règles purement serveur
+/// (`foreign_surface`, `message_cap`, `incomplete_surface`).
 abstract final class ValidationCodes {
   static const String badVersion = 'bad_version';
   static const String badOperation = 'bad_operation';
@@ -18,6 +19,7 @@ abstract final class ValidationCodes {
   static const String surfaceExists = 'surface_exists';
   static const String surfaceLimit = 'surface_limit';
   static const String unknownSurface = 'unknown_surface';
+  static const String missingRoot = 'missing_root';
   static const String componentCap = 'component_cap';
   static const String pathNotAllowed = 'path_not_allowed';
 }

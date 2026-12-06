@@ -219,7 +219,7 @@ func TestValidateAcceptsProgressiveChildren(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !op.RootPresent || op.ComponentCount != 2 || !reflect.DeepEqual(op.Children["root"], []string{"absent1", "absent2"}) {
+	if op.ComponentCount != 2 || !reflect.DeepEqual(op.Children["root"], []string{"absent1", "absent2"}) {
 		t.Fatalf("op = %+v", op)
 	}
 	if _, ok := op.Children["t"]; ok {

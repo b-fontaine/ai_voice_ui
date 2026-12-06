@@ -19,6 +19,12 @@ import 'validated_envelope.dart';
 /// mises à jour suivantes s'appliquent en place. Tout autre refus visant une
 /// surface active la retire et la bloque (compensation, pdr-0056).
 ///
+/// Chaque `updateComponents` porte un composant d'id `root` (pdr-0102) : à
+/// défaut, refus `missing_root`, sans état donc avant le refus du décodeur,
+/// `unknown_surface` et `component_cap`, et après les autres refus de
+/// composants. Sur une surface active, la compensation s'applique comme
+/// pour tout refus ; sur une surface inconnue, il n'y en a pas.
+///
 /// Ajouts propres au client, absents du Go : la compensation locale et le
 /// verdict `ignored` (A2d du plan 007).
 ///
@@ -286,6 +292,11 @@ class GenesisMessageValidator {
       if (!_validChildRefs(item)) {
         return (ValidationCodes.badChildren, const <String>[]);
       }
+    }
+    // Chaque updateComponents porte `root` (pdr-0102). Contrôle sans état,
+    // après tous les autres refus de composants.
+    if (!seen.contains('root')) {
+      return (ValidationCodes.missingRoot, const <String>[]);
     }
     return (null, seen.toList());
   }

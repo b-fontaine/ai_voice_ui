@@ -15,16 +15,38 @@ const A2uiMessages _wire = A2uiMessages();
 /// Message accepté par le validateur du client puis refusé par le moteur
 /// A2UI (spec 022, points 4 et 5 ; pdr-0096 D5).
 ///
-/// Cas réel, sans injection hors gate : un `updateComponents` dont aucun
-/// composant ne porte l'id `root`. `GenesisMessageValidator` (portage du Go)
-/// ne contrôle pas la racine du graphe ; `a2ui_core` en `ValidationConfig.
-/// strict` le refuse (`Missing root component`).
+/// Cas réel, sans injection hors gate : un `updateComponents` avec un composant
+/// orphelin, non atteignable depuis `root`. `GenesisMessageValidator` (portage
+/// du Go) ne contrôle pas l'accessibilité depuis la racine ; `a2ui_core` en
+/// `ValidationConfig.strict` le refuse (« not reachable from 'root' »).
+///
+/// Un `updateComponents` sans `root` est au contraire refusé par le validateur
+/// (`missing_root`, spec 026) : le moteur ne le reçoit pas.
 void main() {
   Map<String, Object?> create(String id) => <String, Object?>{
     'version': _wire.version,
     'createSurface': <String, Object?>{
       'surfaceId': id,
       'catalogId': rigCatalog,
+    },
+  };
+
+  Map<String, Object?> componentsWithOrphan(String id) => <String, Object?>{
+    'version': _wire.version,
+    'updateComponents': <String, Object?>{
+      'surfaceId': id,
+      'components': <Object?>[
+        <String, Object?>{
+          'id': 'root',
+          'component': 'KeyIndicator',
+          'data': _wire.binding('/$id'),
+        },
+        <String, Object?>{
+          'id': 'orphelin',
+          'component': 'KeyIndicator',
+          'data': _wire.binding('/$id'),
+        },
+      ],
     },
   };
 
@@ -47,7 +69,8 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('accepté par le validateur, refusé par le moteur : le canevas '
+  testWidgets('composant orphelin accepté par le validateur, refusé par le '
+      'moteur : le canevas '
       'garde le squelette, une ligne d\'erreur, « accepté » au panneau', (
     tester,
   ) async {
@@ -59,7 +82,7 @@ void main() {
     await pumpMessages(tester);
     expect(rig.errors.toString(), isEmpty);
 
-    rig.receive(componentsWithoutRoot('kpi'));
+    rig.receive(componentsWithOrphan('kpi'));
     await pumpMessages(tester);
 
     // Le panneau montre les deux messages « acceptés » (le validateur les a
@@ -77,11 +100,36 @@ void main() {
         .toList();
     expect(lines, hasLength(1));
     expect(lines.single, startsWith('Erreur du moteur A2UI : '));
+    expect(lines.single, contains("not reachable from 'root'"));
 
     // Le canevas ne change pas : la cellule reste au squelette, jamais vide.
     final canvas = rig.context.read<CanvasBloc>().state;
     expect(canvas.surfaceIds, <String>['kpi']);
     expect(find.byKey(const Key('surface-kpi')), findsOneWidget);
     expect(find.byKey(const Key('skeleton-kpi')), findsOneWidget);
+  });
+
+  testWidgets('sans root : refusé par le validateur, le moteur ne reçoit rien, '
+      'surface retirée par la compensation', (tester) async {
+    final rig = PageRig(tester);
+    await rig.mount(tester);
+    await rig.start(tester);
+
+    rig.receive(create('kpi'));
+    await pumpMessages(tester);
+    expect(find.byKey(const Key('skeleton-kpi')), findsOneWidget);
+    rig.receive(componentsWithoutRoot('kpi'));
+    await pumpMessages(tester);
+
+    final feed = rig.context.read<ProtocolFeedBloc>().state;
+    expect(feed.entries.map((e) => e.accepted), <bool>[true, false]);
+    expect(feed.entries.last.rejectionCode, 'missing_root');
+
+    // Aucune ligne du moteur : le message refusé ne lui est pas transmis.
+    expect(rig.errors.toString(), isNot(contains('Erreur du moteur A2UI')));
+
+    // Compensation (pdr-0056) : la surface est retirée.
+    expect(find.byKey(const Key('surface-kpi')), findsNothing);
+    expect(find.byKey(const Key('skeleton-kpi')), findsNothing);
   });
 }

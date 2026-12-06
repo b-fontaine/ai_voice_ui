@@ -37,11 +37,12 @@ abstract final class ClientA2uiMessages {
   static Map<String, Object?> createSurface({
     required String version,
     required String catalogId,
+    String surface = surfaceId,
     Map<String, Object?> extra = const <String, Object?>{},
   }) => <String, Object?>{
     'version': version,
     'createSurface': <String, Object?>{
-      'surfaceId': surfaceId,
+      'surfaceId': surface,
       'catalogId': catalogId,
       'sendDataModel': false,
       ...extra,
@@ -54,20 +55,28 @@ abstract final class ClientA2uiMessages {
   static Future<void> emitInFreshSession(
     WidgetTester tester,
     Map<String, Object?> message,
+  ) => emitAllInFreshSession(tester, <Map<String, Object?>>[message]);
+
+  /// Comme [emitInFreshSession], pour plusieurs messages publiés dans l'ordre
+  /// d'une même session.
+  static Future<void> emitAllInFreshSession(
+    WidgetTester tester,
+    List<Map<String, Object?>> messages,
   ) async {
     await SessionHarness.tap(tester, SessionHarness.startKey);
     await SessionHarness.waitForActiveSession(tester);
     final session = SessionHarness.backend.lastSessionId!;
-    await SessionHarness.onServer(
-      tester,
-      () async => SessionHarness.backend.emit(
-        session,
-        'a2ui',
-        message,
-        tMs: 3500,
-        agent: 'Qualité',
-        task: 'task_1',
-      ),
-    );
+    await SessionHarness.onServer(tester, () async {
+      for (final message in messages) {
+        SessionHarness.backend.emit(
+          session,
+          'a2ui',
+          message,
+          tMs: 3500,
+          agent: 'Qualité',
+          task: 'task_1',
+        );
+      }
+    });
   }
 }

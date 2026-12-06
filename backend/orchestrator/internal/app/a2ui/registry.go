@@ -116,7 +116,9 @@ func (r *Registry) Apply(owner, taskID string, op Operation) error {
 // toujours active a un composant root et que toutes ses références d'enfants
 // sont résolues. Elle n'exige PAS l'écriture du data model (hasData), contrairement
 // à surface.complete (arrêt, RG-14) : une surface sans données finit la tâche sans
-// erreur, mais serait retirée à l'arrêt.
+// erreur, mais serait retirée à l'arrêt. Le validateur refuse déjà tout
+// updateComponents sans root (missing_root) : ce contrôle de fin de tâche couvre
+// le createSurface sans updateComponents et les références non résolues.
 func (r *Registry) Complete(taskID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

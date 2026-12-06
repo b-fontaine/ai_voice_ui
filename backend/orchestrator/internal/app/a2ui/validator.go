@@ -56,6 +56,7 @@ const (
 	CodeMessageCap          = "message_cap"
 	CodeIncompleteSurface   = "incomplete_surface"
 	CodePathNotAllowed      = "path_not_allowed"
+	CodeMissingRoot         = "missing_root"
 )
 
 // ValidationError est l'erreur typée du validateur et du registre.
@@ -139,7 +140,6 @@ type Operation struct {
 	SurfaceID      string
 	ComponentIDs   []string
 	Children       map[string][]string
-	RootPresent    bool
 	ComponentCount int
 	// DataPath est le `path` d'un updateDataModel (vide si absent) : le registre
 	// y reconnaît l'écriture de l'objet entier de la surface (« /<surface> »).
@@ -325,6 +325,7 @@ func (v *Validator) validateComponents(body map[string]any, op *Operation) error
 	}
 	seen := make(map[string]struct{}, len(list))
 	op.Children = map[string][]string{}
+	hasRoot := false
 	for _, item := range list {
 		c, ok := item.(map[string]any)
 		if !ok {
@@ -354,8 +355,14 @@ func (v *Validator) validateComponents(body map[string]any, op *Operation) error
 		}
 		op.ComponentIDs = append(op.ComponentIDs, id)
 		if id == "root" {
-			op.RootPresent = true
+			hasRoot = true
 		}
+	}
+	// Contrôle sans état, après tous les refus de composants : un lot sans root
+	// ne peut jamais produire une surface affichable (pdr-0102). Le détail est
+	// fixe, sans valeur reçue.
+	if !hasRoot {
+		return fail(CodeMissingRoot, "composant root absent")
 	}
 	op.ComponentCount = len(op.ComponentIDs)
 	return nil

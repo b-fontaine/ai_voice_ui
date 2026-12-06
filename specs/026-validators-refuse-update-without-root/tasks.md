@@ -1,0 +1,20 @@
+# 026 — Tâches
+
+Format : `- [ ] Txx [P?] <pile> — <tâche> · test d'abord : <test qui doit échouer>`.
+
+## Gherkin
+- [x] T00 Docs — PDR-0102, `a2ui-validator-root-026.feature`, index, `agents-protocols.md` (fait par `product-steward` à Définir)
+- [x] T01 Flutter — automatiser RT-01 et RT-02 dans `apps/genesis_canvas/test/acceptance/` (nouveau `validateur_root.feature`, steps sur le modèle de `le_serveur_emet_un_createsurface_v10_avec_le_champ_inconnu.dart` : `ClientA2uiMessages.emitInFreshSession` et `A2uiMessages.updateComponents`, surface `crashes` / `CrashList` dans les deux scénarios) · test d'abord : RT-01 rouge (le panneau montre « accepté », ou code absent) ; RT-02 vert d'emblée (caractérisation)
+- [x] T02 Go — acceptation (tag `acceptance`) dans `backend/orchestrator/acceptance`, modèle `TestB3ter_V09AfterV10SurfaceIsCompensated` (suite exacte et journal : voir plan) · test d'abord : le message est accepté (aucun refus, pas de `deleteSurface`)
+
+## TDD
+- [x] T10 Contrat — fixture `update_without_root.jsonl` (v2 et v1, contenu : voir plan) + `expected.json` (`missing_root`) ; `'missing_root'` ajouté à `known` de `testing/backend_fakes/test/contract_invalid_fixtures_test.dart` · test d'abord : parité Go v2 (`invalid_fixtures_test.go`) et Dart v2 et v1 (`parity_invalid_fixtures_test.dart`) rouges (aucun refus obtenu)
+- [x] T11 [P] Go — `CodeMissingRoot` et contrôle de `root` en fin de `validateComponents` ; retrait de `Operation.RootPresent` et adaptation de ses 3 sites de test (`validator_test.go:222`, `genesis_fixtures_test.go:167`, `registry_test.go:30-37`) ; commentaire de `Registry.Complete` ; tests unitaires : sans `root` → `missing_root` ; avec `root` accepté ; un composant interdit sans `root` → `component_not_allowed` (priorité) ; sans `root` sur surface inconnue → `missing_root` ; message refusé non compté dans `message_cap` · test d'abord : ces tests rouges
+- [x] T12 [P] Flutter — `ValidationCodes.missingRoot` et contrôle dans `_validateComponents` (avant `decodable`, `unknown_surface`, `component_cap`) ; mêmes cas dans `genesis_message_validator_test.dart` ; compensation sur surface active (retrait, blocage) ; sans `root` sur surface inconnue → `missing_root`, sans compensation ; test `component_cap` réécrit avec `root` dans chaque lot (`[root + 99]`, `[root + 99]` = 199, `[root, x]` = 200 accepté, puis `[root, nouveau]` refusé `component_cap`) · test d'abord : rouges
+- [x] T13 Flutter + Go — vérifier qu'aucun exemple du contrat, journal de rejeu ni composeur n'est refusé (suites existantes vertes, hors les trois tests de T14/T12 réécrits)
+- [x] T14 Flutter — réécrire `genesis_canvas_page_engine_refusal_test.dart` et `genesis_canvas_page_test.dart` (`_withoutRoot`, test « accepté par le validateur, refusé par le moteur, en capture ») sur un refus du moteur seul : `updateComponents` `[root KeyIndicator, "orphelin" KeyIndicator]` (mêmes attentes qu'aujourd'hui : deux « accepté », une ligne « Erreur du moteur A2UI », squelette gardé, sortie 1 en capture) ; ajouter dans `genesis_canvas_page_engine_refusal_test.dart` un cas sans `root` : panneau `[accepté, refusé]`, aucune ligne du moteur dans `rig.errors`, ni `surface-kpi` ni `skeleton-kpi` · test d'abord : les deux tests actuels sont rouges avec le contrôle (essai de la revue) ; ils sont réécrits dans la même tâche que T12, après lui
+
+## Clôture
+- [x] T90 `tools/loop/gate.sh --full` vert
+- [x] T91 Revue architect-reviewer + refactorisations
+- [x] T92 `gate.sh --full` vert après refactorisation ; clôture documentaire (P8) : `product/architecture/agents-protocols.md` (l.137 « À faire » → fait, `missing_root` l.138), `frontend-screen.md` (l'exemple de pdr-0096 D5 devient le composant orphelin), `backend.md` (ligne `a2ui`), `app-channel-contract.md` l.142, `quality.md` ; `knowledge/genui/migration/to-a2ui-packages.md` l.51 via `kb-curate` (le mode `strict` exige `root` après fusion du lot, `checkComponentsUpdate` : un delta sans `root` passe si `root` existe, les orphelins sont refusés) ; `progress.md` ; fusion et `publish.sh`
