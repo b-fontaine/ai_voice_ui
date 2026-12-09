@@ -19,7 +19,7 @@ tags: [scene, demo, machine, reseau, audio, linux, repetition]
 | Élément | Valeur | Statut / source |
 |---|---|---|
 | OS | Linux Ubuntu x86_64 (machine du porteur) | [pdr-0028](../decisions/pdr-0028-linux-demo-machine.md) ; remplace macOS / Windows ([pdr-0002](../decisions/pdr-0002-desktop-platform.md)) |
-| Flutter | 3.47.8, rendu Impeller OpenGLES (observé le 2026-10-29) ; dépôt en **3.50.1** depuis 021 (2026-12-04) : `flutter build linux` et rejeu vérifiés, essai au micro renvoyé à 023 | [rt-flutter-webrtc-overview] ; [pdr-0093](../decisions/pdr-0093-flutter-3-50-1-pinned.md) |
+| Flutter | 3.47.8, rendu Impeller OpenGLES (observé le 2026-10-29) ; dépôt en **3.50.2** depuis le 2026-12-09 ([pdr-0103](../decisions/pdr-0103-flutter-3-50-2-pinned.md)) : `flutter build linux` vérifié, essai au micro du porteur concluant le 2026-12-09 | [rt-flutter-webrtc-overview] ; [pdr-0093](../decisions/pdr-0093-flutter-3-50-1-pinned.md) |
 | Voix | `flutter_webrtc` 1.6.3 vérifié : build Linux, 6 entrées et 6 sorties audio, `getUserMedia`, offre SDP Opus (2026-10-29) ; **1.7.0** depuis 021, micro non revérifié | [rt-flutter-webrtc-overview] ; [pdr-0093](../decisions/pdr-0093-flutter-3-50-1-pinned.md) |
 | Moteur A2UI | `a2ui_core` 0.10.0 + `a2ui_flutter` 0.6.0 depuis 022 ([pdr-0096](../decisions/pdr-0096-a2ui-v09-a2ui-core-0-10-a2ui-flutter-0-6.md)) : `audioplayers_linux` et `url_launcher_linux` ont quitté le registre. Avant 022, `genui` bloquait le build Linux sans les en-têtes GStreamer (`libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`) ; rendu confirmé par SP-10 | [genui-overview], [p-rm-spikes](../roadmap/spikes.md) |
 | Permissions | pas de manifeste micro spécifique relevé sous Linux | [rt-flutter-webrtc-permissions] |
