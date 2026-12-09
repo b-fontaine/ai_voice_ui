@@ -27,6 +27,14 @@ SCRIPT_RE = re.compile(r"(?:^|/)tools/loop/(gate|publish|app-smoke)\.sh$")
 SHELLS = {"bash", "sh", "dash"}
 
 
+JOURNAL_FILES = {"specs/progress.md"}
+
+
+def only_journal_ahead(changed):
+    """Vrai si l'avance de la branche de boucle sur origin/main ne touche que le journal d'avancement."""
+    return {c.strip() for c in changed if c.strip()} <= JOURNAL_FILES
+
+
 def sh(cmd, cwd=None, timeout=10, env=None):
     """(code, sortie). La sortie d'erreur est rendue si la sortie standard est vide."""
     try:
@@ -349,12 +357,16 @@ def state(wt):
             return None
         last = feats[-1]
         step = last.get("step") or ""
-        rc_anc, _ = sh(["git", "merge-base", "--is-ancestor", env_value("LOOP_BRANCH", "loop"), "origin/main"], cwd=wt)
+        branch = env_value("LOOP_BRANCH", "loop")
+        rc_anc, _ = sh(["git", "merge-base", "--is-ancestor", branch, "origin/main"], cwd=wt)
+        # Après un envoi, la boucle committe sa ligne « publication faite » dans specs/progress.md :
+        # la branche garde donc de l'avance sur origin/main alors que tout le travail est publié.
+        rc_diff, ahead = sh(["git", "diff", "--name-only", "origin/main..." + branch], cwd=wt)
         if "publish" in out.get("running", []):
             pub = "publication en cours"
         elif step.startswith("À faire"):
             pub = "pas encore commencée"
-        elif rc_anc == 0:
+        elif rc_anc == 0 or (rc_diff == 0 and only_journal_ahead(ahead.splitlines())):
             pub = "publiée sur main"
         else:
             pub = "fusionnée dans loop, pas encore publiée"

@@ -21,7 +21,7 @@ Objectif : récupérer les notes pertinentes en lisant le moins de fichiers poss
    - `status: verified` : fait vérifié sur la doc officielle à la date `updated`.
    - `sourced` : source secondaire.
    - `opinion` : convention ou recommandation du projet. Elle s'impose comme règle interne, pas comme fait externe.
-   - Si `updated` date de plus de 3 mois et que le sujet bouge vite (modèles, `genui`, A2UI, MCP), revérifier sur la doc officielle avant de s'y fier.
+   - Si `updated` date de plus de 3 mois et que le sujet bouge vite (modèles, paquets `a2ui_*`, A2UI, MCP), revérifier sur la doc officielle avant de s'y fier.
 6. **Agir** en citant les ids, par exemple : « D'après [rt-gpt-live-webrtc-session] … ».
 7. **Combler les trous.** Si une information manquait ou était fausse, la noter. En fin de tâche, l'ajouter ou la corriger via le skill `kb-curate`.
 

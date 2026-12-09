@@ -1,6 +1,6 @@
 # Boucle de développement autonome
 
-Fait avancer Genesis Canvas fonctionnalité par fonctionnalité jusqu'au talk du 12/11/2026. Le porteur ne tranche que les arbitrages (`product/roadmap/open-questions.md`) et récupère le travail par `git pull` sur `main`.
+Fait avancer Genesis Canvas fonctionnalité par fonctionnalité. Elle a servi jusqu'au talk du 12/11/2026, puis à la mise à jour du dépôt après le talk (pdr-0092) ; elle prend la prochaine ligne « À faire » de `specs/progress.md`. Le porteur ne tranche que les arbitrages (`product/roadmap/open-questions.md`) et récupère le travail par `git pull` sur `main`.
 
 ## Cycle (une itération = une étape d'une fonctionnalité)
 ```
