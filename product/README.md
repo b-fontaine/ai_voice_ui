@@ -45,7 +45,7 @@ tags: [meta, readme, entree, carte]
 
 ## État au 2026-10-31
 
-**Depuis le talk (2026-12-05).** Le dépôt est remis à jour par les fonctionnalités 020 à 025 ([pdr-0092](decisions/pdr-0092-post-talk-update-scope-and-order.md)) : Flutter 3.50.1, `a2ui_core` + `a2ui_flutter`, fil A2UI v1.0, `gpt-live-1.1` (instructions restructurées, Q-97 tranchée → [pdr-0099](decisions/pdr-0099-voice-instructions-gpt-live-1-1-template.md) ; **essai réel fait le 2026-12-06, VERDICT OK**, par un client Go : l'app Flutter, le « Stop » depuis l'interface et le barge-in restent à observer en répétition ; puis publication de 025, puis 026 : [pdr-0101](decisions/pdr-0101-026-validators-refuse-update-without-root.md)). Suivi : [roadmap](roadmap/roadmap.md) § « Après le talk » et `specs/progress.md`. Le tableau ci-dessous est l'état daté d'avant le talk.
+**Depuis le talk (2026-12-05).** Le dépôt est remis à jour par les fonctionnalités 020 à 025 ([pdr-0092](decisions/pdr-0092-post-talk-update-scope-and-order.md)) : Flutter 3.50.2 ([pdr-0103](decisions/pdr-0103-flutter-3-50-2-pinned.md)), `a2ui_core` + `a2ui_flutter`, fil A2UI v1.0, `gpt-live-1.1` (instructions restructurées, Q-97 tranchée → [pdr-0099](decisions/pdr-0099-voice-instructions-gpt-live-1-1-template.md) ; **essai réel fait le 2026-12-06, VERDICT OK**, par un client Go : l'app Flutter, le « Stop » depuis l'interface et le barge-in restent à observer en répétition ; puis publication de 025, puis 026 : [pdr-0101](decisions/pdr-0101-026-validators-refuse-update-without-root.md)). Suivi : [roadmap](roadmap/roadmap.md) § « Après le talk » et `specs/progress.md`. Le tableau ci-dessous est l'état daté d'avant le talk.
 
 | Élément | État |
 |---|---|
