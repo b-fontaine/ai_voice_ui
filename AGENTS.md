@@ -2,15 +2,15 @@
 
 Application Flutter multi-agents. Elle réunit :
 - un **orchestrateur** ;
-- un **agent vocal** voice-to-voice temps réel (OpenAI `gpt-live-1` en WebRTC, ou Gemini Live via Firebase AI Logic) ;
-- un **agent GenUI**, qui génère des écrans avec le package `genui` et le protocole A2UI ;
+- un **agent vocal** voice-to-voice temps réel (OpenAI GPT-Live en WebRTC, modèle injecté par `VOICE_MODEL`, `gpt-live-1.1` par défaut ; ou Gemini Live via Firebase AI Logic) ;
+- un **agent GenUI** : les écrans sont décrits en A2UI v1.0 et rendus par les paquets `a2ui_core` et `a2ui_flutter` (le package `genui`, arrêté, n'est plus utilisé) ;
 - des **outils**, exposés via MCP et A2A.
 
 Le produit en cours de construction est **Genesis Canvas** (cas d'usage « Release Copilot ») : une démo de conférence Flutter desktop. Sa documentation fonctionnelle et technique est dans `product/` (voir § 1 bis).
 
 ## 1. Règle n°1 : consulter la base de connaissances AVANT d'agir
 
-La base `knowledge/` est un zettelkasten : des notes markdown atomiques avec frontmatter YAML, plus des index YAML. Elle contient des faits **vérifiés et datés** (fin 2026) sur des API qui changent vite : modèles Live, `genui` en alpha, A2UI en pré-1.0. Ta mémoire d'entraînement est probablement obsolète sur ces sujets.
+La base `knowledge/` est un zettelkasten : des notes markdown atomiques avec frontmatter YAML, plus des index YAML. Elle contient des faits **vérifiés et datés** (fin 2026) sur des API qui changent vite : modèles Live, paquets `a2ui_*` en 0.x, A2UI passé en v1.0. Ta mémoire d'entraînement est probablement obsolète sur ces sujets.
 
 **Procédure obligatoire au début de chaque tâche, avant d'écrire du code ou un plan :**
 
